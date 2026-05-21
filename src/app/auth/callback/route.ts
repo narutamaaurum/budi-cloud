@@ -22,17 +22,12 @@ async function createDefaultWorkspace(
   userId: string
 ): Promise<{ error: string | null }> {
   const workspaceId = `ws_${randomBytes(12).toString("base64url")}`;
-  const { error: workspaceError } = await admin.from("workspaces").insert({
-    id: workspaceId,
-    name: DEFAULT_WORKSPACE_NAME,
+  const { error: rpcError } = await admin.rpc("create_workspace_atomic", {
+    p_workspace_id: workspaceId,
+    p_name: DEFAULT_WORKSPACE_NAME,
+    p_user_id: userId,
   });
-  if (workspaceError) return { error: workspaceError.message };
-
-  const { error: userError } = await admin
-    .from("users")
-    .update({ workspace_id: workspaceId, role: "manager" })
-    .eq("id", userId);
-  if (userError) return { error: userError.message };
+  if (rpcError) return { error: rpcError.message };
 
   return { error: null };
 }

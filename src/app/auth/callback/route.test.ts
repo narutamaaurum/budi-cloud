@@ -27,6 +27,28 @@ class FakeAdmin {
     return new FakeQuery(this.tables[table]);
   }
 
+  rpc(fn: string, params: Record<string, unknown>) {
+    if (fn === "create_workspace_atomic") {
+      if (!this.tables.workspaces) this.tables.workspaces = [];
+      this.tables.workspaces.push({
+        id: params.p_workspace_id,
+        name: params.p_name,
+      });
+      const user = (this.tables.users ?? []).find(
+        (r) => r.id === params.p_user_id
+      );
+      if (user) {
+        user.workspace_id = params.p_workspace_id;
+        user.role = "manager";
+      }
+      return Promise.resolve({ data: null, error: null });
+    }
+    return Promise.resolve({
+      data: null,
+      error: { message: `unknown rpc: ${fn}` },
+    });
+  }
+
   // Backwards-compatible shorthand for the original tests that only ever
   // inspected the `users` table directly.
   get rows(): Row[] {

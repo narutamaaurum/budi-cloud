@@ -24,19 +24,12 @@ export async function createWorkspace(
   // keep their `org_` prefix — IDs are opaque, never reformatted in place.
   const workspaceId = `ws_${randomBytes(12).toString("base64url")}`;
 
-  // Create the workspace
-  const { error: workspaceError } = await admin.from("workspaces").insert({
-    id: workspaceId,
-    name: name.trim(),
+  const { error: rpcError } = await admin.rpc("create_workspace_atomic", {
+    p_workspace_id: workspaceId,
+    p_name: name.trim(),
+    p_user_id: user.id,
   });
-  if (workspaceError) return { error: "Failed to create workspace" };
-
-  // Link user to workspace as manager
-  const { error: userError } = await admin
-    .from("users")
-    .update({ workspace_id: workspaceId, role: "manager" })
-    .eq("id", user.id);
-  if (userError) return { error: "Failed to link user to workspace" };
+  if (rpcError) return { error: "Failed to create workspace" };
 
   redirect("/dashboard");
 }
