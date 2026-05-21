@@ -14,16 +14,13 @@ import { createAdminClient } from "@/lib/supabase/admin";
  */
 
 export type RecalcSummary = {
-  /** `recalculation_runs.id` for the audit row this run wrote. */
   runId: number;
-  /** Daily-rollup + session rows visited in scope. */
   rowsProcessed: number;
-  /** Rows whose `_effective` cost actually changed (idempotent → 0). */
   rowsChanged: number;
-  /** Sum of `cost_cents_effective` over the scope before the recalc. */
   beforeTotalCents: number;
-  /** Sum of `cost_cents_effective` over the scope after the recalc. */
   afterTotalCents: number;
+  rowsUnmatched: number;
+  unmatchedModels: string[];
 };
 
 export type RecalcInput = {
@@ -42,6 +39,8 @@ type RecalcRpcRow = {
   rows_changed: number | string;
   before_total_cents: number | string;
   after_total_cents: number | string;
+  rows_unmatched: number | string;
+  unmatched_models: string[] | null;
 };
 
 /**
@@ -76,5 +75,7 @@ export async function recalculateEffectiveCost(
     rowsChanged: Number(row.rows_changed),
     beforeTotalCents: Number(row.before_total_cents),
     afterTotalCents: Number(row.after_total_cents),
+    rowsUnmatched: Number(row.rows_unmatched),
+    unmatchedModels: row.unmatched_models ?? [],
   };
 }

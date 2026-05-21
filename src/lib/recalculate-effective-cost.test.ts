@@ -51,6 +51,8 @@ describe("recalculateEffectiveCost", () => {
         rows_changed: 7,
         before_total_cents: 1234.5,
         after_total_cents: 1100.25,
+        rows_unmatched: 3,
+        unmatched_models: ["anthropic/claude-4-opus", "openai/gpt-5"],
       },
       error: null,
     };
@@ -78,6 +80,8 @@ describe("recalculateEffectiveCost", () => {
       rowsChanged: 7,
       beforeTotalCents: 1234.5,
       afterTotalCents: 1100.25,
+      rowsUnmatched: 3,
+      unmatchedModels: ["anthropic/claude-4-opus", "openai/gpt-5"],
     });
   });
 
@@ -89,6 +93,8 @@ describe("recalculateEffectiveCost", () => {
         rows_changed: 0,
         before_total_cents: 0,
         after_total_cents: 0,
+        rows_unmatched: 0,
+        unmatched_models: null,
       },
       error: null,
     };
@@ -114,6 +120,8 @@ describe("recalculateEffectiveCost", () => {
           rows_changed: "0",
           before_total_cents: "999.0000",
           after_total_cents: "999.0000",
+          rows_unmatched: "2",
+          unmatched_models: ["openai/gpt-4"],
         },
       ],
       error: null,
@@ -135,6 +143,8 @@ describe("recalculateEffectiveCost", () => {
     expect(result.rowsChanged).toBe(0);
     expect(result.beforeTotalCents).toBe(999);
     expect(result.afterTotalCents).toBe(999);
+    expect(result.rowsUnmatched).toBe(2);
+    expect(result.unmatchedModels).toEqual(["openai/gpt-4"]);
   });
 
   it("propagates RPC errors so a failed recalc surfaces to the caller", async () => {

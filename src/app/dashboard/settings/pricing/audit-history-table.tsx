@@ -156,6 +156,20 @@ export function AuditHistoryTable({
             </dd>
             <dt>Rows processed</dt>
             <dd className="text-zinc-300">{run.rowsProcessed ?? "—"}</dd>
+            {run.rowsUnmatched != null && run.rowsUnmatched > 0 && (
+              <>
+                <dt className="text-amber-400">Rows unmatched</dt>
+                <dd className="text-amber-300">{run.rowsUnmatched}</dd>
+                {run.unmatchedModels.length > 0 && (
+                  <>
+                    <dt className="text-amber-400">Unmatched models</dt>
+                    <dd className="text-amber-300">
+                      {run.unmatchedModels.join(", ")}
+                    </dd>
+                  </>
+                )}
+              </>
+            )}
           </dl>
         </details>
       ),
@@ -177,7 +191,19 @@ export function AuditHistoryTable({
       header: "Rows changed",
       align: "right",
       cellClassName: "tabular-nums text-zinc-200",
-      render: (run) => run.rowsChanged ?? "—",
+      render: (run) => (
+        <span>
+          {run.rowsChanged ?? "—"}
+          {run.rowsUnmatched != null && run.rowsUnmatched > 0 && (
+            <span
+              className="ml-1.5 text-amber-400"
+              title={`${run.rowsUnmatched} row${run.rowsUnmatched === 1 ? "" : "s"} kept ingested cost (no price list match)`}
+            >
+              ⚠ {run.rowsUnmatched} unmatched
+            </span>
+          )}
+        </span>
+      ),
     },
     {
       key: "delta",
@@ -262,6 +288,16 @@ export function AuditHistoryTable({
                   <dd className="text-zinc-300 tabular-nums">
                     {run.rowsChanged ?? "—"}
                   </dd>
+                  {run.rowsUnmatched != null && run.rowsUnmatched > 0 && (
+                    <>
+                      <dt className="text-amber-400">Unmatched</dt>
+                      <dd className="text-amber-300 tabular-nums">
+                        {run.rowsUnmatched} row
+                        {run.rowsUnmatched === 1 ? "" : "s"} (
+                        {run.unmatchedModels.join(", ") || "unknown models"})
+                      </dd>
+                    </>
+                  )}
                   <dt className="text-zinc-500">Before → After</dt>
                   <dd className={`tabular-nums ${deltaToneClass(delta.tone)}`}>
                     {delta.label}

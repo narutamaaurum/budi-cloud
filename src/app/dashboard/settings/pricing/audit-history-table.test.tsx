@@ -63,6 +63,8 @@ const sampleRow: RecalculationRunRow = {
   priceListIds: [7, 8],
   rowsProcessed: 5000,
   rowsChanged: 4200,
+  rowsUnmatched: 0,
+  unmatchedModels: [],
   beforeTotalCents: 481_520,
   afterTotalCents: 352_777,
   triggeredBy: "usr_admin",

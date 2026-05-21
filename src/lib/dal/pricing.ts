@@ -45,6 +45,8 @@ export interface RecalculationRunRow {
   priceListIds: number[];
   rowsProcessed: number | null;
   rowsChanged: number | null;
+  rowsUnmatched: number | null;
+  unmatchedModels: string[];
   beforeTotalCents: number | null;
   afterTotalCents: number | null;
   triggeredBy: string | null;
@@ -58,7 +60,7 @@ export async function getRecalculationRuns(
   let query = admin
     .from("recalculation_runs")
     .select(
-      "id, started_at, finished_at, status, scope_from_date, scope_to_date, price_list_ids, rows_processed, rows_changed, before_total_cents, after_total_cents, triggered_by",
+      "id, started_at, finished_at, status, scope_from_date, scope_to_date, price_list_ids, rows_processed, rows_changed, rows_unmatched, unmatched_models, before_total_cents, after_total_cents, triggered_by",
       { count: "exact" }
     )
     .eq("workspace_id", workspaceId)
@@ -79,6 +81,8 @@ export async function getRecalculationRuns(
     priceListIds: ((r.price_list_ids as number[] | null) ?? []).map(Number),
     rowsProcessed: r.rows_processed == null ? null : Number(r.rows_processed),
     rowsChanged: r.rows_changed == null ? null : Number(r.rows_changed),
+    rowsUnmatched: r.rows_unmatched == null ? null : Number(r.rows_unmatched),
+    unmatchedModels: (r.unmatched_models as string[] | null) ?? [],
     beforeTotalCents:
       r.before_total_cents == null ? null : Number(r.before_total_cents),
     afterTotalCents:
