@@ -1,9 +1,11 @@
 import { describe, it, expect } from "vitest";
 import {
+  buildRollupRows,
   buildSessionRows,
   buildWindowRows,
   buildTagRollupRows,
   validateIngestMetrics,
+  type IngestDailyRollup,
   type IngestSessionSummary,
   type IngestWindowSummary,
   type IngestTagRollup,
@@ -151,6 +153,22 @@ describe("validateIngestMetrics — window_summaries", () => {
   });
 });
 
+const baseRollup: IngestDailyRollup = {
+  bucket_day: "2026-05-14",
+  role: "assistant",
+  provider: "claude_code",
+  model: "claude-sonnet-4-5",
+  repo_id: "repo_x",
+  git_branch: "refs/heads/main",
+  ticket: null,
+  message_count: 1,
+  input_tokens: 100,
+  output_tokens: 50,
+  cache_creation_tokens: 0,
+  cache_read_tokens: 0,
+  cost_cents: 12,
+};
+
 const baseSession: IngestSessionSummary = {
   session_id: "sess_1",
   provider: "claude_code",
@@ -266,6 +284,50 @@ describe("buildSessionRows — agent_version", () => {
       { ...baseSession, agent_version: "v".repeat(50) },
     ]);
     expect(rows[0].agent_version).toHaveLength(32);
+  });
+});
+
+describe("buildRollupRows — ticket_source", () => {
+  it("passes through ticket_source when present", () => {
+    const rows = buildRollupRows("dev_1", "2026-05-15T00:00:00Z", [
+      { ...baseRollup, ticket_source: "branch" },
+    ]);
+    expect(rows[0].ticket_source).toBe("branch");
+  });
+
+  it("defaults to null when ticket_source is missing", () => {
+    const rows = buildRollupRows("dev_1", "2026-05-15T00:00:00Z", [baseRollup]);
+    expect(rows[0].ticket_source).toBeNull();
+  });
+
+  it("caps ticket_source at 32 chars", () => {
+    const rows = buildRollupRows("dev_1", "2026-05-15T00:00:00Z", [
+      { ...baseRollup, ticket_source: "x".repeat(50) },
+    ]);
+    expect(rows[0].ticket_source).toHaveLength(32);
+  });
+});
+
+describe("buildSessionRows — ticket_source", () => {
+  it("passes through ticket_source when present", () => {
+    const rows = buildSessionRows("dev_1", "2026-05-15T00:00:00Z", [
+      { ...baseSession, ticket_source: "branch_numeric" },
+    ]);
+    expect(rows[0].ticket_source).toBe("branch_numeric");
+  });
+
+  it("defaults to null when ticket_source is missing", () => {
+    const rows = buildSessionRows("dev_1", "2026-05-15T00:00:00Z", [
+      baseSession,
+    ]);
+    expect(rows[0].ticket_source).toBeNull();
+  });
+
+  it("caps ticket_source at 32 chars", () => {
+    const rows = buildSessionRows("dev_1", "2026-05-15T00:00:00Z", [
+      { ...baseSession, ticket_source: "y".repeat(50) },
+    ]);
+    expect(rows[0].ticket_source).toHaveLength(32);
   });
 });
 

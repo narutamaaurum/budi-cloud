@@ -14,6 +14,7 @@ export interface IngestDailyRollup {
   repo_id: string;
   git_branch: string;
   ticket?: string | null;
+  ticket_source?: string | null;
   message_count: number;
   input_tokens: number;
   output_tokens: number;
@@ -269,6 +270,7 @@ export const STRING_CAPS = {
   repo_id: 128,
   git_branch: 256,
   ticket: 64,
+  ticket_source: 32,
   // #255: session.title carries the daemon's `session_title` tag — typically a
   // project name (`Verkada-Web`) or session-type label (`chat-agent`), but the
   // parser allows free-form values, so we cap generously.
@@ -355,6 +357,7 @@ export interface IngestSessionSummary {
   repo_id?: string | null;
   git_branch?: string | null;
   ticket?: string | null;
+  ticket_source?: string | null;
   message_count: number;
   total_input_tokens: number;
   total_output_tokens: number;
@@ -410,6 +413,10 @@ export function buildRollupRows(
     repo_id: capString(r.repo_id, STRING_CAPS.repo_id),
     git_branch: capString(r.git_branch, STRING_CAPS.git_branch),
     ticket: capString(r.ticket ?? null, STRING_CAPS.ticket),
+    ticket_source: capString(
+      r.ticket_source ?? null,
+      STRING_CAPS.ticket_source
+    ),
     // #178: every numeric metric is coerced to a finite, non-negative value
     // capped per `METRIC_CAPS` before storage. The route's
     // `validateIngestMetrics` already rejects bad inputs with 422; the
@@ -485,6 +492,10 @@ export function buildSessionRows(
     repo_id: capString(s.repo_id ?? null, STRING_CAPS.repo_id),
     git_branch: capString(s.git_branch ?? null, STRING_CAPS.git_branch),
     ticket: capString(s.ticket ?? null, STRING_CAPS.ticket),
+    ticket_source: capString(
+      s.ticket_source ?? null,
+      STRING_CAPS.ticket_source
+    ),
     // #178: see the matching note in `buildRollupRows` — coerce + cap the
     // headline session metrics so a malformed value can't poison the
     // dashboard's session-level aggregates.
