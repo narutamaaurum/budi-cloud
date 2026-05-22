@@ -188,6 +188,14 @@ export function fmtDelta(
   };
 }
 
+/** Format a percentage (0–100) for display. */
+export function fmtPct(pct: number): string {
+  if (!Number.isFinite(pct)) return "—";
+  if (pct >= 99.95) return "100%";
+  if (pct < 0.05 && pct > 0) return "<0.1%";
+  return `${pct.toFixed(1)}%`;
+}
+
 /** Format a date string for chart labels. */
 export function fmtDate(dateStr: string): string {
   const d = new Date(dateStr + "T00:00:00");

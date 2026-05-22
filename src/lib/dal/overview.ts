@@ -31,6 +31,8 @@ export interface OverviewStats {
   totalOutputTokens: number;
   totalMessages: number;
   totalSessions: number;
+  totalCacheCreationTokens: number;
+  totalCacheReadTokens: number;
 }
 
 export async function getOverviewStats(
@@ -49,6 +51,8 @@ export async function getOverviewStats(
       totalOutputTokens: 0,
       totalMessages: 0,
       totalSessions: 0,
+      totalCacheCreationTokens: 0,
+      totalCacheReadTokens: 0,
     };
   }
 
@@ -73,6 +77,8 @@ export async function getOverviewStats(
     totalOutputTokens: Number(row?.total_output_tokens ?? 0),
     totalMessages: Number(row?.total_messages ?? 0),
     totalSessions: Number(row?.total_sessions ?? 0),
+    totalCacheCreationTokens: Number(row?.total_cache_creation_tokens ?? 0),
+    totalCacheReadTokens: Number(row?.total_cache_read_tokens ?? 0),
   };
 }
 
@@ -83,6 +89,8 @@ interface OverviewRow {
   total_output_tokens: number | string;
   total_messages: number | string;
   total_sessions: number | string;
+  total_cache_creation_tokens?: number | string;
+  total_cache_read_tokens?: number | string;
 }
 
 /**

@@ -25,6 +25,7 @@ import {
   fmtCost,
   fmtDelta,
   fmtNum,
+  fmtPct,
   formatModelName,
   repoName,
 } from "@/lib/format";
@@ -160,6 +161,19 @@ export default async function OverviewPage({
     ? previousStats.totalInputTokens + previousStats.totalOutputTokens
     : 0;
 
+  const cacheTotal =
+    stats.totalCacheReadTokens + stats.totalCacheCreationTokens;
+  const cacheHitRate =
+    cacheTotal > 0 ? (stats.totalCacheReadTokens / cacheTotal) * 100 : null;
+  const previousCacheTotal = previousStats
+    ? previousStats.totalCacheReadTokens +
+      previousStats.totalCacheCreationTokens
+    : 0;
+  const previousCacheHitRate =
+    previousCacheTotal > 0 && previousStats
+      ? (previousStats.totalCacheReadTokens / previousCacheTotal) * 100
+      : null;
+
   // Decide which empty-state banner (if any) is most informative. The
   // freshness snapshot lets us tell "no devices yet" apart from "devices
   // exist but nothing synced yet" apart from "devices + data, just a quiet
@@ -211,7 +225,7 @@ export default async function OverviewPage({
       {showLinkBanner && <LinkDaemonBanner apiKey={user.api_key} />}
       {showFirstSyncBanner && <FirstSyncInProgressBanner />}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {unit === "tokens" ? (
           <StatCard
             title="Total Tokens"
@@ -252,6 +266,23 @@ export default async function OverviewPage({
           delta={
             previousStats
               ? fmtDelta(stats.totalSessions, previousStats.totalSessions)
+              : undefined
+          }
+          deltaCaption={previousStats ? deltaCaption : undefined}
+        />
+        <StatCard
+          title="Cache Hit Rate"
+          value={cacheHitRate !== null ? fmtPct(cacheHitRate) : "—"}
+          subtitle={
+            cacheTotal > 0
+              ? `${fmtNum(stats.totalCacheReadTokens)} read / ${fmtNum(stats.totalCacheCreationTokens)} created`
+              : undefined
+          }
+          delta={
+            previousStats &&
+            cacheHitRate !== null &&
+            previousCacheHitRate !== null
+              ? fmtDelta(cacheHitRate, previousCacheHitRate)
               : undefined
           }
           deltaCaption={previousStats ? deltaCaption : undefined}

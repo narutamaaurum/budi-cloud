@@ -106,6 +106,8 @@ beforeEach(() => {
     totalOutputTokens: 2000,
     totalMessages: 17,
     totalSessions: 5,
+    totalCacheCreationTokens: 1000,
+    totalCacheReadTokens: 3000,
   });
   dal.getDailyActivity.mockResolvedValue([
     {
@@ -213,6 +215,8 @@ describe("dashboard /page (Overview)", () => {
       totalOutputTokens: 0,
       totalMessages: 0,
       totalSessions: 0,
+      totalCacheCreationTokens: 0,
+      totalCacheReadTokens: 0,
     });
     dal.getDailyActivity.mockResolvedValue([]);
     dal.getSyncFreshness.mockResolvedValue({
@@ -397,6 +401,8 @@ describe("dashboard /page (Overview)", () => {
       totalOutputTokens: 2000,
       totalMessages: 17,
       totalSessions: 5,
+      totalCacheCreationTokens: 1000,
+      totalCacheReadTokens: 3000,
     });
     const node = await render();
     const text = extractText(node);
@@ -468,6 +474,35 @@ describe("dashboard /page (Overview)", () => {
     ]);
     const node = await render({ units: "tokens" });
     expect(containsElementType(node, "CostLensToggle")).toBe(false);
+  });
+
+  it("cache hit rate: renders the card with percentage and token breakdown when cache data exists (#357)", async () => {
+    const node = await render();
+    const text = extractText(node);
+    expect(text).toContain("Cache Hit Rate");
+    expect(text).toContain("75.0%");
+    expect(text).toContain("read");
+    expect(text).toContain("created");
+  });
+
+  it("cache hit rate: renders dash when no cache data exists (#357)", async () => {
+    dal.getOverviewStats.mockResolvedValue({
+      totalCostCents: 1_234_56,
+      totalCostCentsIngested: 1_234_56,
+      totalInputTokens: 4000,
+      totalOutputTokens: 2000,
+      totalMessages: 17,
+      totalSessions: 5,
+      totalCacheCreationTokens: 0,
+      totalCacheReadTokens: 0,
+    });
+    const node = await render();
+    const text = extractText(node);
+    expect(text).toContain("Cache Hit Rate");
+    // When both cache token counts are zero, the rate is "—" (no data)
+    // and no subtitle with read/created breakdown is shown.
+    expect(text).not.toContain("read");
+    expect(text).not.toContain("created");
   });
 
   it("surface chart: mixed window with a small unknown slice keeps the unknown bar visible alongside named surfaces (#210)", async () => {
