@@ -190,3 +190,85 @@ interface DeviceCostRow {
   input_tokens?: number | string;
   output_tokens?: number | string;
 }
+
+export type DeviceStatus = "active" | "stale" | "never_synced";
+
+export interface ManagedDevice {
+  id: string;
+  label: string | null;
+  user_id: string;
+  owner_name: string | null;
+  first_seen: string;
+  last_seen: string;
+  status: DeviceStatus;
+}
+
+function computeStatus(firstSeen: string, lastSeen: string): DeviceStatus {
+  if (firstSeen === lastSeen) {
+    const age = Date.now() - new Date(firstSeen).getTime();
+    if (age > 60_000) return "never_synced";
+  }
+  const sevenDays = 7 * 24 * 60 * 60 * 1000;
+  if (Date.now() - new Date(lastSeen).getTime() <= sevenDays) return "active";
+  return "stale";
+}
+
+export async function getWorkspaceDevices(
+  user: BudiUser
+): Promise<ManagedDevice[]> {
+  const admin = createAdminClient();
+
+  const userIds: string[] =
+    user.role === "manager"
+      ? await (async () => {
+          const { data: users } = await admin
+            .from("users")
+            .select("id")
+            .eq("workspace_id", user.workspace_id!);
+          return (users ?? []).map((u) => u.id as string);
+        })()
+      : [user.id];
+
+  if (userIds.length === 0) return [];
+
+  const { data: devices } = await admin
+    .from("devices")
+    .select("id, label, user_id, first_seen, last_seen")
+    .in("user_id", userIds)
+    .is("migrated_to", null)
+    .order("last_seen", { ascending: false });
+
+  if (!devices?.length) return [];
+
+  let ownerLookup = new Map<string, string>();
+  if (user.role === "manager") {
+    const ownerIds = Array.from(
+      new Set(devices.map((d) => d.user_id as string))
+    );
+    const { data: owners } = await admin
+      .from("users")
+      .select("id, display_name, email")
+      .in("id", ownerIds);
+    ownerLookup = new Map(
+      (owners ?? []).map((u) => [
+        u.id as string,
+        (u.display_name as string | null) ||
+          (u.email as string | null) ||
+          (u.id as string).slice(0, 8),
+      ])
+    );
+  }
+
+  return devices.map((d) => ({
+    id: d.id as string,
+    label: (d.label as string | null) ?? null,
+    user_id: d.user_id as string,
+    owner_name:
+      user.role === "manager"
+        ? (ownerLookup.get(d.user_id as string) ?? null)
+        : null,
+    first_seen: d.first_seen as string,
+    last_seen: d.last_seen as string,
+    status: computeStatus(d.first_seen as string, d.last_seen as string),
+  }));
+}

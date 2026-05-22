@@ -1,5 +1,9 @@
 import Link from "next/link";
-import { getCurrentUser, getWorkspaceMembers } from "@/lib/dal";
+import {
+  getCurrentUser,
+  getWorkspaceMembers,
+  getWorkspaceDevices,
+} from "@/lib/dal";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import {
@@ -11,6 +15,7 @@ import { CopyButton } from "./copy-button";
 import { InviteSection } from "./invite-section";
 import { DangerZone } from "./danger-zone";
 import { RoleCell } from "./role-cell";
+import { DeviceManagement } from "./device-management";
 
 export default async function SettingsPage() {
   const user = await getCurrentUser();
@@ -23,7 +28,10 @@ export default async function SettingsPage() {
     .eq("id", user.workspace_id)
     .single();
 
-  const members = await getWorkspaceMembers(user.workspace_id);
+  const [members, devices] = await Promise.all([
+    getWorkspaceMembers(user.workspace_id),
+    getWorkspaceDevices(user),
+  ]);
   const canEditRoles = user.role === "manager";
   type Member = (typeof members)[number];
   const memberColumns: ResponsiveColumn<Member>[] = [
@@ -134,6 +142,15 @@ export default async function SettingsPage() {
           </CardContent>
         </Card>
       )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Devices ({devices.length})</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <DeviceManagement devices={devices} userRole={user.role} />
+        </CardContent>
+      </Card>
 
       <DangerZone userRole={user.role} workspaceName={workspace?.name ?? ""} />
     </div>

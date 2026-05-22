@@ -28,8 +28,11 @@ export { type TeamActivityDay, getTeamActivityByDay } from "./team";
 export {
   type DeviceActivityDay,
   type DeviceCost,
+  type DeviceStatus,
+  type ManagedDevice,
   getDeviceActivityByDay,
   getCostByDevice,
+  getWorkspaceDevices,
 } from "./devices";
 
 export {

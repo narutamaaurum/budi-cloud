@@ -22,6 +22,7 @@ vi.mock("next/navigation", () => ({
 const dal = {
   getCurrentUser: vi.fn(),
   getWorkspaceMembers: vi.fn(),
+  getWorkspaceDevices: vi.fn(),
 };
 vi.mock("@/lib/dal", () => dal);
 
@@ -62,6 +63,17 @@ beforeEach(() => {
       display_name: "Jane",
       email: "jane@example.com",
       role: "member",
+    },
+  ]);
+  dal.getWorkspaceDevices.mockReset().mockResolvedValue([
+    {
+      id: "dev_abc12345",
+      label: "MacBook Pro",
+      user_id: "usr_ivan",
+      owner_name: "Ivan",
+      first_seen: "2026-01-01T00:00:00Z",
+      last_seen: "2026-05-20T00:00:00Z",
+      status: "active",
     },
   ]);
   orgRow.mockReset().mockResolvedValue({
