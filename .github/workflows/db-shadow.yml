@@ -11,6 +11,15 @@ name: Migrations shadow apply (prod schema)
 # Postgres, and applies *only the pending* migrations to that shadow copy.
 # If the dry-run fails, the PR fails — exactly the failure mode `db-push.yml`
 # would have hit on `main`, surfaced before merge instead of after.
+#
+# KNOWN BLIND SPOT (incident: 2026-05-22): the schema dump is `--schema-only`,
+# so the shadow DB is empty when pending migrations apply. Any migration whose
+# correctness depends on *data shape* — most commonly a PK rebuild after a
+# discriminator column is dropped — can pass this job and still fail in prod
+# the moment real rows collide on the new key. Migrations of that shape MUST
+# either TRUNCATE-and-backfill (rebuild the PK on an empty table) or run an
+# explicit dedup pass before the PK is added. A future enhancement to this
+# job could load a bounded, anonymised data sample to surface these cases.
 
 on:
   pull_request:

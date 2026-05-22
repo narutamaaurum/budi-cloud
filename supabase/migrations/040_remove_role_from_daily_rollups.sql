@@ -5,9 +5,12 @@
 -- filters by it — every function SUMs across all roles implicitly.
 -- Dropping it halves-to-thirds the row count with zero user-facing impact.
 --
--- Strategy: create a temp table with the aggregated shape, truncate the
--- original, rebuild the PK without role, backfill from temp, then drop
--- the role column and its CHECK constraint.
+-- Strategy: aggregate existing rows into a temp table summing across roles,
+-- truncate the original, drop role, rebuild the PK on the empty table, then
+-- backfill from temp. Ordering matters: the new PK must be added *after*
+-- TRUNCATE, otherwise the post-DROP-role rows in the original table are
+-- duplicates by the new key (incident: 2026-05-22, where the truncate ran
+-- after the PK rebuild and the rebuild died on a real prod collision).
 
 BEGIN;
 
@@ -37,20 +40,23 @@ GROUP BY device_id, bucket_day, provider, model, repo_id, git_branch, surface, t
 -- 2. Drop the old PK (which includes role).
 ALTER TABLE daily_rollups DROP CONSTRAINT daily_rollups_pkey;
 
--- 3. Drop the role column and its CHECK constraint.
+-- 3. Empty the table *before* rebuilding the PK. Without this, rows that
+--    differ only by `role` collide on the new key and PK creation aborts.
+TRUNCATE daily_rollups;
+
+-- 4. Drop the role column and its CHECK constraint.
 ALTER TABLE daily_rollups
     DROP CONSTRAINT IF EXISTS daily_rollups_role_length,
     DROP COLUMN role;
 
--- 4. Rebuild PK without role.
+-- 5. Rebuild PK without role (table is empty — creation is instant and
+--    cannot fail on duplicates).
 ALTER TABLE daily_rollups
     ADD CONSTRAINT daily_rollups_pkey PRIMARY KEY (
         device_id, bucket_day, provider, model, repo_id, git_branch, surface
     );
 
--- 5. Truncate and backfill from the aggregated temp table.
-TRUNCATE daily_rollups;
-
+-- 6. Backfill from the aggregated temp table.
 INSERT INTO daily_rollups (
     device_id, bucket_day, provider, model, repo_id, git_branch, surface,
     ticket, ticket_source,
