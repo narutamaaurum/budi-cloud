@@ -83,25 +83,55 @@ export default async function ModelsPage({
   const fmtValue = (cost_cents: number, tokens: number) =>
     isTokens ? fmtNum(tokens) : fmtCost(cost_cents);
 
-  // Chart label matches the table's `Model` column so reading across is
-  // direct. Provider stays available as its own column in the table; the
-  // bar chart de-duplicates by `(provider, model)` server-side, so two rows
-  // with the same `formatModelName` from different providers will appear as
-  // separate bars sharing a label — acceptable since the table next to it
-  // disambiguates them.
-  const chartRows = models.map((m) => ({
-    label: formatModelName(m.model, modelDisplayMap),
+  // Multiple raw model strings can collapse to the same display label after
+  // stripping date suffixes (e.g. `claude-sonnet-4-20250514` and
+  // `claude-sonnet-4-20250520` both become `claude-sonnet-4`). Merge by
+  // `(provider, displayName)` so the chart and table show one row per
+  // distinct model the user actually sees — same pattern as repos/page.tsx.
+  const modelBuckets = new Map<
+    string,
+    {
+      provider: string;
+      displayName: string;
+      cost_cents: number;
+      cost_cents_ingested: number;
+      input_tokens: number;
+      output_tokens: number;
+    }
+  >();
+  for (const m of models) {
+    const displayName = formatModelName(m.model, modelDisplayMap);
+    const key = `${m.provider}\0${displayName}`;
+    const existing = modelBuckets.get(key);
+    if (existing) {
+      existing.cost_cents += m.cost_cents;
+      existing.cost_cents_ingested += m.cost_cents_ingested;
+      existing.input_tokens += m.input_tokens;
+      existing.output_tokens += m.output_tokens;
+    } else {
+      modelBuckets.set(key, {
+        provider: m.provider,
+        displayName,
+        cost_cents: m.cost_cents,
+        cost_cents_ingested: m.cost_cents_ingested,
+        input_tokens: m.input_tokens,
+        output_tokens: m.output_tokens,
+      });
+    }
+  }
+  const mergedModels = Array.from(modelBuckets.values()).sort(
+    (a, b) => b.cost_cents - a.cost_cents
+  );
+
+  const chartRows = mergedModels.map((m) => ({
+    label: m.displayName,
     cost_cents: m.cost_cents,
     tokens: m.input_tokens + m.output_tokens,
   }));
 
-  // Headline stats for the time-series cards. `getCostByModel` already
-  // filters out `(provider, model)` pairs with zero cost and zero tokens, so
-  // every row here is "active" by the same definition the bar chart uses.
-  // Mirrors the Devices-page filter applied in `activeDevices` (#145).
-  const distinctActiveModels = models.length;
-  const totalCostCents = models.reduce((s, m) => s + m.cost_cents, 0);
-  const totalTokens = models.reduce(
+  const distinctActiveModels = mergedModels.length;
+  const totalCostCents = mergedModels.reduce((s, m) => s + m.cost_cents, 0);
+  const totalTokens = mergedModels.reduce(
     (s, m) => s + m.input_tokens + m.output_tokens,
     0
   );
@@ -163,17 +193,15 @@ export default async function ModelsPage({
                     </tr>
                   </thead>
                   <tbody>
-                    {models.map((m, i) => (
+                    {mergedModels.map((m, i) => (
                       <tr
-                        key={`${m.provider}/${m.model}/${i}`}
+                        key={`${m.provider}/${m.displayName}/${i}`}
                         className="border-b border-border-dim"
                       >
                         <td className="py-2 text-label">
                           {formatProvider(m.provider)}
                         </td>
-                        <td className="py-2 text-label">
-                          {formatModelName(m.model, modelDisplayMap)}
-                        </td>
+                        <td className="py-2 text-label">{m.displayName}</td>
                         <td className="py-2 text-right tabular-nums text-label">
                           {fmtNum(m.input_tokens)}
                         </td>
@@ -201,15 +229,13 @@ export default async function ModelsPage({
                   </tbody>
                 </table>
                 <ul className="divide-y divide-white/5 text-sm sm:hidden">
-                  {models.map((m, i) => (
+                  {mergedModels.map((m, i) => (
                     <li
-                      key={`${m.provider}/${m.model}/${i}`}
+                      key={`${m.provider}/${m.displayName}/${i}`}
                       className="flex flex-col gap-1 py-2"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-label">
-                          {formatModelName(m.model, modelDisplayMap)}
-                        </span>
+                        <span className="text-label">{m.displayName}</span>
                         <span
                           className="tabular-nums text-label"
                           title={
