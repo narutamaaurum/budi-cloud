@@ -325,11 +325,9 @@ describe("deleteWorkspace", () => {
 
     // Snapshot the declared order alongside the test so a change to one
     // without the other fails loudly. This must match the body of
-    // `delete_workspace_cascade` in
-    // `supabase/migrations/025_rename_org_to_workspace.sql`.
+    // `delete_workspace_cascade` (simplified in migration 036 — device-child
+    // tables now cascade automatically via ON DELETE CASCADE).
     expect(WORKSPACE_CASCADE_ORDER).toEqual([
-      "session_summaries",
-      "daily_rollups",
       "devices",
       "workspace_price_list_rows",
       "workspace_price_lists",
