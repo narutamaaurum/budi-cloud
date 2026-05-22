@@ -10,6 +10,7 @@ export default function LoginPage() {
   const [magicLinkSent, setMagicLinkSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [showMore, setShowMore] = useState(false);
 
   function callbackUrl() {
     const next = new URLSearchParams(window.location.search).get("next");
@@ -124,46 +125,56 @@ export default function LoginPage() {
             </div>
           ) : (
             <>
-              <div className="space-y-3">
-                <button
-                  onClick={() => signInWithProvider("github")}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-medium text-black transition-colors hover:bg-zinc-200"
-                >
-                  <GitHubIcon />
-                  Continue with GitHub
-                </button>
-                <button
-                  onClick={() => signInWithProvider("google")}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-overlay px-4 py-2.5 text-sm font-medium text-heading transition-colors hover:bg-overlay-hover"
-                >
-                  <GoogleIcon />
-                  Continue with Google
-                </button>
-              </div>
+              <button
+                onClick={() => signInWithProvider("github")}
+                className="flex w-full items-center justify-center gap-3 rounded-lg bg-white px-4 py-3.5 text-base font-semibold text-black transition-colors hover:bg-zinc-200"
+              >
+                <GitHubIcon />
+                Continue with GitHub
+              </button>
 
-              <div className="flex items-center gap-3">
-                <div className="h-px flex-1 bg-overlay-hover" />
-                <span className="text-xs text-muted">or</span>
-                <div className="h-px flex-1 bg-overlay-hover" />
-              </div>
+              {showMore ? (
+                <div className="space-y-3">
+                  <div className="flex items-center gap-3">
+                    <div className="h-px flex-1 bg-overlay-hover" />
+                    <span className="text-xs text-muted">or</span>
+                    <div className="h-px flex-1 bg-overlay-hover" />
+                  </div>
 
-              <div className="space-y-3">
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Email address"
-                  className="w-full rounded-lg border border-border bg-overlay px-4 py-2.5 text-sm text-heading placeholder:text-muted focus:border-accent focus:outline-none"
-                  onKeyDown={(e) => e.key === "Enter" && signInWithMagicLink()}
-                />
+                  <button
+                    onClick={() => signInWithProvider("google")}
+                    className="flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-overlay px-4 py-2.5 text-sm font-medium text-heading transition-colors hover:bg-overlay-hover"
+                  >
+                    <GoogleIcon />
+                    Continue with Google
+                  </button>
+
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Email address"
+                    className="w-full rounded-lg border border-border bg-overlay px-4 py-2.5 text-sm text-heading placeholder:text-muted focus:border-accent focus:outline-none"
+                    onKeyDown={(e) =>
+                      e.key === "Enter" && signInWithMagicLink()
+                    }
+                  />
+                  <button
+                    onClick={signInWithMagicLink}
+                    disabled={loading || !email}
+                    className="w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {loading ? "Sending..." : "Send magic link"}
+                  </button>
+                </div>
+              ) : (
                 <button
-                  onClick={signInWithMagicLink}
-                  disabled={loading || !email}
-                  className="w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  onClick={() => setShowMore(true)}
+                  className="w-full text-center text-sm text-label transition-colors hover:text-heading"
                 >
-                  {loading ? "Sending..." : "Send magic link"}
+                  More sign-in options
                 </button>
-              </div>
+              )}
             </>
           )}
         </div>
