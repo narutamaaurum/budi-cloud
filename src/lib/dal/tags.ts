@@ -31,7 +31,7 @@ export async function getTagKeys(
   options?: ScopeOptions
 ): Promise<TagKey[]> {
   const admin = createAdminClient();
-  const deviceIds = await getVisibleDeviceIds(admin, user, options);
+  const deviceIds = await getVisibleDeviceIds(user, options);
   if (deviceIds.length === 0) return [];
 
   const { data, error } = await admin.rpc("dashboard_tag_keys", {
@@ -56,7 +56,7 @@ export async function getTagBreakdown(
   options?: ScopeOptions
 ): Promise<TagBreakdownRow[]> {
   const admin = createAdminClient();
-  const deviceIds = await getVisibleDeviceIds(admin, user, options);
+  const deviceIds = await getVisibleDeviceIds(user, options);
   if (deviceIds.length === 0) return [];
 
   const { data, error } = await admin.rpc("dashboard_tag_breakdown", {
@@ -87,7 +87,7 @@ export async function getTagTrend(
   options?: ScopeOptions
 ): Promise<TagTrendRow[]> {
   const admin = createAdminClient();
-  const deviceIds = await getVisibleDeviceIds(admin, user, options);
+  const deviceIds = await getVisibleDeviceIds(user, options);
   if (deviceIds.length === 0) return [];
 
   const { data, error } = await admin.rpc("dashboard_tag_trend", {

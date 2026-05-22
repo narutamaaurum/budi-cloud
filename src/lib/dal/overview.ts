@@ -40,7 +40,7 @@ export async function getOverviewStats(
 ): Promise<OverviewStats> {
   const admin = createAdminClient();
 
-  const deviceIds = await getVisibleDeviceIds(admin, user, options);
+  const deviceIds = await getVisibleDeviceIds(user, options);
   if (deviceIds.length === 0) {
     return {
       totalCostCents: 0,
@@ -100,7 +100,7 @@ export async function getDailyActivity(
   options?: ScopeOptions
 ) {
   const admin = createAdminClient();
-  const deviceIds = await getVisibleDeviceIds(admin, user, options);
+  const deviceIds = await getVisibleDeviceIds(user, options);
   if (deviceIds.length === 0) return [];
 
   const { data, error } = await admin.rpc("dashboard_daily_activity", {
@@ -160,7 +160,7 @@ export async function getActivityHeatmap(
   options?: ScopeOptions
 ): Promise<HeatmapCell[]> {
   const admin = createAdminClient();
-  const deviceIds = await getVisibleDeviceIds(admin, user, options);
+  const deviceIds = await getVisibleDeviceIds(user, options);
   if (deviceIds.length === 0) return [];
 
   const { data, error } = await admin.rpc("dashboard_activity_heatmap", {
@@ -205,7 +205,7 @@ export async function getEarliestActivity(
   options?: ScopeOptions
 ): Promise<string | null> {
   const admin = createAdminClient();
-  const deviceIds = await getVisibleDeviceIds(admin, user, options);
+  const deviceIds = await getVisibleDeviceIds(user, options);
   if (deviceIds.length === 0) return null;
 
   const surfaces = normalizeSurfaces(options?.surfaces);
@@ -249,7 +249,7 @@ export async function getCostByUser(
 
   // Use the identical device set as `getOverviewStats` so the two pages
   // agree on the denominator.
-  const deviceIds = await getVisibleDeviceIds(admin, user);
+  const deviceIds = await getVisibleDeviceIds(user);
   if (deviceIds.length === 0) return [];
 
   // Aggregate rollups server-side (#92). The owner mapping lives in the small,

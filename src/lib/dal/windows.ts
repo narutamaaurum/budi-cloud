@@ -24,7 +24,7 @@ export async function getWindowTimeline(
   options?: ScopeOptions
 ): Promise<WindowTimelineDay[]> {
   const admin = createAdminClient();
-  const deviceIds = await getVisibleDeviceIds(admin, user, options);
+  const deviceIds = await getVisibleDeviceIds(user, options);
   if (deviceIds.length === 0) return [];
 
   const { data, error } = await admin.rpc("dashboard_window_timeline", {
@@ -78,7 +78,7 @@ export async function getThrottleEvents(
   options?: ScopeOptions
 ): Promise<ThrottleEvent[]> {
   const admin = createAdminClient();
-  const deviceIds = await getVisibleDeviceIds(admin, user, options);
+  const deviceIds = await getVisibleDeviceIds(user, options);
   if (deviceIds.length === 0) return [];
 
   const { data, error } = await admin.rpc("dashboard_throttle_events", {
@@ -131,7 +131,7 @@ export async function getBurnRateTrend(
   options?: ScopeOptions
 ): Promise<BurnRatePoint[]> {
   const admin = createAdminClient();
-  const deviceIds = await getVisibleDeviceIds(admin, user, options);
+  const deviceIds = await getVisibleDeviceIds(user, options);
   if (deviceIds.length === 0) return [];
 
   const { data, error } = await admin.rpc("dashboard_burn_rate_trend", {
@@ -170,7 +170,7 @@ export async function getTeamRateLimitStats(
   options?: ScopeOptions
 ): Promise<TeamRateLimitDay[]> {
   const admin = createAdminClient();
-  const deviceIds = await getVisibleDeviceIds(admin, user, options);
+  const deviceIds = await getVisibleDeviceIds(user, options);
   if (deviceIds.length === 0) return [];
 
   const { data, error } = await admin.rpc("dashboard_team_rate_limit_stats", {

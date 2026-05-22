@@ -19,7 +19,7 @@ export async function getCostByRepo(
   options?: ScopeOptions
 ) {
   const admin = createAdminClient();
-  const deviceIds = await getVisibleDeviceIds(admin, user, options);
+  const deviceIds = await getVisibleDeviceIds(user, options);
   if (deviceIds.length === 0) return [];
 
   const { data, error } = await admin.rpc("dashboard_cost_by_repo", {
@@ -64,7 +64,7 @@ export async function getCostByBranch(
   options?: ScopeOptions
 ) {
   const admin = createAdminClient();
-  const deviceIds = await getVisibleDeviceIds(admin, user, options);
+  const deviceIds = await getVisibleDeviceIds(user, options);
   if (deviceIds.length === 0) return [];
 
   const { data, error } = await admin.rpc("dashboard_cost_by_branch", {
@@ -111,7 +111,7 @@ export async function getCostByTicket(
   options?: ScopeOptions
 ) {
   const admin = createAdminClient();
-  const deviceIds = await getVisibleDeviceIds(admin, user, options);
+  const deviceIds = await getVisibleDeviceIds(user, options);
   if (deviceIds.length === 0) return [];
 
   const { data, error } = await admin.rpc("dashboard_cost_by_ticket", {

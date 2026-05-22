@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export interface DateRange {
@@ -103,12 +104,17 @@ export function postgrestQuoteLiteral(value: string): string {
  * than 4xxing, so the URL parameter cannot be used to probe other
  * workspaces' user ids. Members already collapse to themselves and ignore
  * the option entirely.
+ *
+ * Wrapped in React `cache()` (#365) so concurrent calls within the same
+ * server render (e.g. the 8+ DAL functions fired in `Promise.all` on the
+ * Overview page) share a single DB round-trip instead of each independently
+ * querying users + devices.
  */
-export async function getVisibleDeviceIds(
-  admin: AdminClient,
+export const getVisibleDeviceIds = cache(async function getVisibleDeviceIds(
   user: BudiUser,
   options?: ScopeOptions
 ): Promise<string[]> {
+  const admin = createAdminClient();
   if (user.role === "manager") {
     return getWorkspaceDeviceIds(
       admin,
@@ -122,7 +128,7 @@ export async function getVisibleDeviceIds(
     .select("id")
     .eq("user_id", user.id);
   return (devices ?? []).map((d) => d.id);
-}
+});
 
 async function getWorkspaceDeviceIds(
   admin: AdminClient,

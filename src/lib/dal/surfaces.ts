@@ -35,7 +35,7 @@ export async function getCostBySurface(
   options?: ScopeOptions
 ): Promise<SurfaceCost[]> {
   const admin = createAdminClient();
-  const deviceIds = await getVisibleDeviceIds(admin, user, options);
+  const deviceIds = await getVisibleDeviceIds(user, options);
   if (deviceIds.length === 0) return [];
 
   const { data, error } = await admin.rpc("dashboard_cost_by_surface", {
@@ -81,7 +81,7 @@ export async function getKnownSurfaces(
   options?: ScopeOptions
 ): Promise<string[]> {
   const admin = createAdminClient();
-  const deviceIds = await getVisibleDeviceIds(admin, user, options);
+  const deviceIds = await getVisibleDeviceIds(user, options);
   if (deviceIds.length === 0) return [];
 
   const { data, error } = await admin.rpc("dashboard_known_surfaces", {

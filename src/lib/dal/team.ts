@@ -32,7 +32,7 @@ export async function getTeamActivityByDay(
   options?: ScopeOptions
 ): Promise<TeamActivityDay[]> {
   const admin = createAdminClient();
-  const deviceIds = await getVisibleDeviceIds(admin, user);
+  const deviceIds = await getVisibleDeviceIds(user);
   if (deviceIds.length === 0) return [];
 
   const { data, error } = await admin.rpc("dashboard_team_activity_by_day", {

@@ -63,7 +63,7 @@ export async function getSessions(
   pagination?: { pageSize?: number; cursor?: SessionsCursor | null }
 ): Promise<{ rows: SessionRow[]; nextCursor: SessionsCursor | null }> {
   const admin = createAdminClient();
-  const deviceIds = await getVisibleDeviceIds(admin, user, options);
+  const deviceIds = await getVisibleDeviceIds(user, options);
   if (deviceIds.length === 0) return { rows: [], nextCursor: null };
 
   const pageSize = pagination?.pageSize ?? SESSIONS_PAGE_SIZE;
@@ -240,7 +240,7 @@ export async function getSessionDetail(
   sessionId: string
 ): Promise<SessionRow | null> {
   const admin = createAdminClient();
-  const visibleDeviceIds = await getVisibleDeviceIds(admin, user);
+  const visibleDeviceIds = await getVisibleDeviceIds(user);
   if (!visibleDeviceIds.includes(deviceId)) return null;
 
   const { data } = await admin
@@ -278,7 +278,7 @@ export async function getSessionDetailBySessionId(
   sessionId: string
 ): Promise<SessionRow | null> {
   const admin = createAdminClient();
-  const visibleDeviceIds = await getVisibleDeviceIds(admin, user);
+  const visibleDeviceIds = await getVisibleDeviceIds(user);
   if (visibleDeviceIds.length === 0) return null;
 
   const { data } = await admin

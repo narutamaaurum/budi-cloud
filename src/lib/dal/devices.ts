@@ -33,7 +33,7 @@ export async function getDeviceActivityByDay(
   options?: ScopeOptions
 ): Promise<DeviceActivityDay[]> {
   const admin = createAdminClient();
-  const deviceIds = await getVisibleDeviceIds(admin, user, options);
+  const deviceIds = await getVisibleDeviceIds(user, options);
   if (deviceIds.length === 0) return [];
 
   const { data, error } = await admin.rpc("dashboard_device_activity_by_day", {
@@ -92,7 +92,7 @@ export async function getCostByDevice(
   options?: ScopeOptions
 ): Promise<DeviceCost[]> {
   const admin = createAdminClient();
-  const deviceIds = await getVisibleDeviceIds(admin, user, options);
+  const deviceIds = await getVisibleDeviceIds(user, options);
   if (deviceIds.length === 0) return [];
 
   // Aggregate rollups server-side (#92). The cap-truncation that #15 / #90

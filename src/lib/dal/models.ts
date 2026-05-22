@@ -33,7 +33,7 @@ export async function getModelActivityByDay(
   options?: ScopeOptions
 ): Promise<ModelActivityDay[]> {
   const admin = createAdminClient();
-  const deviceIds = await getVisibleDeviceIds(admin, user, options);
+  const deviceIds = await getVisibleDeviceIds(user, options);
   if (deviceIds.length === 0) return [];
 
   const { data, error } = await admin.rpc("dashboard_model_activity_by_day", {
@@ -74,7 +74,7 @@ export async function getCostByModel(
   options?: ScopeOptions
 ) {
   const admin = createAdminClient();
-  const deviceIds = await getVisibleDeviceIds(admin, user, options);
+  const deviceIds = await getVisibleDeviceIds(user, options);
   if (deviceIds.length === 0) return [];
 
   const { data, error } = await admin.rpc("dashboard_cost_by_model", {
