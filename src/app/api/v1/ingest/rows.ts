@@ -19,6 +19,7 @@ export interface IngestDailyRollup {
   output_tokens: number;
   cache_creation_tokens: number;
   cache_read_tokens: number;
+  reasoning_tokens?: number;
   // v1 envelopes ship `cost_cents`; v2 envelopes (post siropkin/budi#741)
   // split it into `cost_cents_ingested` (LiteLLM-priced at ingest, immutable)
   // and `cost_cents_effective` (what every read surface displays, rewritten
@@ -109,6 +110,7 @@ export const METRIC_CAPS = {
   output_tokens: 1e10,
   cache_creation_tokens: 1e10,
   cache_read_tokens: 1e10,
+  reasoning_tokens: 1e10,
   cost_cents: 1e8,
   total_input_tokens: 1e10,
   total_output_tokens: 1e10,
@@ -196,6 +198,12 @@ export function validateIngestMetrics(
       !isValidNonNegativeNumber(r.cost_cents_effective)
     ) {
       return `daily_rollups[${i}].cost_cents_effective must be a finite, non-negative number`;
+    }
+    if (
+      r.reasoning_tokens !== undefined &&
+      !isValidNonNegativeNumber(r.reasoning_tokens)
+    ) {
+      return `daily_rollups[${i}].reasoning_tokens must be a finite, non-negative number`;
     }
   }
   for (let i = 0; i < sessions.length; i++) {
@@ -438,6 +446,10 @@ export function buildRollupRows(
     cache_read_tokens: safeNonNegativeNumber(
       r.cache_read_tokens,
       METRIC_CAPS.cache_read_tokens
+    ),
+    reasoning_tokens: safeNonNegativeNumber(
+      r.reasoning_tokens ?? 0,
+      METRIC_CAPS.reasoning_tokens
     ),
     // #231: write both cost columns. v1 envelopes ship `cost_cents` only —
     // both columns are populated from that single field per ADR-0094 §1
