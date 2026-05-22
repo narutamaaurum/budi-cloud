@@ -267,11 +267,14 @@ export async function POST(request: NextRequest) {
   const labelUpdate = normalizeLabel(body.label);
   const now = new Date().toISOString();
 
+  let deviceMigratedFrom: string | null = null;
+
   if (deviceError || !device) {
     // #181: cap auto-registration per workspace so a single compromised key
     // can't bulk-squat device ids. Counting via a join through `users` keeps
     // the limit at the workspace level — multiple users in the same
-    // workspace share the cap.
+    // workspace share the cap. Migrated devices (#351) are excluded so a
+    // chain of reinstalls doesn't exhaust the cap.
     const { data: workspaceUserIds } = await supabase
       .from("users")
       .select("id")
@@ -280,7 +283,8 @@ export async function POST(request: NextRequest) {
     const { count: workspaceDeviceCount } = await supabase
       .from("devices")
       .select("id", { count: "exact", head: true })
-      .in("user_id", userIds.length > 0 ? userIds : [user.id]);
+      .in("user_id", userIds.length > 0 ? userIds : [user.id])
+      .is("migrated_to", null);
     if ((workspaceDeviceCount ?? 0) >= MAX_DEVICES_PER_WORKSPACE) {
       return Response.json(
         {
@@ -290,22 +294,86 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Auto-register the device if it doesn't exist yet. `label` is persisted
-    // here (when sent) so the Devices dashboard shows a recognisable name
-    // from the very first sync rather than the truncated id fallback (#60).
-    const { error: insertError } = await supabase.from("devices").insert({
-      id: body.device_id,
-      user_id: user.id,
-      first_seen: now,
-      last_seen: now,
-      label: labelUpdate ?? null,
-    });
-    if (insertError) {
-      console.error("Failed to register device:", insertError);
-      return Response.json(
-        { error: "Failed to register device" },
-        { status: 500 }
-      );
+    // #351: Before auto-registering, check if this user already has a
+    // non-migrated device with the same label. If so, treat this as a
+    // device migration: reassign all historical data from the old device to
+    // the new one so upserts target existing rows instead of creating
+    // duplicates (#349, #874).
+    const resolvedLabel = labelUpdate ?? null;
+    if (resolvedLabel) {
+      const { data: sameLabelDevices } = await supabase
+        .from("devices")
+        .select("id")
+        .eq("user_id", user.id)
+        .eq("label", resolvedLabel)
+        .is("migrated_to", null)
+        .order("last_seen", { ascending: false })
+        .limit(1);
+
+      if (sameLabelDevices && sameLabelDevices.length > 0) {
+        const oldDeviceId = sameLabelDevices[0].id as string;
+        deviceMigratedFrom = oldDeviceId;
+
+        // Register new device first — FK target must exist before
+        // reassigning child rows.
+        const { error: insertError } = await supabase.from("devices").insert({
+          id: body.device_id,
+          user_id: user.id,
+          first_seen: now,
+          last_seen: now,
+          label: resolvedLabel,
+        });
+        if (insertError) {
+          console.error("Failed to register device:", insertError);
+          return Response.json(
+            { error: "Failed to register device" },
+            { status: 500 }
+          );
+        }
+
+        // Reassign all child-table rows from old → new device_id.
+        await supabase
+          .from("daily_rollups")
+          .update({ device_id: body.device_id })
+          .eq("device_id", oldDeviceId);
+        await supabase
+          .from("session_summaries")
+          .update({ device_id: body.device_id })
+          .eq("device_id", oldDeviceId);
+        await supabase
+          .from("window_summaries")
+          .update({ device_id: body.device_id })
+          .eq("device_id", oldDeviceId);
+        await supabase
+          .from("tag_rollups")
+          .update({ device_id: body.device_id })
+          .eq("device_id", oldDeviceId);
+
+        // Archive old device so it no longer counts against the cap.
+        await supabase
+          .from("devices")
+          .update({ migrated_to: body.device_id })
+          .eq("id", oldDeviceId);
+      }
+    }
+
+    if (!deviceMigratedFrom) {
+      // Normal auto-registration path — no same-label device found, or
+      // envelope didn't carry a label.
+      const { error: insertError } = await supabase.from("devices").insert({
+        id: body.device_id,
+        user_id: user.id,
+        first_seen: now,
+        last_seen: now,
+        label: resolvedLabel,
+      });
+      if (insertError) {
+        console.error("Failed to register device:", insertError);
+        return Response.json(
+          { error: "Failed to register device" },
+          { status: 500 }
+        );
+      }
     }
   } else {
     // Verify device belongs to a user in the same workspace
@@ -487,5 +555,6 @@ export async function POST(request: NextRequest) {
     tag_rollups_upserted: tagRollupsUpserted,
     surfaces_seen,
     providers_seen,
+    device_migrated_from: deviceMigratedFrom,
   });
 }

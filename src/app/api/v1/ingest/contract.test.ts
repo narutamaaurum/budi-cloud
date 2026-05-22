@@ -112,6 +112,15 @@ class FakeQuery {
     return this;
   }
 
+  is(col: string, value: unknown) {
+    if (value === null) {
+      this.filters.push((r) => r[col] == null);
+    } else {
+      this.filters.push((r) => r[col] === value);
+    }
+    return this;
+  }
+
   order(col: string, opts?: { ascending?: boolean }) {
     this._orderKey = col;
     this._orderAsc = opts?.ascending ?? true;

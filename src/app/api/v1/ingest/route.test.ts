@@ -155,6 +155,15 @@ class FakeQuery {
     return this;
   }
 
+  is(col: string, value: unknown) {
+    if (value === null) {
+      this.filters.push((r) => r[col] == null);
+    } else {
+      this.filters.push((r) => r[col] === value);
+    }
+    return this;
+  }
+
   order(col: string, opts?: { ascending?: boolean }) {
     this._orderKey = col;
     this._orderAsc = opts?.ascending ?? true;
@@ -1776,5 +1785,307 @@ describe("POST /v1/ingest — orphan key after delete-org (#274)", () => {
     expect(fake.rows("daily_rollups")).toHaveLength(0);
     expect(fake.rows("session_summaries")).toHaveLength(0);
     expect(fake.rows("devices")).toHaveLength(0);
+  });
+});
+
+describe("POST /v1/ingest — device migration on same-label re-registration (#351)", () => {
+  const OLD_DEVICE_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const NEW_DEVICE_ID = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+
+  function seedUser() {
+    fake.seed("workspaces", [{ id: "org_test", name: "test" }]);
+    fake.seed("users", [
+      {
+        id: "usr_test",
+        workspace_id: "org_test",
+        role: "manager",
+        api_key: "budi_testkey",
+        display_name: "Test",
+        email: "t@example.com",
+      },
+    ]);
+  }
+
+  function mkReq(body: Record<string, unknown>): Request {
+    return new Request("http://localhost/v1/ingest", {
+      method: "POST",
+      headers: {
+        authorization: "Bearer budi_testkey",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify(body),
+    });
+  }
+
+  const baseEnvelope = {
+    schema_version: 1,
+    device_id: NEW_DEVICE_ID,
+    workspace_id: "org_test",
+    synced_at: "2026-04-15T12:00:00Z",
+    label: "ivan-mbp",
+    payload: { daily_rollups: [], session_summaries: [] },
+  };
+
+  it("migrates data from old device when new device_id has the same label", async () => {
+    seedUser();
+    fake.seed("devices", [
+      {
+        id: OLD_DEVICE_ID,
+        user_id: "usr_test",
+        label: "ivan-mbp",
+        first_seen: "2026-04-01T00:00:00Z",
+        last_seen: "2026-04-14T00:00:00Z",
+        migrated_to: null,
+      },
+    ]);
+    fake.seed("daily_rollups", [
+      {
+        device_id: OLD_DEVICE_ID,
+        bucket_day: "2026-04-14",
+        provider: "claude_code",
+        model: "claude-sonnet-4-5",
+        repo_id: "repo_x",
+        git_branch: "refs/heads/main",
+        surface: "terminal",
+        message_count: 10,
+        input_tokens: 500,
+        output_tokens: 250,
+        cost_cents_effective: 100,
+        cost_cents_ingested: 100,
+        synced_at: "2026-04-14T12:00:00Z",
+      },
+    ]);
+    fake.seed("session_summaries", [
+      {
+        device_id: OLD_DEVICE_ID,
+        session_id: "sess-old",
+        provider: "claude_code",
+        started_at: "2026-04-14T10:00:00Z",
+        ended_at: "2026-04-14T11:00:00Z",
+        message_count: 5,
+        total_input_tokens: 100,
+        total_output_tokens: 50,
+        total_cost_cents_effective: 50,
+        total_cost_cents_ingested: 50,
+        synced_at: "2026-04-14T12:00:00Z",
+      },
+    ]);
+
+    const { POST } = await import("./route");
+    const res = await POST(
+      mkReq(baseEnvelope) as unknown as Parameters<typeof POST>[0]
+    );
+    const body = (await res.json()) as {
+      accepted: boolean;
+      device_migrated_from: string | null;
+    };
+
+    expect(res.status).toBe(200);
+    expect(body.accepted).toBe(true);
+    expect(body.device_migrated_from).toBe(OLD_DEVICE_ID);
+
+    // New device was registered.
+    const newDevice = fake.rows("devices").find((d) => d.id === NEW_DEVICE_ID);
+    expect(newDevice).toBeTruthy();
+    expect(newDevice!.label).toBe("ivan-mbp");
+
+    // Old device is archived with migrated_to pointer.
+    const oldDevice = fake.rows("devices").find((d) => d.id === OLD_DEVICE_ID);
+    expect(oldDevice!.migrated_to).toBe(NEW_DEVICE_ID);
+
+    // Rollup data was reassigned to new device_id.
+    const rollups = fake.rows("daily_rollups");
+    expect(rollups).toHaveLength(1);
+    expect(rollups[0].device_id).toBe(NEW_DEVICE_ID);
+
+    // Session data was reassigned to new device_id.
+    const sessions = fake.rows("session_summaries");
+    expect(sessions).toHaveLength(1);
+    expect(sessions[0].device_id).toBe(NEW_DEVICE_ID);
+  });
+
+  it("does not migrate when the label is different", async () => {
+    seedUser();
+    fake.seed("devices", [
+      {
+        id: OLD_DEVICE_ID,
+        user_id: "usr_test",
+        label: "other-machine",
+        first_seen: "2026-04-01T00:00:00Z",
+        last_seen: "2026-04-14T00:00:00Z",
+        migrated_to: null,
+      },
+    ]);
+
+    const { POST } = await import("./route");
+    const res = await POST(
+      mkReq(baseEnvelope) as unknown as Parameters<typeof POST>[0]
+    );
+    const body = (await res.json()) as { device_migrated_from: string | null };
+
+    expect(res.status).toBe(200);
+    expect(body.device_migrated_from).toBeNull();
+
+    // Both devices exist — no migration happened.
+    expect(fake.rows("devices")).toHaveLength(2);
+    const oldDevice = fake.rows("devices").find((d) => d.id === OLD_DEVICE_ID);
+    expect(oldDevice!.migrated_to).toBeNull();
+  });
+
+  it("does not migrate when the envelope omits the label", async () => {
+    seedUser();
+    fake.seed("devices", [
+      {
+        id: OLD_DEVICE_ID,
+        user_id: "usr_test",
+        label: "ivan-mbp",
+        first_seen: "2026-04-01T00:00:00Z",
+        last_seen: "2026-04-14T00:00:00Z",
+        migrated_to: null,
+      },
+    ]);
+
+    const { POST } = await import("./route");
+    // No `label` key — old daemon that doesn't send labels.
+    const { label: _, ...envelopeNoLabel } = baseEnvelope;
+    const res = await POST(
+      mkReq(envelopeNoLabel) as unknown as Parameters<typeof POST>[0]
+    );
+    const body = (await res.json()) as { device_migrated_from: string | null };
+
+    expect(res.status).toBe(200);
+    expect(body.device_migrated_from).toBeNull();
+    expect(fake.rows("devices")).toHaveLength(2);
+  });
+
+  it("skips already-migrated devices when looking for label matches", async () => {
+    seedUser();
+    // Old device was already migrated to some other device.
+    fake.seed("devices", [
+      {
+        id: OLD_DEVICE_ID,
+        user_id: "usr_test",
+        label: "ivan-mbp",
+        first_seen: "2026-04-01T00:00:00Z",
+        last_seen: "2026-04-10T00:00:00Z",
+        migrated_to: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+      },
+    ]);
+
+    const { POST } = await import("./route");
+    const res = await POST(
+      mkReq(baseEnvelope) as unknown as Parameters<typeof POST>[0]
+    );
+    const body = (await res.json()) as { device_migrated_from: string | null };
+
+    expect(res.status).toBe(200);
+    expect(body.device_migrated_from).toBeNull();
+
+    // New device was created via normal auto-registration, not migration.
+    const newDevice = fake.rows("devices").find((d) => d.id === NEW_DEVICE_ID);
+    expect(newDevice).toBeTruthy();
+    expect(newDevice!.label).toBe("ivan-mbp");
+  });
+
+  it("migrated devices do not count against the workspace cap", async () => {
+    seedUser();
+    // Pre-seed 49 active devices + 1 migrated device = 50 total rows.
+    // Without #351's cap exclusion this would be at the cap (50), blocking
+    // registration. With the fix, only 49 active devices count.
+    const seed = Array.from({ length: 49 }, (_, i) => ({
+      id: `aaaaaaaa-aaaa-4aaa-8aaa-${String(i).padStart(12, "0")}`,
+      user_id: "usr_test",
+      label: null,
+      first_seen: "2026-04-14T00:00:00Z",
+      last_seen: "2026-04-14T00:00:00Z",
+      migrated_to: null as string | null,
+    }));
+    seed.push({
+      id: "aaaaaaaa-aaaa-4aaa-8aaa-999999999999",
+      user_id: "usr_test",
+      label: null,
+      first_seen: "2026-04-14T00:00:00Z",
+      last_seen: "2026-04-14T00:00:00Z",
+      migrated_to: "aaaaaaaa-aaaa-4aaa-8aaa-000000000000",
+    });
+    fake.seed("devices", seed);
+
+    const { POST } = await import("./route");
+    const res = await POST(
+      mkReq(baseEnvelope) as unknown as Parameters<typeof POST>[0]
+    );
+
+    expect(res.status).toBe(200);
+    // 49 active + 1 migrated + 1 newly registered = 51 total rows, but
+    // only 50 count as non-migrated.
+    expect(
+      fake.rows("devices").filter((d) => d.migrated_to == null)
+    ).toHaveLength(50);
+  });
+
+  it("new envelope data upserts correctly over migrated rows", async () => {
+    seedUser();
+    fake.seed("devices", [
+      {
+        id: OLD_DEVICE_ID,
+        user_id: "usr_test",
+        label: "ivan-mbp",
+        first_seen: "2026-04-01T00:00:00Z",
+        last_seen: "2026-04-14T00:00:00Z",
+        migrated_to: null,
+      },
+    ]);
+    fake.seed("daily_rollups", [
+      {
+        device_id: OLD_DEVICE_ID,
+        bucket_day: "2026-04-14",
+        provider: "claude_code",
+        model: "claude-sonnet-4-5",
+        repo_id: "repo_x",
+        git_branch: "refs/heads/main",
+        surface: "terminal",
+        message_count: 10,
+        input_tokens: 500,
+        output_tokens: 250,
+        cost_cents_effective: 100,
+        cost_cents_ingested: 100,
+        synced_at: "2026-04-14T12:00:00Z",
+      },
+    ]);
+
+    const { POST } = await import("./route");
+    const res = await POST(
+      mkReq({
+        ...baseEnvelope,
+        payload: {
+          daily_rollups: [
+            {
+              bucket_day: "2026-04-14",
+              provider: "claude_code",
+              model: "claude-sonnet-4-5",
+              repo_id: "repo_x",
+              git_branch: "refs/heads/main",
+              surface: "terminal",
+              message_count: 15,
+              input_tokens: 800,
+              output_tokens: 400,
+              cache_creation_tokens: 0,
+              cache_read_tokens: 0,
+              cost_cents: 200,
+            },
+          ],
+          session_summaries: [],
+        },
+      }) as unknown as Parameters<typeof POST>[0]
+    );
+
+    expect(res.status).toBe(200);
+
+    // The migrated row was upserted (not duplicated) with the new data.
+    const rollups = fake.rows("daily_rollups");
+    expect(rollups).toHaveLength(1);
+    expect(rollups[0].device_id).toBe(NEW_DEVICE_ID);
+    expect(rollups[0].message_count).toBe(15);
+    expect(rollups[0].input_tokens).toBe(800);
   });
 });
