@@ -14,6 +14,7 @@ import {
   Laptop,
   Menu,
   Settings,
+  Tag,
   Timer,
   Users,
   X,
@@ -53,6 +54,7 @@ const NAV_ITEMS = [
   { href: "/dashboard/models", label: "Models", icon: Cpu },
   { href: "/dashboard/repos", label: "Repos", icon: GitBranch },
   { href: "/dashboard/sessions", label: "Sessions", icon: Timer },
+  { href: "/dashboard/tags", label: "Tags", icon: Tag },
   { href: "/dashboard/rate-limits", label: "Rate Limits", icon: Gauge },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ] as const;

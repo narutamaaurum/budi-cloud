@@ -64,6 +64,15 @@ export {
 } from "./pricing";
 
 export {
+  type TagKey,
+  type TagBreakdownRow,
+  type TagTrendRow,
+  getTagKeys,
+  getTagBreakdown,
+  getTagTrend,
+} from "./tags";
+
+export {
   type WindowTimelineDay,
   type ThrottleEvent,
   type BurnRatePoint,

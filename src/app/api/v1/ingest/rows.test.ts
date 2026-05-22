@@ -1,8 +1,10 @@
 import { describe, it, expect } from "vitest";
 import {
   buildWindowRows,
+  buildTagRollupRows,
   validateIngestMetrics,
   type IngestWindowSummary,
+  type IngestTagRollup,
 } from "./rows";
 
 const baseWindow: IngestWindowSummary = {
@@ -135,6 +137,93 @@ describe("validateIngestMetrics — window_summaries", () => {
 
   it("skips validation when windows array is undefined", () => {
     const result = validateIngestMetrics([], [], undefined);
+    expect(result).toBeNull();
+  });
+});
+
+const baseTagRollup: IngestTagRollup = {
+  bucket_day: "2026-05-14",
+  tag_key: "tool",
+  tag_value: "Read",
+  message_count: 10,
+  cost_cents_effective: 5.5,
+};
+
+describe("buildTagRollupRows", () => {
+  it("maps all fields to the database row shape", () => {
+    const rows = buildTagRollupRows("dev_1", "2026-05-15T00:00:00Z", [
+      baseTagRollup,
+    ]);
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      device_id: "dev_1",
+      bucket_day: "2026-05-14",
+      tag_key: "tool",
+      tag_value: "Read",
+      message_count: 10,
+      cost_cents_effective: 5.5,
+      synced_at: "2026-05-15T00:00:00Z",
+    });
+  });
+
+  it("defaults cost_cents_effective to 0 when missing", () => {
+    const { cost_cents_effective, ...rest } = baseTagRollup;
+    void cost_cents_effective;
+    const rows = buildTagRollupRows("dev_1", "2026-05-15T00:00:00Z", [
+      rest as IngestTagRollup,
+    ]);
+
+    expect(rows[0].cost_cents_effective).toBe(0);
+  });
+
+  it("caps tag_key at 64 chars", () => {
+    const rows = buildTagRollupRows("dev_1", "2026-05-15T00:00:00Z", [
+      { ...baseTagRollup, tag_key: "x".repeat(100) },
+    ]);
+
+    expect(rows[0].tag_key).toHaveLength(64);
+  });
+
+  it("caps tag_value at 256 chars", () => {
+    const rows = buildTagRollupRows("dev_1", "2026-05-15T00:00:00Z", [
+      { ...baseTagRollup, tag_value: "v".repeat(300) },
+    ]);
+
+    expect(rows[0].tag_value).toHaveLength(256);
+  });
+
+  it("clamps negative metrics to zero", () => {
+    const rows = buildTagRollupRows("dev_1", "2026-05-15T00:00:00Z", [
+      { ...baseTagRollup, message_count: -5 } as unknown as IngestTagRollup,
+    ]);
+
+    expect(rows[0].message_count).toBe(0);
+  });
+});
+
+describe("validateIngestMetrics — tag_rollups", () => {
+  it("returns null for valid tag rollups", () => {
+    const result = validateIngestMetrics([], [], undefined, [baseTagRollup]);
+    expect(result).toBeNull();
+  });
+
+  it("rejects NaN in message_count", () => {
+    const result = validateIngestMetrics([], [], undefined, [
+      { ...baseTagRollup, message_count: NaN },
+    ]);
+    expect(result).toMatch(/tag_rollups\[0\].message_count/);
+  });
+
+  it("rejects negative cost_cents_effective", () => {
+    const result = validateIngestMetrics([], [], undefined, [
+      { ...baseTagRollup, cost_cents_effective: -1 },
+    ]);
+    expect(result).toMatch(/tag_rollups\[0\].cost_cents_effective/);
+  });
+
+  it("skips validation when tag_rollups is undefined", () => {
+    const result = validateIngestMetrics([], [], undefined, undefined);
     expect(result).toBeNull();
   });
 });

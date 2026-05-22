@@ -10,11 +10,13 @@ import {
   buildRollupRows,
   buildSessionRows,
   buildWindowRows,
+  buildTagRollupRows,
   summarizeEnvelope,
   validateIngestMetrics,
   type IngestDailyRollup,
   type IngestSessionSummary,
   type IngestWindowSummary,
+  type IngestTagRollup,
 } from "@/app/api/v1/ingest/rows";
 
 // ADR-0083 §7: Max body size 1 MiB
@@ -27,11 +29,12 @@ const MAX_BODY_BYTES = 1024 * 1024;
 const RATE_LIMIT = { limit: 60, windowSeconds: 60 } as const;
 
 // Accept v1 (pre-#741 daemons), v2 (v8.4.3+ daemons that added `surface`),
-// v3 (v8.5.0+ daemons that added session `title` per siropkin/budi#779), and
-// v4 (v8.5.4+ daemons that added `window_summaries` per #339). Each bump is a
+// v3 (v8.5.0+ daemons that added session `title` per siropkin/budi#779),
+// v4 (v8.5.4+ daemons that added `window_summaries` per #339), and
+// v5 (post budi#888 daemons that added `tag_rollups` per #370). Each bump is a
 // strict superset of the previous one: every new field is optional in the row
 // builders, so older payloads remain valid.
-const SUPPORTED_SCHEMA_VERSIONS = new Set([1, 2, 3, 4]);
+const SUPPORTED_SCHEMA_VERSIONS = new Set([1, 2, 3, 4, 5]);
 
 // Cap the stored label so a malformed envelope can't flood the devices table.
 // 128 chars is comfortably above any sane hostname or user-chosen nickname.
@@ -65,6 +68,7 @@ interface SyncEnvelope {
     daily_rollups: IngestDailyRollup[];
     session_summaries: IngestSessionSummary[];
     window_summaries?: IngestWindowSummary[];
+    tag_rollups?: IngestTagRollup[];
   };
 }
 
@@ -160,13 +164,20 @@ function validateEnvelope(body: SyncEnvelope): string | null {
   ) {
     return "payload.window_summaries must be an array";
   }
+  if (
+    body.payload.tag_rollups !== undefined &&
+    !Array.isArray(body.payload.tag_rollups)
+  ) {
+    return "payload.tag_rollups must be an array";
+  }
   // #178: reject the whole envelope on non-finite or negative numeric metrics
   // so a misbehaving daemon pauses (ADR-0083 §7) instead of silently
   // poisoning every aggregate that touches the row for the 90-day window.
   const metricError = validateIngestMetrics(
     body.payload.daily_rollups,
     body.payload.session_summaries,
-    body.payload.window_summaries
+    body.payload.window_summaries,
+    body.payload.tag_rollups
   );
   if (metricError) return metricError;
   return null;
@@ -349,6 +360,14 @@ export async function POST(request: NextRequest) {
           body.payload.window_summaries
         )
       : [];
+  const tagRollupRows =
+    body.payload.tag_rollups && body.payload.tag_rollups.length > 0
+      ? buildTagRollupRows(
+          body.device_id,
+          body.synced_at,
+          body.payload.tag_rollups
+        )
+      : [];
 
   if (rollupRows.length > 0) {
     const { error: rollupError, count } = await supabase
@@ -413,6 +432,26 @@ export async function POST(request: NextRequest) {
     windowSummariesUpserted = count ?? windowRows.length;
   }
 
+  // --- UPSERT tag rollups (#370) ---
+  let tagRollupsUpserted = 0;
+  if (tagRollupRows.length > 0) {
+    const { error: tagError, count } = await supabase
+      .from("tag_rollups")
+      .upsert(tagRollupRows, {
+        onConflict: "device_id,bucket_day,tag_key,tag_value",
+        count: "exact",
+      });
+
+    if (tagError) {
+      console.error("Failed to upsert tag_rollups:", tagError);
+      return Response.json(
+        { error: "Failed to store tag rollups" },
+        { status: 500 }
+      );
+    }
+    tagRollupsUpserted = count ?? tagRollupRows.length;
+  }
+
   // --- Compute watermark: latest fully-synced bucket_day ---
   const { data: watermarkRow } = await supabase
     .from("daily_rollups")
@@ -438,10 +477,14 @@ export async function POST(request: NextRequest) {
     accepted: true,
     watermark,
     records_upserted:
-      dailyRollupsUpserted + sessionSummariesUpserted + windowSummariesUpserted,
+      dailyRollupsUpserted +
+      sessionSummariesUpserted +
+      windowSummariesUpserted +
+      tagRollupsUpserted,
     daily_rollups_upserted: dailyRollupsUpserted,
     session_summaries_upserted: sessionSummariesUpserted,
     window_summaries_upserted: windowSummariesUpserted,
+    tag_rollups_upserted: tagRollupsUpserted,
     surfaces_seen,
     providers_seen,
   });

@@ -260,6 +260,103 @@ const RPC_HANDLERS: Record<string, RpcHandler> = {
     }
     return Array.from(cells.values());
   },
+  dashboard_tag_keys(tables, args) {
+    const deviceIds = new Set(args.p_device_ids as string[]);
+    const from = args.p_bucket_from as string;
+    const to = args.p_bucket_to as string;
+    const rows = (tables.get("tag_rollups") ?? []).filter(
+      (r) =>
+        deviceIds.has(r.device_id as string) &&
+        String(r.bucket_day ?? "") >= from &&
+        String(r.bucket_day ?? "") <= to
+    );
+    const byKey = new Map<string, Set<string>>();
+    for (const r of rows) {
+      const key = r.tag_key as string;
+      const val = r.tag_value as string;
+      if (!byKey.has(key)) byKey.set(key, new Set());
+      byKey.get(key)!.add(val);
+    }
+    return Array.from(byKey.entries())
+      .map(([tag_key, vals]) => ({
+        tag_key,
+        distinct_values: vals.size,
+      }))
+      .sort((a, b) => b.distinct_values - a.distinct_values);
+  },
+  dashboard_tag_breakdown(tables, args) {
+    const deviceIds = new Set(args.p_device_ids as string[]);
+    const from = args.p_bucket_from as string;
+    const to = args.p_bucket_to as string;
+    const tagKey = args.p_tag_key as string;
+    const rows = (tables.get("tag_rollups") ?? []).filter(
+      (r) =>
+        deviceIds.has(r.device_id as string) &&
+        String(r.bucket_day ?? "") >= from &&
+        String(r.bucket_day ?? "") <= to &&
+        r.tag_key === tagKey
+    );
+    const byValue = new Map<
+      string,
+      { message_count: number; cost_cents: number }
+    >();
+    for (const r of rows) {
+      const val = r.tag_value as string;
+      const existing = byValue.get(val) ?? { message_count: 0, cost_cents: 0 };
+      existing.message_count += Number(r.message_count);
+      existing.cost_cents += Number(r.cost_cents_effective);
+      byValue.set(val, existing);
+    }
+    return Array.from(byValue.entries())
+      .map(([tag_value, agg]) => ({
+        tag_value,
+        message_count: agg.message_count,
+        cost_cents: agg.cost_cents,
+      }))
+      .sort((a, b) => b.message_count - a.message_count);
+  },
+  dashboard_tag_trend(tables, args) {
+    const deviceIds = new Set(args.p_device_ids as string[]);
+    const from = args.p_bucket_from as string;
+    const to = args.p_bucket_to as string;
+    const tagKey = args.p_tag_key as string;
+    const rows = (tables.get("tag_rollups") ?? []).filter(
+      (r) =>
+        deviceIds.has(r.device_id as string) &&
+        String(r.bucket_day ?? "") >= from &&
+        String(r.bucket_day ?? "") <= to &&
+        r.tag_key === tagKey
+    );
+    const byDayValue = new Map<
+      string,
+      { message_count: number; cost_cents: number }
+    >();
+    for (const r of rows) {
+      const key = `${r.bucket_day}:${r.tag_value}`;
+      const existing = byDayValue.get(key) ?? {
+        message_count: 0,
+        cost_cents: 0,
+      };
+      existing.message_count += Number(r.message_count);
+      existing.cost_cents += Number(r.cost_cents_effective);
+      byDayValue.set(key, existing);
+    }
+    return Array.from(byDayValue.entries())
+      .map(([key, agg]) => {
+        const [bucket_day, tag_value] = key.split(":");
+        return {
+          bucket_day,
+          tag_value,
+          message_count: agg.message_count,
+          cost_cents: agg.cost_cents,
+        };
+      })
+      .sort(
+        (a, b) =>
+          a.bucket_day.localeCompare(b.bucket_day) ||
+          b.message_count - a.message_count
+      );
+  },
   dashboard_cost_by_ticket(tables, args) {
     const rows = rollupsForRange(tables, args);
     const byTicket = new Map<string, number>();
@@ -2086,6 +2183,115 @@ describe("getSessions cursor pagination (#85)", () => {
 
     const ids = page.rows.map((r) => r.session_id).sort();
     expect(ids).toEqual(["sess_old_start_recent_activity", "sess_recent"]);
+  });
+});
+
+describe("tag rollups DAL (#370)", () => {
+  const manager = {
+    id: "usr_ivan",
+    workspace_id: "org_team",
+    role: "manager" as const,
+    api_key: "budi_i",
+    display_name: "Ivan",
+    email: "ivan@example.com",
+  };
+  const range = utcRange("2026-04-01", "2026-04-30");
+
+  function seedTags() {
+    fake.seed("workspaces", [{ id: "org_team", name: "team" }]);
+    fake.seed("users", [{ ...manager }]);
+    fake.seed("devices", [{ id: "dev_ivan", user_id: "usr_ivan" }]);
+    fake.seed("tag_rollups", [
+      {
+        device_id: "dev_ivan",
+        bucket_day: "2026-04-10",
+        tag_key: "tool",
+        tag_value: "Read",
+        message_count: 50,
+        cost_cents_effective: 25,
+      },
+      {
+        device_id: "dev_ivan",
+        bucket_day: "2026-04-10",
+        tag_key: "tool",
+        tag_value: "Edit",
+        message_count: 30,
+        cost_cents_effective: 15,
+      },
+      {
+        device_id: "dev_ivan",
+        bucket_day: "2026-04-11",
+        tag_key: "tool",
+        tag_value: "Read",
+        message_count: 20,
+        cost_cents_effective: 10,
+      },
+      {
+        device_id: "dev_ivan",
+        bucket_day: "2026-04-10",
+        tag_key: "activity",
+        tag_value: "coding",
+        message_count: 40,
+        cost_cents_effective: 20,
+      },
+    ]);
+  }
+
+  it("getTagKeys returns distinct keys sorted by value count", async () => {
+    seedTags();
+    const { getTagKeys } = await loadDal();
+    const keys = await getTagKeys(manager, range);
+
+    expect(keys).toHaveLength(2);
+    expect(keys[0].tag_key).toBe("tool");
+    expect(keys[0].distinct_values).toBe(2);
+    expect(keys[1].tag_key).toBe("activity");
+    expect(keys[1].distinct_values).toBe(1);
+  });
+
+  it("getTagBreakdown returns values aggregated for a given key", async () => {
+    seedTags();
+    const { getTagBreakdown } = await loadDal();
+    const breakdown = await getTagBreakdown(manager, range, "tool");
+
+    expect(breakdown).toHaveLength(2);
+    expect(breakdown[0].tag_value).toBe("Read");
+    expect(breakdown[0].message_count).toBe(70);
+    expect(breakdown[0].cost_cents).toBe(35);
+    expect(breakdown[1].tag_value).toBe("Edit");
+    expect(breakdown[1].message_count).toBe(30);
+  });
+
+  it("getTagTrend returns per-day per-value series", async () => {
+    seedTags();
+    const { getTagTrend } = await loadDal();
+    const trend = await getTagTrend(manager, range, "tool");
+
+    expect(trend).toHaveLength(3);
+    expect(trend[0]).toMatchObject({
+      bucket_day: "2026-04-10",
+      tag_value: "Read",
+    });
+    expect(trend[1]).toMatchObject({
+      bucket_day: "2026-04-10",
+      tag_value: "Edit",
+    });
+    expect(trend[2]).toMatchObject({
+      bucket_day: "2026-04-11",
+      tag_value: "Read",
+    });
+  });
+
+  it("returns empty arrays when no tag data exists", async () => {
+    fake.seed("workspaces", [{ id: "org_team", name: "team" }]);
+    fake.seed("users", [{ ...manager }]);
+    fake.seed("devices", [{ id: "dev_ivan", user_id: "usr_ivan" }]);
+    fake.seed("tag_rollups", []);
+
+    const { getTagKeys, getTagBreakdown, getTagTrend } = await loadDal();
+    expect(await getTagKeys(manager, range)).toEqual([]);
+    expect(await getTagBreakdown(manager, range, "tool")).toEqual([]);
+    expect(await getTagTrend(manager, range, "tool")).toEqual([]);
   });
 });
 

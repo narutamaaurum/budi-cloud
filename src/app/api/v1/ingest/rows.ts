@@ -171,7 +171,8 @@ const WINDOW_METRIC_FIELDS = [
 export function validateIngestMetrics(
   rollups: IngestDailyRollup[],
   sessions: IngestSessionSummary[],
-  windows?: IngestWindowSummary[]
+  windows?: IngestWindowSummary[],
+  tagRollups?: IngestTagRollup[]
 ): string | null {
   for (let i = 0; i < rollups.length; i++) {
     const r = rollups[i];
@@ -215,6 +216,22 @@ export function validateIngestMetrics(
       }
       if (!isValidNonNegativeNumber(w.burn_rate_cents_per_minute)) {
         return `window_summaries[${i}].burn_rate_cents_per_minute must be a finite, non-negative number`;
+      }
+    }
+  }
+  if (tagRollups) {
+    for (let i = 0; i < tagRollups.length; i++) {
+      const t = tagRollups[i];
+      for (const f of TAG_ROLLUP_METRIC_FIELDS) {
+        if (!isValidNonNegativeNumber(t[f])) {
+          return `tag_rollups[${i}].${f} must be a finite, non-negative number`;
+        }
+      }
+      if (
+        t.cost_cents_effective !== undefined &&
+        !isValidNonNegativeNumber(t.cost_cents_effective)
+      ) {
+        return `tag_rollups[${i}].cost_cents_effective must be a finite, non-negative number`;
       }
     }
   }
@@ -500,6 +517,45 @@ export function buildSessionRows(
     ),
     vital_overall_state: normalizeVitalState(s.vital_overall_state),
     surface: normalizeSurface(s.surface),
+    synced_at: syncedAt,
+  }));
+}
+
+export interface IngestTagRollup {
+  bucket_day: string;
+  tag_key: string;
+  tag_value: string;
+  message_count: number;
+  cost_cents_effective?: number;
+}
+
+const TAG_ROLLUP_METRIC_FIELDS = [
+  "message_count",
+] as const satisfies ReadonlyArray<keyof IngestTagRollup>;
+
+export const TAG_STRING_CAPS = {
+  tag_key: 64,
+  tag_value: 256,
+} as const;
+
+export function buildTagRollupRows(
+  deviceId: string,
+  syncedAt: string,
+  tagRollups: IngestTagRollup[]
+) {
+  return tagRollups.map((t) => ({
+    device_id: deviceId,
+    bucket_day: t.bucket_day,
+    tag_key: capString(t.tag_key, TAG_STRING_CAPS.tag_key),
+    tag_value: capString(t.tag_value, TAG_STRING_CAPS.tag_value),
+    message_count: safeNonNegativeNumber(
+      t.message_count,
+      METRIC_CAPS.message_count
+    ),
+    cost_cents_effective: safeNonNegativeNumber(
+      t.cost_cents_effective ?? 0,
+      METRIC_CAPS.cost_cents
+    ),
     synced_at: syncedAt,
   }));
 }
