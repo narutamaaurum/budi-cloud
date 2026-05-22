@@ -622,7 +622,7 @@ export function buildWindowRows(
       METRIC_CAPS.burn_rate_cents_per_minute
     ),
     hit_rate_limit: w.hit_rate_limit ?? false,
-    provider: normalizeSurface(w.provider),
+    provider: capString(w.provider ?? "unknown", STRING_CAPS.provider),
     surface: normalizeSurface(w.surface),
     synced_at: syncedAt,
   }));

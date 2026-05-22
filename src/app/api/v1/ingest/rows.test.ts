@@ -70,6 +70,14 @@ describe("buildWindowRows", () => {
     expect(rows[0].surface).toBe("unknown");
   });
 
+  it("caps provider at STRING_CAPS.provider length", () => {
+    const rows = buildWindowRows("dev_1", "2026-05-15T00:00:00Z", [
+      { ...baseWindow, provider: "x".repeat(100) },
+    ]);
+
+    expect(rows[0].provider).toHaveLength(64);
+  });
+
   it("clamps negative metrics to zero", () => {
     const rows = buildWindowRows("dev_1", "2026-05-15T00:00:00Z", [
       {
