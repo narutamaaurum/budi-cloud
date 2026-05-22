@@ -221,6 +221,8 @@ export interface SessionRow {
   vital_cost_acceleration_state: VitalState | null;
   vital_cost_acceleration_metric: number | string | null;
   vital_overall_state: VitalState | null;
+  end_reason: string | null;
+  composer_mode: string | null;
 }
 
 export type VitalState = "green" | "yellow" | "red";

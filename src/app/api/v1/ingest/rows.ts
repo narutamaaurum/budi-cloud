@@ -273,6 +273,8 @@ export const STRING_CAPS = {
   // project name (`Verkada-Web`) or session-type label (`chat-agent`), but the
   // parser allows free-form values, so we cap generously.
   title: 256,
+  end_reason: 64,
+  composer_mode: 32,
 } as const;
 
 /**
@@ -380,6 +382,12 @@ export interface IngestSessionSummary {
   // missing values fall through to the literal `'unknown'` so the Sessions
   // table never has a null hole in the column.
   surface?: string | null;
+  // How the session ended (#361). Optional — older daemons (pre budi#885)
+  // don't emit it.
+  end_reason?: string | null;
+  // Normal chat vs agent mode (#361). Optional — same backward-compat
+  // rationale as end_reason.
+  composer_mode?: string | null;
 }
 
 export function buildRollupRows(
@@ -525,6 +533,11 @@ export function buildSessionRows(
     ),
     vital_overall_state: normalizeVitalState(s.vital_overall_state),
     surface: normalizeSurface(s.surface),
+    end_reason: capString(s.end_reason ?? null, STRING_CAPS.end_reason),
+    composer_mode: capString(
+      s.composer_mode ?? null,
+      STRING_CAPS.composer_mode
+    ),
     synced_at: syncedAt,
   }));
 }

@@ -120,6 +120,35 @@ export function formatProvider(provider: string | null | undefined): string {
   return PROVIDER_LABELS[provider] ?? provider;
 }
 
+const END_REASON_LABELS: Record<string, string> = {
+  user_stop: "User Stop",
+  context_exhausted: "Context Exhausted",
+  error: "Error",
+  crash: "Crash",
+  timeout: "Timeout",
+  api_error: "API Error",
+};
+
+export function formatEndReason(endReason: string | null | undefined): string {
+  if (!endReason) return "-";
+  return (
+    END_REASON_LABELS[endReason] ??
+    endReason.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
+  );
+}
+
+const COMPOSER_MODE_LABELS: Record<string, string> = {
+  normal: "Chat",
+  agent: "Agent",
+};
+
+export function formatComposerMode(mode: string | null | undefined): string {
+  if (!mode) return "-";
+  return (
+    COMPOSER_MODE_LABELS[mode] ?? mode.charAt(0).toUpperCase() + mode.slice(1)
+  );
+}
+
 /**
  * Period-over-period delta for the Overview headline cards (#150).
  *

@@ -216,6 +216,36 @@ const baseTagRollup: IngestTagRollup = {
   cost_cents_effective: 5.5,
 };
 
+describe("buildSessionRows — end_reason and composer_mode", () => {
+  it("passes through end_reason and composer_mode when present", () => {
+    const rows = buildSessionRows("dev_1", "2026-05-15T00:00:00Z", [
+      { ...baseSession, end_reason: "user_stop", composer_mode: "agent" },
+    ]);
+    expect(rows[0].end_reason).toBe("user_stop");
+    expect(rows[0].composer_mode).toBe("agent");
+  });
+
+  it("defaults to null when fields are missing", () => {
+    const rows = buildSessionRows("dev_1", "2026-05-15T00:00:00Z", [
+      baseSession,
+    ]);
+    expect(rows[0].end_reason).toBeNull();
+    expect(rows[0].composer_mode).toBeNull();
+  });
+
+  it("caps end_reason at 64 chars and composer_mode at 32 chars", () => {
+    const rows = buildSessionRows("dev_1", "2026-05-15T00:00:00Z", [
+      {
+        ...baseSession,
+        end_reason: "x".repeat(100),
+        composer_mode: "y".repeat(50),
+      },
+    ]);
+    expect(rows[0].end_reason).toHaveLength(64);
+    expect(rows[0].composer_mode).toHaveLength(32);
+  });
+});
+
 describe("buildTagRollupRows", () => {
   it("maps all fields to the database row shape", () => {
     const rows = buildTagRollupRows("dev_1", "2026-05-15T00:00:00Z", [

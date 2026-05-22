@@ -89,6 +89,8 @@ const SESSION = {
   vital_cost_acceleration_state: null,
   vital_cost_acceleration_metric: null,
   vital_overall_state: null,
+  end_reason: null,
+  composer_mode: null,
 };
 
 beforeEach(() => {
@@ -161,6 +163,8 @@ describe("dashboard/sessions/[id] /page", () => {
       "Model",
       "Repo",
       "Branch",
+      "Composer",
+      "End Reason",
       "Started",
       "Duration",
       "Messages",
@@ -220,6 +224,8 @@ describe("dashboard/sessions/[id] /page", () => {
       "Model",
       "Repo",
       "Branch",
+      "Composer",
+      "End Reason",
       "Activity",
       "Started",
       "Duration",
@@ -350,6 +356,27 @@ describe("dashboard/sessions/[id] /page", () => {
     const node = await render();
     const text = extractText(node);
     expect(text).toContain("output-only");
+  });
+
+  it("renders end_reason and composer_mode when populated (#361)", async () => {
+    dal.getSessionDetail.mockResolvedValue({
+      ...SESSION,
+      end_reason: "context_exhausted",
+      composer_mode: "agent",
+    });
+    const node = await render();
+    const text = extractText(node);
+    expect(text).toContain("End Reason");
+    expect(text).toContain("Context Exhausted");
+    expect(text).toContain("Composer");
+    expect(text).toContain("Agent");
+  });
+
+  it("renders a dash for end_reason and composer_mode when null (#361)", async () => {
+    const node = await render();
+    const text = extractText(node);
+    expect(text).toContain("End Reason");
+    expect(text).toContain("Composer");
   });
 
   it("renders the Session Health card when at least one vital state is populated (#369)", async () => {

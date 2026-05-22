@@ -13,6 +13,8 @@ import {
   fmtCost,
   fmtNum,
   formatDuration,
+  formatEndReason,
+  formatComposerMode,
   formatModelName,
   formatProvider,
   repoName,
@@ -152,6 +154,14 @@ export default async function SessionDetailPage({
               <Field
                 label="Branch"
                 value={session.git_branch?.replace(/^refs\/heads\//, "") || "-"}
+              />
+              <Field
+                label="Composer"
+                value={formatComposerMode(session.composer_mode)}
+              />
+              <Field
+                label="End Reason"
+                value={formatEndReason(session.end_reason)}
               />
             </dl>
           </CardContent>
