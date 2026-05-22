@@ -263,7 +263,7 @@ export default async function SessionsPage({
       header: "Messages",
       align: "right",
       headerClassName: headerCellClass,
-      cellClassName: "tabular-nums text-label",
+      cellClassName: "tabular-nums text-heading",
       render: (s) => (
         <Link
           href={hrefForSession(s)}
@@ -278,7 +278,7 @@ export default async function SessionsPage({
       header: isTokens ? "Tokens" : "Cost",
       align: "right",
       headerClassName: "whitespace-nowrap",
-      cellClassName: "tabular-nums text-label",
+      cellClassName: "tabular-nums text-heading",
       cellTitle: (s) =>
         isTokens
           ? undefined

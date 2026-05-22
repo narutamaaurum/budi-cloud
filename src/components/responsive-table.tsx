@@ -38,12 +38,12 @@ export function ResponsiveTable<T>({
     <div className={className}>
       <table className="hidden w-full text-sm sm:table">
         <thead>
-          <tr className="border-b border-border text-left text-label">
+          <tr className="border-b border-border text-left text-xs uppercase tracking-wider text-muted">
             {columns.map((col) => (
               <th
                 key={col.key}
                 className={clsx(
-                  "pb-2 font-medium",
+                  "pb-2 font-semibold",
                   col.align === "right" && "text-right",
                   col.headerClassName
                 )}
