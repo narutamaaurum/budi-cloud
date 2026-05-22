@@ -267,15 +267,12 @@ export async function getSessionDetail(
  * session URL from chat / a ticket should land on the page even though the
  * URL doesn't carry the device half of the composite PK.
  *
- * Returns `null` when no row matches OR when more than one device in the
- * viewer's scope happens to share the same `session_id` (extraordinarily
- * rare for UUID daemons, but the ambiguous case must collapse with
- * not-found rather than guess and silently render the wrong row).
+ * Returns `null` when no row matches.  When multiple rows match (same
+ * session synced by duplicate device registrations for the same machine),
+ * picks the first result — all matches are already scoped to the viewer's
+ * visible devices so there is no cross-workspace leak.
  *
- * Existence is collapsed with visibility — same privacy contract as
- * `getSessionDetail`: a foreign-workspace session never reveals its existence
- * via response shape or timing differences. Callers should `notFound()`
- * on a `null` return.
+ * Callers should `notFound()` on a `null` return.
  */
 export async function getSessionDetailBySessionId(
   user: BudiUser,
@@ -296,7 +293,7 @@ export async function getSessionDetailBySessionId(
     .limit(2);
 
   const rows = (data ?? []) as SessionRow[];
-  if (rows.length !== 1) return null;
-  const [enriched] = await attachOwners(admin, user, rows);
+  if (rows.length === 0) return null;
+  const [enriched] = await attachOwners(admin, user, [rows[0]!]);
   return enriched ?? rows[0]!;
 }

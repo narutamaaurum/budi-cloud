@@ -1876,11 +1876,7 @@ describe("getSessionDetailBySessionId (#202 deep-link)", () => {
     expect(detail).toBeNull();
   });
 
-  it("returns null when the same session_id appears on more than one visible device — ambiguous, can't guess", async () => {
-    // UUIDs essentially never collide in practice, but a non-UUID daemon
-    // session_id (older daemon, custom build, …) could land on two devices.
-    // The DAL must collapse that to not-found rather than silently render
-    // whichever row sorted first.
+  it("returns the first result when the same session_id appears on more than one visible device", async () => {
     fake.seed("workspaces", [{ id: "org_team", name: "team" }]);
     fake.seed("users", [{ ...manager }]);
     fake.seed("devices", [
@@ -1903,7 +1899,8 @@ describe("getSessionDetailBySessionId (#202 deep-link)", () => {
     ]);
     const { getSessionDetailBySessionId } = await loadDal();
     const detail = await getSessionDetailBySessionId(manager, "ambiguous");
-    expect(detail).toBeNull();
+    expect(detail).not.toBeNull();
+    expect(detail!.session_id).toBe("ambiguous");
   });
 });
 
