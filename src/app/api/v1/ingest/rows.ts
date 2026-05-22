@@ -317,7 +317,8 @@ const MAX_PROVIDERS_SEEN = 32;
 
 export function summarizeEnvelope(
   rollupRows: ReadonlyArray<{ surface: string; provider: string }>,
-  sessionRows: ReadonlyArray<{ surface: string; provider: string }>
+  sessionRows: ReadonlyArray<{ surface: string; provider: string }>,
+  windowRows: ReadonlyArray<{ surface: string; provider: string }> = []
 ): { surfaces_seen: string[]; providers_seen: string[] } {
   const surfaces = new Set<string>();
   const providers = new Set<string>();
@@ -328,6 +329,10 @@ export function summarizeEnvelope(
   for (const s of sessionRows) {
     surfaces.add(s.surface);
     providers.add(s.provider);
+  }
+  for (const w of windowRows) {
+    surfaces.add(w.surface);
+    providers.add(w.provider);
   }
   return {
     surfaces_seen: [...surfaces].sort().slice(0, MAX_SURFACES_SEEN),

@@ -471,7 +471,8 @@ export async function POST(request: NextRequest) {
   // loop ("did the daemon actually send named surfaces?").
   const { surfaces_seen, providers_seen } = summarizeEnvelope(
     rollupRows,
-    sessionRows
+    sessionRows,
+    windowRows
   );
   return Response.json({
     accepted: true,
