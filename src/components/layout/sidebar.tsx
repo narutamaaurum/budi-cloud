@@ -19,6 +19,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { UserMenu } from "./user-menu";
 
 const PRESERVED_PARAMS = ["days", "user", "surface"] as const;
 
@@ -52,17 +53,24 @@ function visibleNavItems(role: string) {
   );
 }
 
-export function Sidebar({ role }: { role: string }) {
+interface SidebarProps {
+  role: string;
+  displayName: string | null;
+  email: string | null;
+}
+
+export function Sidebar({ role, displayName, email }: SidebarProps) {
   const search = usePreservedSearch();
   return (
     <nav className="hidden w-56 flex-col border-r border-border bg-background px-3 py-4 md:flex">
       <BrandLink search={search} />
       <NavList items={visibleNavItems(role)} search={search} />
+      <UserMenu displayName={displayName} email={email} />
     </nav>
   );
 }
 
-export function MobileSidebar({ role }: { role: string }) {
+export function MobileSidebar({ role, displayName, email }: SidebarProps) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const search = usePreservedSearch();
@@ -118,6 +126,7 @@ export function MobileSidebar({ role }: { role: string }) {
               onNavigate={close}
               search={search}
             />
+            <UserMenu displayName={displayName} email={email} />
           </nav>
         </div>
       )}

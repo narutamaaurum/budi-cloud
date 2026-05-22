@@ -1,8 +1,6 @@
 import { redirect } from "next/navigation";
 import { MobileSidebar, Sidebar } from "@/components/layout/sidebar";
-import { UserMenu } from "@/components/layout/user-menu";
 import { SyncFreshness } from "@/components/layout/sync-freshness";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { TimeZoneSync } from "@/components/layout/timezone-sync";
 import { getCurrentUser, getSyncFreshness } from "@/lib/dal";
 import { getViewerTimeZone } from "@/lib/viewer-timezone";
@@ -28,10 +26,18 @@ export default async function DashboardLayout({
   return (
     <div className="flex h-screen bg-background text-heading">
       <TimeZoneSync currentCookieTz={cookieTz} />
-      <Sidebar role={user.role} />
+      <Sidebar
+        role={user.role}
+        displayName={user.display_name}
+        email={user.email}
+      />
       <div className="flex flex-1 flex-col overflow-hidden">
         <header className="flex h-14 items-center gap-2 border-b border-border px-3 sm:gap-3 sm:px-4 md:justify-end md:px-6">
-          <MobileSidebar role={user.role} />
+          <MobileSidebar
+            role={user.role}
+            displayName={user.display_name}
+            email={user.email}
+          />
           <div className="flex-1 md:hidden" />
           <SyncFreshness
             deviceCount={freshness.deviceCount}
@@ -40,8 +46,6 @@ export default async function DashboardLayout({
             lastSessionAt={freshness.lastSessionAt}
             renderedRollupAt={freshness.lastRollupAt}
           />
-          <ThemeToggle />
-          <UserMenu displayName={user.display_name} email={user.email} />
         </header>
         <main className="flex-1 overflow-y-auto p-4 sm:p-5 md:p-6">
           {children}
