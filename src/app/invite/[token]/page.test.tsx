@@ -148,6 +148,19 @@ vi.mock("next/navigation", () => ({
   redirect: (to: string) => redirectMock(to),
 }));
 
+let rateLimitAllowed = true;
+vi.mock("@/lib/rate-limit", () => ({
+  rateLimit: async () => ({
+    success: rateLimitAllowed,
+    retryAfterSeconds: rateLimitAllowed ? 0 : 60,
+  }),
+  clientIp: () => "127.0.0.1",
+}));
+
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers(),
+}));
+
 vi.mock("server-only", () => ({}));
 
 beforeEach(() => {
@@ -160,6 +173,7 @@ beforeEach(() => {
     fake.seed(t, []);
   }
   authUser = null;
+  rateLimitAllowed = true;
   redirectMock.mockClear();
 });
 
@@ -350,6 +364,21 @@ describe("invite/[token] page — multi-use redemption (#68)", () => {
 
     const node = await visit("does_not_exist");
     expect(JSON.stringify(node)).toContain("Invalid Invite");
+    expect(fake.rows("invite_redemptions")).toHaveLength(0);
+  });
+
+  it("renders Too Many Requests when IP rate limit is exceeded (#367)", async () => {
+    seedInvite();
+    authUser = {
+      id: "usr_alice",
+      email: "alice@example.com",
+      user_metadata: {},
+    };
+    rateLimitAllowed = false;
+
+    const node = await visit();
+    expect(redirectMock).not.toHaveBeenCalled();
+    expect(JSON.stringify(node)).toContain("Too Many Requests");
     expect(fake.rows("invite_redemptions")).toHaveLength(0);
   });
 });

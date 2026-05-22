@@ -205,7 +205,10 @@ export async function POST(request: NextRequest) {
   // Apply before the API-key lookup so a brute-force scan against `users.api_key`
   // can't spend our DB budget. A legitimate daemon hits this from a single IP
   // and stays well under the cap.
-  const ipLimit = await rateLimit(`ingest:ip:${clientIp(request)}`, RATE_LIMIT);
+  const ipLimit = await rateLimit(
+    `ingest:ip:${clientIp(request.headers)}`,
+    RATE_LIMIT
+  );
   if (!ipLimit.success) return rateLimitResponse(ipLimit.retryAfterSeconds);
 
   // --- Auth ---

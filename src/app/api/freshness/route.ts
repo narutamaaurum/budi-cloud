@@ -21,7 +21,7 @@ const RATE_LIMIT = { limit: 60, windowSeconds: 60 } as const;
 export async function GET(request: NextRequest) {
   // --- Pre-auth IP rate limit (#179) ---
   const ipLimit = await rateLimit(
-    `freshness:ip:${clientIp(request)}`,
+    `freshness:ip:${clientIp(request.headers)}`,
     RATE_LIMIT
   );
   if (!ipLimit.success) {

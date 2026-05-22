@@ -131,26 +131,21 @@ describe("hashKey", () => {
 describe("clientIp", () => {
   it("prefers the leftmost x-forwarded-for entry", async () => {
     const { clientIp } = await import("./rate-limit");
-    const req = {
-      headers: new Headers({
-        "x-forwarded-for": "203.0.113.7, 10.0.0.1",
-        "x-real-ip": "10.0.0.1",
-      }),
-    };
-    expect(clientIp(req as never)).toBe("203.0.113.7");
+    const headers = new Headers({
+      "x-forwarded-for": "203.0.113.7, 10.0.0.1",
+      "x-real-ip": "10.0.0.1",
+    });
+    expect(clientIp(headers)).toBe("203.0.113.7");
   });
 
   it("falls back to x-real-ip", async () => {
     const { clientIp } = await import("./rate-limit");
-    const req = {
-      headers: new Headers({ "x-real-ip": "198.51.100.4" }),
-    };
-    expect(clientIp(req as never)).toBe("198.51.100.4");
+    const headers = new Headers({ "x-real-ip": "198.51.100.4" });
+    expect(clientIp(headers)).toBe("198.51.100.4");
   });
 
   it("returns 'unknown' when no proxy headers are set", async () => {
     const { clientIp } = await import("./rate-limit");
-    const req = { headers: new Headers() };
-    expect(clientIp(req as never)).toBe("unknown");
+    expect(clientIp(new Headers())).toBe("unknown");
   });
 });

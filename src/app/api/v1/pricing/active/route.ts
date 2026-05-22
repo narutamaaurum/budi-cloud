@@ -86,7 +86,7 @@ function parseSinceVersion(request: NextRequest): number | null {
 export async function GET(request: NextRequest) {
   // --- Pre-auth IP rate limit (#179 pattern) ---
   const ipLimit = await rateLimit(
-    `pricing-active:ip:${clientIp(request)}`,
+    `pricing-active:ip:${clientIp(request.headers)}`,
     RATE_LIMIT
   );
   if (!ipLimit.success) return rateLimitResponse(ipLimit.retryAfterSeconds);

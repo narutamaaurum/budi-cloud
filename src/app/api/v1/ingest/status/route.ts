@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
 
   // --- Pre-auth IP rate limit (#179) ---
   const ipLimit = await rateLimit(
-    `ingest_status:ip:${clientIp(request)}`,
+    `ingest_status:ip:${clientIp(request.headers)}`,
     RATE_LIMIT
   );
   if (!ipLimit.success) return rateLimitResponse(ipLimit.retryAfterSeconds);

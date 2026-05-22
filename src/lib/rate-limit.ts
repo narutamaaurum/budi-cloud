@@ -1,5 +1,4 @@
 import { createHash } from "node:crypto";
-import { type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -81,14 +80,19 @@ export function rateLimitResponse(retryAfterSeconds: number): Response {
  * back to `"unknown"` so a missing header still produces a deterministic
  * bucket (one shared bucket across opaque clients is preferable to no limit
  * at all when the proxy didn't tag the request).
+ *
+ * Accepts any object with a `.get()` method — works with NextRequest.headers,
+ * the ReadonlyHeaders from `next/headers`, and the standard Headers API.
  */
-export function clientIp(request: NextRequest): string {
-  const xff = request.headers.get("x-forwarded-for");
+export function clientIp(headers: {
+  get(name: string): string | null;
+}): string {
+  const xff = headers.get("x-forwarded-for");
   if (xff) {
     const first = xff.split(",")[0]?.trim();
     if (first) return first;
   }
-  const xri = request.headers.get("x-real-ip");
+  const xri = headers.get("x-real-ip");
   if (xri) return xri.trim();
   return "unknown";
 }

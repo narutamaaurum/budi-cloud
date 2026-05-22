@@ -1,10 +1,14 @@
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { rateLimit, clientIp } from "@/lib/rate-limit";
 import { randomBytes } from "crypto";
 import { CrossWorkspaceSwitch } from "./cross-workspace-switch";
 
 export const dynamic = "force-dynamic";
+
+const RATE_LIMIT = { limit: 10, windowSeconds: 60 } as const;
 
 export default async function InvitePage({
   params,
@@ -12,6 +16,27 @@ export default async function InvitePage({
   params: Promise<{ token: string }>;
 }) {
   const { token } = await params;
+
+  // #367: IP-based rate limit — 10 req/min is generous for a human clicking a
+  // link but blocks automated token scanning.
+  const headersList = await headers();
+  const ipLimit = await rateLimit(
+    `invite:ip:${clientIp(headersList)}`,
+    RATE_LIMIT
+  );
+  if (!ipLimit.success) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#0a0a0a]">
+        <div className="text-center">
+          <h1 className="text-xl font-bold text-white">Too Many Requests</h1>
+          <p className="mt-2 text-zinc-400">
+            Please wait a moment before trying again.
+          </p>
+        </div>
+      </main>
+    );
+  }
+
   const admin = createAdminClient();
 
   // Validate the invite token
