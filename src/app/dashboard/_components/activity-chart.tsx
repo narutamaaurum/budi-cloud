@@ -169,7 +169,7 @@ export function ActivityChart({
             <Bar
               dataKey="input_tokens"
               stackId="value"
-              fill="#3b82f6"
+              fill="var(--chart-1)"
               maxBarSize={28}
               radius={[0, 0, 0, 0]}
               isAnimationActive={false}
@@ -177,7 +177,7 @@ export function ActivityChart({
             <Bar
               dataKey="output_tokens"
               stackId="value"
-              fill="#8b5cf6"
+              fill="var(--chart-2)"
               maxBarSize={28}
               radius={[4, 4, 0, 0]}
               isAnimationActive={false}
@@ -186,7 +186,7 @@ export function ActivityChart({
         ) : (
           <Bar
             dataKey="cost_value"
-            fill="#3b82f6"
+            fill="var(--chart-1)"
             maxBarSize={28}
             radius={[4, 4, 0, 0]}
             isAnimationActive={false}

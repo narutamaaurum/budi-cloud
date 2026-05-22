@@ -185,7 +185,7 @@ export function CostBarChart({
         />
         <Bar
           dataKey="value"
-          fill="#3b82f6"
+          fill="var(--chart-1)"
           barSize={BAR_SIZE}
           radius={[5, 5, 5, 5]}
           // Sub-dollar (or sub-K-token) rows otherwise render at <1px next

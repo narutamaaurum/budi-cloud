@@ -20,7 +20,10 @@
   --code-bg: rgba(0, 0, 0, 0.06);
   --success: #059669;
   --success-muted: #10b981;
+  --danger: #dc2626;
   --accent-text: #1d4ed8;
+  --chart-1: #2563eb;
+  --chart-2: #7c3aed;
 }
 
 .dark {
@@ -43,7 +46,10 @@
   --code-bg: rgba(0, 0, 0, 0.4);
   --success: #6ee7b7;
   --success-muted: #a7f3d0;
+  --danger: #f87171;
   --accent-text: #93c5fd;
+  --chart-1: #3b82f6;
+  --chart-2: #8b5cf6;
 }
 
 @theme inline {
@@ -66,7 +72,10 @@
   --color-code-bg: var(--code-bg);
   --color-success: var(--success);
   --color-success-muted: var(--success-muted);
+  --color-danger: var(--danger);
   --color-accent-text: var(--accent-text);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }

@@ -20,9 +20,9 @@ export function StatCard({
 }) {
   const deltaColor =
     delta?.direction === "up"
-      ? "text-emerald-400"
+      ? "text-success"
       : delta?.direction === "down"
-        ? "text-rose-400"
+        ? "text-danger"
         : "text-muted";
   return (
     <Card>
