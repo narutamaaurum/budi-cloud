@@ -36,6 +36,7 @@ import {
   ResponsiveTable,
   type ResponsiveColumn,
 } from "@/components/responsive-table";
+import { VitalDot } from "@/app/dashboard/sessions/[id]/_components/session-health-card";
 
 function formatTimestamp(ts: string | null): string {
   if (!ts) return "-";
@@ -137,6 +138,18 @@ export default async function SessionsPage({
           className="block max-w-[20ch] truncate py-2 pr-3 whitespace-nowrap"
         >
           {s.title ?? "—"}
+        </Link>
+      ),
+    },
+    {
+      key: "health",
+      header: "Health",
+      headerClassName: headerCellClass,
+      cellClassName: "text-zinc-300",
+      cellTitle: (s) => s.vital_overall_state ?? "N/A",
+      render: (s) => (
+        <Link href={hrefForSession(s)} className="flex items-center py-2 pr-3">
+          <VitalDot state={s.vital_overall_state} />
         </Link>
       ),
     },

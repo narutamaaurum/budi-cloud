@@ -49,6 +49,7 @@ export {
 export {
   type SessionsCursor,
   type SessionRow,
+  type VitalState,
   SESSIONS_PAGE_SIZE,
   getSessions,
   getSessionDetail,

@@ -80,6 +80,15 @@ const SESSION = {
   owner_name: "Jane Smith",
   surface: "vscode",
   title: null,
+  vital_context_drag_state: null,
+  vital_context_drag_metric: null,
+  vital_cache_efficiency_state: null,
+  vital_cache_efficiency_metric: null,
+  vital_thrashing_state: null,
+  vital_thrashing_metric: null,
+  vital_cost_acceleration_state: null,
+  vital_cost_acceleration_metric: null,
+  vital_overall_state: null,
 };
 
 beforeEach(() => {
@@ -135,22 +144,16 @@ function findSessionsBackHref(node: unknown): string | null {
 }
 
 describe("dashboard/sessions/[id] /page", () => {
-  it("smoke: renders the back link and the two-section detail (Context + Activity), with no Session Vitals card (#141)", async () => {
+  it("smoke: renders the back link and the two-section detail (Context + Activity), Session Health hidden when all vitals NULL (#369)", async () => {
     const node = await render();
     expect(node).toBeTruthy();
     const text = extractText(node);
     expect(text).toContain("← Sessions");
-    // The single Summary card was split into Context (who/what/where) +
-    // Activity (when/how-much) so each thread reads in one place. Pin both
-    // section titles so a refactor that drops a section is loud.
     expect(text).toContain("Context");
     expect(text).toContain("Activity");
-    // The vitals card was removed in #141 because the daemon never sent the
-    // numbers to populate it. Pin its absence here so a future revert that
-    // brings the empty card back is loud rather than silent.
-    expect(text).not.toContain("Session Vitals");
-    expect(text).not.toContain("Vitals unavailable");
-    // Lock down every detail-field label so a refactor that drops one shows up.
+    // When all vital_* states are NULL (pre-#887 daemon data), the Session
+    // Health card is hidden entirely.
+    expect(text).not.toContain("Session Health");
     for (const label of [
       "Member",
       "Provider",
@@ -166,13 +169,7 @@ describe("dashboard/sessions/[id] /page", () => {
     ]) {
       expect(text).toContain(label);
     }
-    // Manager-attribution (#138): the resolved owner label renders in the
-    // Context section so a manager can tell whose session this is without
-    // pivoting back to the device list.
     expect(text).toContain("Jane Smith");
-    // The date suffix on the model id is render-only noise (`-20260101`);
-    // formatModelName strips it. Pin both halves so a regression that drops
-    // the formatter or shows the raw id is caught here (#140).
     expect(text).toContain("claude-opus-4-7");
     expect(text).not.toContain("claude-opus-4-7-20260101");
   });
@@ -344,10 +341,6 @@ describe("dashboard/sessions/[id] /page", () => {
   });
 
   it("annotates output-only sessions so a `0` input-token count reads as a known May-2026+ Copilot Chat state, not missing data (#168)", async () => {
-    // ADR-0092 §2.3 v3: VS Code Copilot Chat builds drop prompt-token counts
-    // on disk from May 2026 onward. The daemon's output-only fallback emits
-    // rows with `input_tokens = 0` and a non-zero `output_tokens`. The detail
-    // page tags those so the breakdown isn't ambiguous with "we lost the data".
     dal.getSessionDetail.mockResolvedValue({
       ...SESSION,
       provider: "copilot_chat",
@@ -357,5 +350,51 @@ describe("dashboard/sessions/[id] /page", () => {
     const node = await render();
     const text = extractText(node);
     expect(text).toContain("output-only");
+  });
+
+  it("renders the Session Health card when at least one vital state is populated (#369)", async () => {
+    dal.getSessionDetail.mockResolvedValue({
+      ...SESSION,
+      vital_context_drag_state: "green",
+      vital_context_drag_metric: 1.05,
+      vital_cache_efficiency_state: "yellow",
+      vital_cache_efficiency_metric: 0.42,
+      vital_thrashing_state: "red",
+      vital_thrashing_metric: 5,
+      vital_cost_acceleration_state: "green",
+      vital_cost_acceleration_metric: 0.98,
+      vital_overall_state: "yellow",
+    });
+    const node = await render();
+    const text = extractText(node);
+    expect(text).toContain("Session Health");
+    expect(text).toContain("Prompt Growth");
+    expect(text).toContain("Cache Reuse");
+    expect(text).toContain("Retry Loops");
+    expect(text).toContain("Cost Acceleration");
+    expect(text).toContain("1.05x");
+    expect(text).toContain("42%");
+    expect(text).toContain("5");
+    expect(text).toContain("0.98x");
+  });
+
+  it("shows N/A for individual vitals that are null while others are populated (#369)", async () => {
+    dal.getSessionDetail.mockResolvedValue({
+      ...SESSION,
+      vital_context_drag_state: "green",
+      vital_context_drag_metric: 1.1,
+      vital_cache_efficiency_state: null,
+      vital_cache_efficiency_metric: null,
+      vital_thrashing_state: null,
+      vital_thrashing_metric: null,
+      vital_cost_acceleration_state: null,
+      vital_cost_acceleration_metric: null,
+      vital_overall_state: "green",
+    });
+    const node = await render();
+    const text = extractText(node);
+    expect(text).toContain("Session Health");
+    expect(text).toContain("1.10x");
+    expect(text).toContain("N/A");
   });
 });

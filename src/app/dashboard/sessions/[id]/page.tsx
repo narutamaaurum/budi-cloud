@@ -6,6 +6,7 @@ import {
   getSessionDetailBySessionId,
 } from "@/lib/dal";
 import { SessionTokenComposition } from "@/app/dashboard/sessions/[id]/_components/session-token-composition";
+import { SessionHealthCard } from "@/app/dashboard/sessions/[id]/_components/session-health-card";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import {
   buildCostCellTooltip,
@@ -26,14 +27,10 @@ import { formatSurface } from "@/lib/surface";
  * Privacy: no prompt / response / file path content is read, written, or
  * rendered here — see ADR-0083 §1. The page shows numeric metrics only.
  *
- * The Session Vitals card was removed in #141: the cloud schema and ingest
- * still accept `vital_*` columns (006_session_vitals.sql), but the daemon
- * never actually emitted them — `SessionSummaryRecord` in
- * `siropkin/budi:crates/budi-core/src/cloud_sync.rs` has no vital fields and
- * no commit in that repo's history has ever populated one. Every viewer
- * therefore saw a permanently-empty card. The DB columns are left in place
- * (dormant) so a future daemon release can light the card back up without a
- * migration.
+ * The Session Health card (#369) renders four per-session vitals
+ * (Prompt Growth, Cache Reuse, Retry Loops, Cost Acceleration) plus an
+ * overall state badge. Hidden entirely when all vital states are NULL
+ * (pre-#887 daemon data).
  */
 export default async function SessionDetailPage({
   params,
@@ -214,6 +211,34 @@ export default async function SessionDetailPage({
           </CardContent>
         </Card>
       </div>
+
+      <SessionHealthCard
+        contextDragState={session.vital_context_drag_state}
+        contextDragMetric={
+          session.vital_context_drag_metric !== null
+            ? Number(session.vital_context_drag_metric)
+            : null
+        }
+        cacheEfficiencyState={session.vital_cache_efficiency_state}
+        cacheEfficiencyMetric={
+          session.vital_cache_efficiency_metric !== null
+            ? Number(session.vital_cache_efficiency_metric)
+            : null
+        }
+        thrashingState={session.vital_thrashing_state}
+        thrashingMetric={
+          session.vital_thrashing_metric !== null
+            ? Number(session.vital_thrashing_metric)
+            : null
+        }
+        costAccelerationState={session.vital_cost_acceleration_state}
+        costAccelerationMetric={
+          session.vital_cost_acceleration_metric !== null
+            ? Number(session.vital_cost_acceleration_metric)
+            : null
+        }
+        overallState={session.vital_overall_state}
+      />
     </div>
   );
 }

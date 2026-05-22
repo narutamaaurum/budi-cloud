@@ -212,11 +212,18 @@ export interface SessionRow {
   // dashboard treats `unknown` as its own bucket and filters/displays
   // accordingly.
   surface: string;
-  // The schema also has `vital_*` columns (006_session_vitals.sql) but the
-  // daemon has never populated them, so the dashboard stopped reading them in
-  // #141. Reintroduce typed fields here once budi-core ships vitals on the
-  // ingest envelope.
+  vital_context_drag_state: VitalState | null;
+  vital_context_drag_metric: number | string | null;
+  vital_cache_efficiency_state: VitalState | null;
+  vital_cache_efficiency_metric: number | string | null;
+  vital_thrashing_state: VitalState | null;
+  vital_thrashing_metric: number | string | null;
+  vital_cost_acceleration_state: VitalState | null;
+  vital_cost_acceleration_metric: number | string | null;
+  vital_overall_state: VitalState | null;
 }
+
+export type VitalState = "green" | "yellow" | "red";
 
 /**
  * Fetch a single session by `(device_id, session_id)` for the session-detail

@@ -79,14 +79,18 @@ beforeEach(() => {
         main_model: "claude-opus-4-7-20260101",
         owner_name: "Ivan",
         surface: "vscode",
-        // v8.5.0+ jetbrains row carries an IntelliJ project name as title
-        // (siropkin/budi#779). The list must surface it (#256).
         title: "Verkada-Web",
+        vital_overall_state: "green",
+        vital_context_drag_state: null,
+        vital_context_drag_metric: null,
+        vital_cache_efficiency_state: null,
+        vital_cache_efficiency_metric: null,
+        vital_thrashing_state: null,
+        vital_thrashing_metric: null,
+        vital_cost_acceleration_state: null,
+        vital_cost_acceleration_metric: null,
       },
       {
-        // Older daemon (#140): no main_model on the wire, column NULL in the
-        // DB. Pin the dash-rendering branch so a regression that crashes on
-        // null shows up here.
         device_id: "dev_jane",
         session_id: "sess_b",
         provider: "claude_code",
@@ -104,6 +108,15 @@ beforeEach(() => {
         main_model: null,
         owner_name: "Jane",
         surface: "cursor",
+        vital_overall_state: null,
+        vital_context_drag_state: null,
+        vital_context_drag_metric: null,
+        vital_cache_efficiency_state: null,
+        vital_cache_efficiency_metric: null,
+        vital_thrashing_state: null,
+        vital_thrashing_metric: null,
+        vital_cost_acceleration_state: null,
+        vital_cost_acceleration_metric: null,
       },
     ],
     nextCursor: null,
@@ -131,6 +144,7 @@ describe("dashboard/sessions /page", () => {
     for (const col of [
       "Member",
       "Title",
+      "Health",
       "Provider",
       "Model",
       "Last Active",
