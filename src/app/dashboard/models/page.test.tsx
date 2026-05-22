@@ -21,6 +21,7 @@ vi.mock("next/navigation", () => ({
 const dal = {
   getCurrentUser: vi.fn(),
   getCostByModel: vi.fn(),
+  getCostByEffort: vi.fn(),
   getCostBySurface: vi.fn(),
   getModelActivityByDay: vi.fn(),
   getEarliestActivity: vi.fn(),
@@ -93,6 +94,7 @@ beforeEach(() => {
     },
   ]);
   dal.getModelDisplayMap.mockReset().mockResolvedValue(new Map());
+  dal.getCostByEffort.mockReset().mockResolvedValue([]);
 });
 
 async function render(searchParams: Record<string, string> = {}) {

@@ -36,6 +36,9 @@ export interface IngestDailyRollup {
   // and the dashboard can render them in the unfiltered "where is the team
   // working?" chart on Overview.
   surface?: string | null;
+  // Thinking effort level (#346): `none`, `low`, `medium`, `high`. Optional
+  // because older daemons don't emit it; missing values land as `'unknown'`.
+  effort?: string | null;
 }
 
 /**
@@ -255,6 +258,20 @@ export function validateIngestMetrics(
 // above that ceiling.
 const MAX_SURFACE_LENGTH = 64;
 
+const VALID_EFFORT_VALUES: ReadonlySet<string> = new Set([
+  "none",
+  "low",
+  "medium",
+  "high",
+]);
+
+function normalizeEffort(raw: unknown): string {
+  if (typeof raw !== "string") return "unknown";
+  const trimmed = raw.trim().toLowerCase();
+  if (VALID_EFFORT_VALUES.has(trimmed)) return trimmed;
+  return "unknown";
+}
+
 /**
  * Per-field upper bounds for the user-controlled string columns ingest writes
  * (#177). The label cap on `devices.label` (128) lives in `route.ts` and
@@ -284,6 +301,7 @@ export const STRING_CAPS = {
   end_reason: 64,
   composer_mode: 32,
   agent_version: 32,
+  primary_effort: 16,
 } as const;
 
 /**
@@ -401,6 +419,9 @@ export interface IngestSessionSummary {
   // Agent version (#356). Optional — older daemons (pre budi#854) don't
   // emit it.
   agent_version?: string | null;
+  // Primary effort level (#346). The most frequently used thinking effort
+  // level in the session. Optional — older daemons don't emit it.
+  primary_effort?: string | null;
 }
 
 export function buildRollupRows(
@@ -467,6 +488,7 @@ export function buildRollupRows(
       METRIC_CAPS.cost_cents
     ),
     surface: normalizeSurface(r.surface),
+    effort: normalizeEffort(r.effort),
     synced_at: syncedAt,
   }));
 }
@@ -566,6 +588,10 @@ export function buildSessionRows(
       s.agent_version ?? null,
       STRING_CAPS.agent_version
     ),
+    primary_effort:
+      normalizeEffort(s.primary_effort) === "unknown"
+        ? null
+        : normalizeEffort(s.primary_effort),
     synced_at: syncedAt,
   }));
 }

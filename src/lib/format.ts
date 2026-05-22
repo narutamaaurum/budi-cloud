@@ -162,6 +162,21 @@ export function formatComposerMode(mode: string | null | undefined): string {
   );
 }
 
+const EFFORT_LABELS: Record<string, string> = {
+  none: "None",
+  low: "Low",
+  medium: "Medium",
+  high: "High",
+  unknown: "Unknown",
+};
+
+export function formatEffort(effort: string | null | undefined): string {
+  if (!effort) return "-";
+  return (
+    EFFORT_LABELS[effort] ?? effort.charAt(0).toUpperCase() + effort.slice(1)
+  );
+}
+
 /**
  * Period-over-period delta for the Overview headline cards (#150).
  *

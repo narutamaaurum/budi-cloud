@@ -14,6 +14,7 @@ import {
   fmtCost,
   fmtNum,
   formatDuration,
+  formatEffort,
   formatEndReason,
   formatComposerMode,
   formatModelName,
@@ -170,6 +171,12 @@ export default async function SessionDetailPage({
                 label="Agent Version"
                 value={session.agent_version ?? "-"}
               />
+              {session.primary_effort && (
+                <Field
+                  label="Effort"
+                  value={formatEffort(session.primary_effort)}
+                />
+              )}
             </dl>
           </CardContent>
         </Card>

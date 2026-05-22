@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import {
   getCurrentUser,
   getCostByModel,
+  getCostByEffort,
   getCostBySurface,
   getModelActivityByDay,
   getEarliestActivity,
@@ -17,6 +18,7 @@ import {
   buildCostCellTooltip,
   fmtCost,
   fmtNum,
+  formatEffort,
   formatModelName,
   formatProvider,
 } from "@/lib/format";
@@ -66,6 +68,7 @@ export default async function ModelsPage({
     knownSurfaces,
     surfaceShare,
     modelDisplayMap,
+    effortShare,
   ] = await Promise.all([
     getCostByModel(user, range, scope),
     getModelActivityByDay(user, range, scope),
@@ -75,6 +78,7 @@ export default async function ModelsPage({
     getKnownSurfaces(user, { scopedUserId: scope.scopedUserId }),
     getCostBySurface(user, range, scope),
     getModelDisplayMap(),
+    getCostByEffort(user, range, scope),
   ]);
 
   const isTokens = unit === "tokens";
@@ -292,6 +296,92 @@ export default async function ModelsPage({
           />
         </CardContent>
       </Card>
+
+      {effortShare.length > 0 &&
+        !effortShare.every((e) => e.effort === "unknown") && (
+          <Card>
+            <CardHeader>
+              <CardTitle>{`${valueWord} by Effort Level`}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid gap-6 sm:grid-cols-2">
+                <CostBarChart
+                  data={effortShare.map((e) => ({
+                    label: formatEffort(e.effort),
+                    cost_cents: e.cost_cents,
+                    tokens: e.input_tokens + e.output_tokens,
+                  }))}
+                  emptyLabel={`No effort ${valueWord.toLowerCase()} data for this period`}
+                  unit={unit}
+                />
+                <div>
+                  <table className="hidden w-full text-sm sm:table">
+                    <thead>
+                      <tr className="border-b border-border text-left text-label">
+                        <th className="pb-2 font-medium">Effort</th>
+                        <th className="pb-2 text-right font-medium">
+                          Messages
+                        </th>
+                        <th className="pb-2 text-right font-medium">
+                          Reasoning
+                        </th>
+                        <th className="pb-2 text-right font-medium">
+                          {valueWord}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {effortShare.map((e, i) => (
+                        <tr
+                          key={`${e.effort}/${i}`}
+                          className="border-b border-border-dim"
+                        >
+                          <td className="py-2 text-label">
+                            {formatEffort(e.effort)}
+                          </td>
+                          <td className="py-2 text-right tabular-nums text-label">
+                            {fmtNum(e.message_count)}
+                          </td>
+                          <td className="py-2 text-right tabular-nums text-label">
+                            {fmtNum(e.reasoning_tokens)}
+                          </td>
+                          <td className="py-2 text-right tabular-nums text-label">
+                            {isTokens
+                              ? fmtNum(e.input_tokens + e.output_tokens)
+                              : fmtCost(e.cost_cents)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <ul className="divide-y divide-white/5 text-sm sm:hidden">
+                    {effortShare.map((e, i) => (
+                      <li
+                        key={`${e.effort}/${i}`}
+                        className="flex flex-col gap-1 py-2"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-label">
+                            {formatEffort(e.effort)}
+                          </span>
+                          <span className="tabular-nums text-label">
+                            {isTokens
+                              ? fmtNum(e.input_tokens + e.output_tokens)
+                              : fmtCost(e.cost_cents)}
+                          </span>
+                        </div>
+                        <div className="text-xs tabular-nums text-muted">
+                          {fmtNum(e.message_count)} msg ·{" "}
+                          {fmtNum(e.reasoning_tokens)} reasoning
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
       <Card>
         <CardHeader>

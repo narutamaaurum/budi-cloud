@@ -445,7 +445,7 @@ export async function POST(request: NextRequest) {
       .from("daily_rollups")
       .upsert(rollupRows, {
         onConflict:
-          "device_id,bucket_day,provider,model,repo_id,git_branch,surface",
+          "device_id,bucket_day,provider,model,repo_id,git_branch,surface,effort",
         count: "exact",
       });
 

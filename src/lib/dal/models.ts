@@ -112,3 +112,57 @@ interface ModelCostRow {
   input_tokens?: number | string;
   output_tokens?: number | string;
 }
+
+export interface EffortCost {
+  effort: string;
+  cost_cents: number;
+  cost_cents_ingested: number;
+  input_tokens: number;
+  output_tokens: number;
+  reasoning_tokens: number;
+  message_count: number;
+}
+
+export async function getCostByEffort(
+  user: BudiUser,
+  range: DateRange,
+  options?: ScopeOptions
+): Promise<EffortCost[]> {
+  const admin = createAdminClient();
+  const deviceIds = await getVisibleDeviceIds(user, options);
+  if (deviceIds.length === 0) return [];
+
+  const { data, error } = await admin.rpc("dashboard_cost_by_effort", {
+    p_device_ids: deviceIds,
+    p_bucket_from: range.bucketFrom,
+    p_bucket_to: range.bucketTo,
+    p_surfaces: normalizeSurfaces(options?.surfaces),
+  });
+  if (error) throw error;
+
+  return ((data ?? []) as EffortCostRow[])
+    .map((r) => {
+      const effective = Number(r.cost_cents);
+      return {
+        effort: r.effort,
+        cost_cents: effective,
+        cost_cents_ingested: Number(r.cost_cents_ingested ?? effective),
+        input_tokens: Number(r.input_tokens ?? 0),
+        output_tokens: Number(r.output_tokens ?? 0),
+        reasoning_tokens: Number(r.reasoning_tokens ?? 0),
+        message_count: Number(r.message_count ?? 0),
+      };
+    })
+    .filter((e) => e.cost_cents > 0 || e.input_tokens + e.output_tokens > 0)
+    .sort((a, b) => b.cost_cents - a.cost_cents);
+}
+
+interface EffortCostRow {
+  effort: string;
+  cost_cents: number | string;
+  cost_cents_ingested?: number | string;
+  input_tokens?: number | string;
+  output_tokens?: number | string;
+  reasoning_tokens?: number | string;
+  message_count?: number | string;
+}

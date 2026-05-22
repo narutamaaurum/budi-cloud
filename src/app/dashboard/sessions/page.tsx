@@ -22,6 +22,7 @@ import {
   fmtCost,
   fmtNum,
   formatDuration,
+  formatEffort,
   formatModelName,
   formatProvider,
   repoName,
@@ -183,6 +184,23 @@ export default async function SessionsPage({
         </Link>
       ),
     },
+    ...(sessions.some((s) => s.primary_effort)
+      ? [
+          {
+            key: "effort",
+            header: "Effort",
+            headerClassName: headerCellClass,
+            cellClassName: "text-label",
+            cellTitle: (s: SessionRow) =>
+              s.primary_effort ? formatEffort(s.primary_effort) : undefined,
+            render: (s: SessionRow) => (
+              <Link href={hrefForSession(s)} className={linkCellClass}>
+                {s.primary_effort ? formatEffort(s.primary_effort) : "-"}
+              </Link>
+            ),
+          },
+        ]
+      : []),
     {
       key: "last-active",
       header: "Last Active",
