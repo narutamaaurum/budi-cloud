@@ -8,7 +8,6 @@
 
 export interface IngestDailyRollup {
   bucket_day: string;
-  role: string;
   provider: string;
   model: string;
   repo_id: string;
@@ -266,7 +265,6 @@ export const STRING_CAPS = {
   session_id: 128,
   provider: 64,
   model: 128,
-  role: 32,
   repo_id: 128,
   git_branch: 256,
   ticket: 64,
@@ -407,7 +405,6 @@ export function buildRollupRows(
     bucket_day: r.bucket_day,
     // #177: cap every user-controlled string column so a malformed daemon
     // (or a leaked API key) can't land hundreds of KiB on a single field.
-    role: capString(r.role, STRING_CAPS.role),
     provider: capString(r.provider, STRING_CAPS.provider),
     model: capString(r.model, STRING_CAPS.model),
     repo_id: capString(r.repo_id, STRING_CAPS.repo_id),

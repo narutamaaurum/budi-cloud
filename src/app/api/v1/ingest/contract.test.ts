@@ -252,7 +252,6 @@ function mkReq(
 
 const baseRollup = {
   bucket_day: "2026-04-14",
-  role: "assistant",
   provider: "claude_code",
   model: "claude-sonnet-4-5",
   repo_id: "repo_x",

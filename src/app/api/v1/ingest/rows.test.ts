@@ -155,7 +155,6 @@ describe("validateIngestMetrics — window_summaries", () => {
 
 const baseRollup: IngestDailyRollup = {
   bucket_day: "2026-05-14",
-  role: "assistant",
   provider: "claude_code",
   model: "claude-sonnet-4-5",
   repo_id: "repo_x",

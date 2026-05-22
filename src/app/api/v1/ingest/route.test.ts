@@ -312,7 +312,6 @@ describe("POST /v1/ingest + dashboard read path (#14)", () => {
         daily_rollups: [
           {
             bucket_day: "2026-04-14",
-            role: "assistant",
             provider: "claude_code",
             model: "claude-sonnet-4-5",
             repo_id: "repo_x",
@@ -833,7 +832,6 @@ describe("POST /v1/ingest — numeric metric range guards (#178)", () => {
 
   const baseRollup = {
     bucket_day: "2026-04-14",
-    role: "assistant",
     provider: "claude_code",
     model: "claude-sonnet-4-5",
     repo_id: "repo_x",
@@ -1002,7 +1000,6 @@ describe("POST /v1/ingest — numeric metric range guards (#178)", () => {
     const rows = buildRollupRows("dev_x", "2026-04-15T12:00:00Z", [
       {
         ...baseRollup,
-        role: huge,
         provider: huge,
         model: huge,
         repo_id: huge,
@@ -1011,7 +1008,6 @@ describe("POST /v1/ingest — numeric metric range guards (#178)", () => {
       },
     ]);
 
-    expect(rows[0].role.length).toBe(STRING_CAPS.role);
     expect(rows[0].provider.length).toBe(STRING_CAPS.provider);
     expect(rows[0].model.length).toBe(STRING_CAPS.model);
     expect(rows[0].repo_id.length).toBe(STRING_CAPS.repo_id);
@@ -1174,7 +1170,6 @@ describe("POST /v1/ingest — surface round-trip (#204)", () => {
 
   const baseRollup = {
     bucket_day: "2026-04-14",
-    role: "assistant",
     provider: "claude_code",
     model: "claude-sonnet-4-5",
     repo_id: "repo_x",
@@ -1376,7 +1371,10 @@ describe("POST /v1/ingest — surface round-trip (#204)", () => {
       mkReq({
         ...baseEnvelope,
         payload: {
-          daily_rollups: [{ ...baseRollup }, { ...baseRollup, role: "user" }],
+          daily_rollups: [
+            { ...baseRollup },
+            { ...baseRollup, model: "claude-haiku-3-5" },
+          ],
           session_summaries: [],
         },
       }) as unknown as Parameters<typeof POST>[0]
@@ -1400,7 +1398,7 @@ describe("POST /v1/ingest — surface round-trip (#204)", () => {
             { ...baseRollup, surface: "  terminal  " },
             {
               ...baseRollup,
-              role: "user",
+              model: "claude-haiku-3-5",
               surface: huge,
             },
           ],
@@ -1411,9 +1409,9 @@ describe("POST /v1/ingest — surface round-trip (#204)", () => {
 
     expect(res.status).toBe(200);
     const stored = fake.rows("daily_rollups");
-    const trimmed = stored.find((r) => r.role === "assistant")!;
+    const trimmed = stored.find((r) => r.model === "claude-sonnet-4-5")!;
     expect(trimmed.surface).toBe("terminal");
-    const capped = stored.find((r) => r.role === "user")!;
+    const capped = stored.find((r) => r.model === "claude-haiku-3-5")!;
     // 64 is the MAX_SURFACE_LENGTH literal in rows.ts — keep this in sync if
     // that constant is ever bumped (justify in the same PR per the comment
     // above the constant).
@@ -1454,7 +1452,6 @@ describe("POST /v1/ingest — schema_version compatibility (#749)", () => {
 
   const baseRollup = {
     bucket_day: "2026-04-14",
-    role: "assistant",
     provider: "claude_code",
     model: "claude-sonnet-4-5",
     repo_id: "repo_x",
@@ -1549,7 +1546,6 @@ describe("POST /v1/ingest — schema_version compatibility (#749)", () => {
 
     const v2Rollup = {
       bucket_day: "2026-04-14",
-      role: "assistant",
       provider: "claude_code",
       model: "claude-sonnet-4-5",
       repo_id: "repo_x",
@@ -1597,7 +1593,6 @@ describe("POST /v1/ingest — schema_version compatibility (#749)", () => {
 
     const v1Rollup = {
       bucket_day: "2026-04-14",
-      role: "assistant",
       provider: "claude_code",
       model: "claude-sonnet-4-5",
       repo_id: "repo_x",
