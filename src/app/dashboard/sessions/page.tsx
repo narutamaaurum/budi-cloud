@@ -6,6 +6,7 @@ import {
   getKnownSurfaces,
   getWorkspaceMembers,
   getSessions,
+  getModelDisplayMap,
   SESSIONS_PAGE_SIZE,
 } from "@/lib/dal";
 import {
@@ -89,12 +90,17 @@ export default async function SessionsPage({
   const cursor = decodeSessionsCursor(params.cursor);
   const page = parsePage(params.p);
 
-  const [{ rows: sessions, nextCursor }, members, knownSurfaces] =
-    await Promise.all([
-      getSessions(user, range, scope, { cursor }),
-      isManager ? getWorkspaceMembers(user.workspace_id) : Promise.resolve([]),
-      getKnownSurfaces(user, { scopedUserId: scope.scopedUserId }),
-    ]);
+  const [
+    { rows: sessions, nextCursor },
+    members,
+    knownSurfaces,
+    modelDisplayMap,
+  ] = await Promise.all([
+    getSessions(user, range, scope, { cursor }),
+    isManager ? getWorkspaceMembers(user.workspace_id) : Promise.resolve([]),
+    getKnownSurfaces(user, { scopedUserId: scope.scopedUserId }),
+    getModelDisplayMap(),
+  ]);
 
   type SessionRow = (typeof sessions)[number];
   const hrefForSession = (s: SessionRow) =>
@@ -173,7 +179,7 @@ export default async function SessionsPage({
       cellTitle: (s) => s.main_model ?? undefined,
       render: (s) => (
         <Link href={hrefForSession(s)} className={linkCellClass}>
-          {s.main_model ? formatModelName(s.main_model) : "-"}
+          {s.main_model ? formatModelName(s.main_model, modelDisplayMap) : "-"}
         </Link>
       ),
     },
@@ -380,7 +386,9 @@ export default async function SessionsPage({
                     )}
                     <div className="flex items-center gap-2 text-xs text-zinc-400">
                       <span className="truncate">
-                        {s.main_model ? formatModelName(s.main_model) : "-"}
+                        {s.main_model
+                          ? formatModelName(s.main_model, modelDisplayMap)
+                          : "-"}
                       </span>
                       <span aria-hidden className="text-zinc-600">
                         ·

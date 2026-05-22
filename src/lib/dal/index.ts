@@ -83,3 +83,5 @@ export {
   getBurnRateTrend,
   getTeamRateLimitStats,
 } from "./windows";
+
+export { type ModelDisplayMap, getModelDisplayMap } from "./model-aliases";

@@ -33,6 +33,7 @@ const dal = {
   getWorkspaceMembers: vi.fn(),
   getSessions: vi.fn(),
   getKnownSurfaces: vi.fn(),
+  getModelDisplayMap: vi.fn(),
   SESSIONS_PAGE_SIZE: 50,
 };
 vi.mock("@/lib/dal", () => dal);
@@ -122,6 +123,7 @@ beforeEach(() => {
     nextCursor: null,
   });
   dal.getKnownSurfaces.mockReset().mockResolvedValue(["cursor", "vscode"]);
+  dal.getModelDisplayMap.mockReset().mockResolvedValue(new Map());
 });
 
 async function render(searchParams: Record<string, string> = {}) {

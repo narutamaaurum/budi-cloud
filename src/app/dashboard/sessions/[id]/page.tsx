@@ -4,6 +4,7 @@ import {
   getCurrentUser,
   getSessionDetail,
   getSessionDetailBySessionId,
+  getModelDisplayMap,
 } from "@/lib/dal";
 import { SessionTokenComposition } from "@/app/dashboard/sessions/[id]/_components/session-token-composition";
 import { SessionHealthCard } from "@/app/dashboard/sessions/[id]/_components/session-health-card";
@@ -59,9 +60,12 @@ export default async function SessionDetailPage({
   // lookup scoped to the viewer's visible devices. The composite PK is
   // `(device_id, session_id)`, so this can be ambiguous in principle — the
   // DAL returns null on >1 match to keep the privacy contract intact.
-  const session = deviceId
-    ? await getSessionDetail(user, deviceId, sessionId)
-    : await getSessionDetailBySessionId(user, sessionId);
+  const [session, modelDisplayMap] = await Promise.all([
+    deviceId
+      ? getSessionDetail(user, deviceId, sessionId)
+      : getSessionDetailBySessionId(user, sessionId),
+    getModelDisplayMap(),
+  ]);
   if (!session) notFound();
 
   const isManager = user.role === "manager";
@@ -147,7 +151,9 @@ export default async function SessionDetailPage({
               <Field
                 label="Model"
                 value={
-                  session.main_model ? formatModelName(session.main_model) : "-"
+                  session.main_model
+                    ? formatModelName(session.main_model, modelDisplayMap)
+                    : "-"
                 }
               />
               <Field label="Repo" value={repoName(session.repo_id)} />

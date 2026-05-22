@@ -7,6 +7,7 @@ import {
   getEarliestActivity,
   getWorkspaceMembers,
   getKnownSurfaces,
+  getModelDisplayMap,
 } from "@/lib/dal";
 import { dateRangeFromDays } from "@/lib/date-range";
 import { getViewerTimeZone } from "@/lib/viewer-timezone";
@@ -58,16 +59,23 @@ export default async function ModelsPage({
       : null;
   const tz = await getViewerTimeZone();
   const range = dateRangeFromDays(params.days, earliestActivity, tz);
-  const [models, modelActivity, members, knownSurfaces, surfaceShare] =
-    await Promise.all([
-      getCostByModel(user, range, scope),
-      getModelActivityByDay(user, range, scope),
-      user.role === "manager"
-        ? getWorkspaceMembers(user.workspace_id)
-        : Promise.resolve([]),
-      getKnownSurfaces(user, { scopedUserId: scope.scopedUserId }),
-      getCostBySurface(user, range, scope),
-    ]);
+  const [
+    models,
+    modelActivity,
+    members,
+    knownSurfaces,
+    surfaceShare,
+    modelDisplayMap,
+  ] = await Promise.all([
+    getCostByModel(user, range, scope),
+    getModelActivityByDay(user, range, scope),
+    user.role === "manager"
+      ? getWorkspaceMembers(user.workspace_id)
+      : Promise.resolve([]),
+    getKnownSurfaces(user, { scopedUserId: scope.scopedUserId }),
+    getCostBySurface(user, range, scope),
+    getModelDisplayMap(),
+  ]);
 
   const isTokens = unit === "tokens";
   const valueWord = isTokens ? "Tokens" : "Cost";
@@ -82,7 +90,7 @@ export default async function ModelsPage({
   // separate bars sharing a label — acceptable since the table next to it
   // disambiguates them.
   const chartRows = models.map((m) => ({
-    label: formatModelName(m.model),
+    label: formatModelName(m.model, modelDisplayMap),
     cost_cents: m.cost_cents,
     tokens: m.input_tokens + m.output_tokens,
   }));
@@ -164,7 +172,7 @@ export default async function ModelsPage({
                           {formatProvider(m.provider)}
                         </td>
                         <td className="py-2 text-zinc-200">
-                          {formatModelName(m.model)}
+                          {formatModelName(m.model, modelDisplayMap)}
                         </td>
                         <td className="py-2 text-right tabular-nums text-zinc-400">
                           {fmtNum(m.input_tokens)}
@@ -200,7 +208,7 @@ export default async function ModelsPage({
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-zinc-200">
-                          {formatModelName(m.model)}
+                          {formatModelName(m.model, modelDisplayMap)}
                         </span>
                         <span
                           className="tabular-nums text-zinc-300"

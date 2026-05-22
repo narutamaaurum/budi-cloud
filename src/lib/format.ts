@@ -90,10 +90,23 @@ export function repoName(repoId: string | null): string {
   return repoId;
 }
 
-/** Format a model name for display. */
-export function formatModelName(model: string): string {
-  // Strip date suffixes like -20250514
-  return model.replace(/-\d{8}$/, "");
+/**
+ * Format a model name for display. When a `displayMap` (wire-pattern →
+ * human-readable name) from the `model_aliases` table is provided, the
+ * function resolves through the alias first — unifying the display with the
+ * pricing engine's model normalization (#360). Falls back to stripping the
+ * `-YYYYMMDD` date suffix when no alias matches.
+ */
+export function formatModelName(
+  model: string,
+  displayMap?: Map<string, string>
+): string {
+  const stripped = model.replace(/-\d{8}$/, "");
+  if (displayMap) {
+    const display = displayMap.get(stripped);
+    if (display) return display;
+  }
+  return stripped;
 }
 
 /**

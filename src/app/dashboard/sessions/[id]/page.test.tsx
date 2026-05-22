@@ -32,6 +32,7 @@ const dal = {
   getCurrentUser: vi.fn(),
   getSessionDetail: vi.fn(),
   getSessionDetailBySessionId: vi.fn(),
+  getModelDisplayMap: vi.fn(),
 };
 vi.mock("@/lib/dal", async () => {
   const actual = await vi.importActual<typeof import("@/lib/dal")>("@/lib/dal");
@@ -40,6 +41,7 @@ vi.mock("@/lib/dal", async () => {
     getCurrentUser: dal.getCurrentUser,
     getSessionDetail: dal.getSessionDetail,
     getSessionDetailBySessionId: dal.getSessionDetailBySessionId,
+    getModelDisplayMap: dal.getModelDisplayMap,
   };
 });
 
@@ -98,6 +100,7 @@ beforeEach(() => {
   dal.getCurrentUser.mockReset().mockResolvedValue(MANAGER);
   dal.getSessionDetail.mockReset().mockResolvedValue(SESSION);
   dal.getSessionDetailBySessionId.mockReset().mockResolvedValue(SESSION);
+  dal.getModelDisplayMap.mockReset().mockResolvedValue(new Map());
 });
 
 async function render(

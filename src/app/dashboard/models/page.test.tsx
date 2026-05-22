@@ -26,6 +26,7 @@ const dal = {
   getEarliestActivity: vi.fn(),
   getWorkspaceMembers: vi.fn(),
   getKnownSurfaces: vi.fn(),
+  getModelDisplayMap: vi.fn(),
 };
 vi.mock("@/lib/dal", () => dal);
 
@@ -91,6 +92,7 @@ beforeEach(() => {
       output_tokens: 100_000,
     },
   ]);
+  dal.getModelDisplayMap.mockReset().mockResolvedValue(new Map());
 });
 
 async function render(searchParams: Record<string, string> = {}) {

@@ -13,6 +13,7 @@ import {
   getCostBySurface,
   getKnownSurfaces,
   getActivityHeatmap,
+  getModelDisplayMap,
   UNASSIGNED_USER_ID,
 } from "@/lib/dal";
 import { dateRangeFromDays, previousDateRange } from "@/lib/date-range";
@@ -104,6 +105,7 @@ export default async function OverviewPage({
     knownSurfaces,
     surfaceShare,
     hasActivePriceList,
+    modelDisplayMap,
   ] = await Promise.all([
     getOverviewStats(user, range, scope),
     getDailyActivity(user, range, scope),
@@ -129,6 +131,7 @@ export default async function OverviewPage({
     getKnownSurfaces(user, { scopedUserId }),
     getCostBySurface(user, range, scope),
     getWorkspaceHasActivePriceList(user.workspace_id),
+    getModelDisplayMap(),
   ]);
 
   // Effective/List toggle (#235): worth surfacing only when the workspace has an
@@ -261,7 +264,11 @@ export default async function OverviewPage({
         >
           <TopBreakdownCard
             title="Top model"
-            name={topModelLeader ? formatModelName(topModelLeader.model) : null}
+            name={
+              topModelLeader
+                ? formatModelName(topModelLeader.model, modelDisplayMap)
+                : null
+            }
             sharePct={
               topModelLeader ? sharePct(topModelLeader.cost_cents) : null
             }

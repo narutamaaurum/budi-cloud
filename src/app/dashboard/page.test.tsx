@@ -80,6 +80,7 @@ const dal = {
   getCostBySurface: vi.fn(),
   getKnownSurfaces: vi.fn(),
   getActivityHeatmap: vi.fn(),
+  getModelDisplayMap: vi.fn(),
 };
 vi.mock("@/lib/dal", () => ({
   ...dal,
@@ -172,6 +173,7 @@ beforeEach(() => {
       output_tokens: 500,
     },
   ]);
+  dal.getModelDisplayMap.mockResolvedValue(new Map());
 });
 
 async function render(searchParams: Record<string, string> = {}) {

@@ -3,6 +3,7 @@ import {
   buildCostCellTooltip,
   fmtDelta,
   formatDuration,
+  formatModelName,
   formatProvider,
   repoName,
 } from "./format";
@@ -120,6 +121,44 @@ describe("formatProvider (#168)", () => {
     expect(formatProvider(null)).toBe("-");
     expect(formatProvider(undefined)).toBe("-");
     expect(formatProvider("")).toBe("-");
+  });
+});
+
+describe("formatModelName (#360 — unified model normalization)", () => {
+  it("strips date suffixes when no display map is provided", () => {
+    expect(formatModelName("claude-sonnet-4-5-20250514")).toBe(
+      "claude-sonnet-4-5"
+    );
+    expect(formatModelName("claude-opus-4-6-20260101")).toBe("claude-opus-4-6");
+  });
+
+  it("returns the raw model unchanged when it has no date suffix", () => {
+    expect(formatModelName("claude-sonnet-4-5")).toBe("claude-sonnet-4-5");
+    expect(formatModelName("gpt-4o")).toBe("gpt-4o");
+  });
+
+  it("resolves to a display name via the alias map", () => {
+    const map = new Map([
+      ["claude-sonnet-4-5", "Claude Sonnet 4.5"],
+      ["claude-opus-4-6", "Claude Opus 4.6"],
+    ]);
+    expect(formatModelName("claude-sonnet-4-5", map)).toBe("Claude Sonnet 4.5");
+    expect(formatModelName("claude-opus-4-6", map)).toBe("Claude Opus 4.6");
+  });
+
+  it("strips date suffix then resolves through the alias map", () => {
+    const map = new Map([["claude-sonnet-4-5", "Claude Sonnet 4.5"]]);
+    expect(formatModelName("claude-sonnet-4-5-20250514", map)).toBe(
+      "Claude Sonnet 4.5"
+    );
+  });
+
+  it("falls back to the stripped wire ID when the alias map has no match", () => {
+    const map = new Map([["claude-sonnet-4-5", "Claude Sonnet 4.5"]]);
+    expect(formatModelName("mystery-model-20250101", map)).toBe(
+      "mystery-model"
+    );
+    expect(formatModelName("gpt-4o", map)).toBe("gpt-4o");
   });
 });
 
