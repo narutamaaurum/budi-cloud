@@ -2024,6 +2024,101 @@ describe("POST /v1/ingest — device migration on same-label re-registration (#3
     ).toHaveLength(50);
   });
 
+  it("rejects duplicate session_id across devices for the same user (#349)", async () => {
+    seedUser();
+    // Simulate post-migration state: old device is migrated, but a session
+    // row was already ingested under the new device_id (via reassignment).
+    const THIRD_DEVICE_ID = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+
+    fake.seed("devices", [
+      {
+        id: OLD_DEVICE_ID,
+        user_id: "usr_test",
+        label: "ivan-mbp",
+        first_seen: "2026-04-01T00:00:00Z",
+        last_seen: "2026-04-14T00:00:00Z",
+        migrated_to: NEW_DEVICE_ID,
+      },
+      {
+        id: NEW_DEVICE_ID,
+        user_id: "usr_test",
+        label: "ivan-mbp",
+        first_seen: "2026-04-15T00:00:00Z",
+        last_seen: "2026-04-15T00:00:00Z",
+        migrated_to: null,
+      },
+    ]);
+    // Session already exists under the active device.
+    fake.seed("session_summaries", [
+      {
+        device_id: NEW_DEVICE_ID,
+        session_id: "sess-dedup",
+        provider: "claude_code",
+        started_at: "2026-04-14T10:00:00Z",
+        ended_at: "2026-04-14T11:00:00Z",
+        message_count: 5,
+        total_input_tokens: 100,
+        total_output_tokens: 50,
+        total_cost_cents_effective: 50,
+        total_cost_cents_ingested: 50,
+        synced_at: "2026-04-14T12:00:00Z",
+      },
+    ]);
+
+    // A third device (different label, no migration) sends the same
+    // session_id — the upsert should update the existing row, not insert.
+    fake.seed("devices", [
+      ...fake.rows("devices"),
+      {
+        id: THIRD_DEVICE_ID,
+        user_id: "usr_test",
+        label: "ivan-desktop",
+        first_seen: "2026-04-16T00:00:00Z",
+        last_seen: "2026-04-16T00:00:00Z",
+        migrated_to: null,
+      },
+    ]);
+
+    const { POST } = await import("./route");
+    const res = await POST(
+      mkReq({
+        schema_version: 1,
+        device_id: THIRD_DEVICE_ID,
+        workspace_id: "org_test",
+        synced_at: "2026-04-16T12:00:00Z",
+        label: "ivan-desktop",
+        payload: {
+          daily_rollups: [],
+          session_summaries: [
+            {
+              session_id: "sess-dedup",
+              provider: "claude_code",
+              started_at: "2026-04-14T10:00:00Z",
+              ended_at: "2026-04-14T11:30:00Z",
+              duration_ms: 5_400_000,
+              message_count: 8,
+              total_input_tokens: 200,
+              total_output_tokens: 100,
+              total_cost_cents: 80,
+            },
+          ],
+        },
+      }) as unknown as Parameters<typeof POST>[0]
+    );
+
+    expect(res.status).toBe(200);
+
+    // Only one session row should exist — upserted, not duplicated.
+    const sessions = fake.rows("session_summaries");
+    expect(sessions).toHaveLength(1);
+    expect(sessions[0].session_id).toBe("sess-dedup");
+    // The row was updated with the newer data.
+    expect(sessions[0].message_count).toBe(8);
+    expect(sessions[0].total_input_tokens).toBe(200);
+    // device_id was updated to the ingesting device.
+    expect(sessions[0].device_id).toBe(THIRD_DEVICE_ID);
+  });
+
   it("new envelope data upserts correctly over migrated rows", async () => {
     seedUser();
     fake.seed("devices", [

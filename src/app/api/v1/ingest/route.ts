@@ -465,7 +465,7 @@ export async function POST(request: NextRequest) {
     const { error: sessionError, count } = await supabase
       .from("session_summaries")
       .upsert(sessionRows, {
-        onConflict: "device_id,session_id",
+        onConflict: "session_id",
         count: "exact",
       });
 
