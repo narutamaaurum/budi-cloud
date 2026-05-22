@@ -1,8 +1,10 @@
 import { describe, it, expect } from "vitest";
 import {
+  buildSessionRows,
   buildWindowRows,
   buildTagRollupRows,
   validateIngestMetrics,
+  type IngestSessionSummary,
   type IngestWindowSummary,
   type IngestTagRollup,
 } from "./rows";
@@ -146,6 +148,63 @@ describe("validateIngestMetrics — window_summaries", () => {
   it("skips validation when windows array is undefined", () => {
     const result = validateIngestMetrics([], [], undefined);
     expect(result).toBeNull();
+  });
+});
+
+const baseSession: IngestSessionSummary = {
+  session_id: "sess_1",
+  provider: "claude_code",
+  started_at: "2026-05-14T10:00:00Z",
+  ended_at: "2026-05-14T15:00:00Z",
+  duration_ms: 18000000,
+  message_count: 10,
+  total_input_tokens: 5000,
+  total_output_tokens: 2000,
+  total_cost_cents: 50,
+};
+
+describe("buildSessionRows — vital metric capping", () => {
+  it("passes through vital metrics within cap", () => {
+    const rows = buildSessionRows("dev_1", "2026-05-15T00:00:00Z", [
+      { ...baseSession, vital_context_drag_metric: 0.85 },
+    ]);
+    expect(rows[0].vital_context_drag_metric).toBe(0.85);
+  });
+
+  it("clamps vital metrics exceeding the positive cap", () => {
+    const rows = buildSessionRows("dev_1", "2026-05-15T00:00:00Z", [
+      { ...baseSession, vital_context_drag_metric: 1e15 },
+    ]);
+    expect(rows[0].vital_context_drag_metric).toBe(1e7);
+  });
+
+  it("clamps vital metrics exceeding the negative cap", () => {
+    const rows = buildSessionRows("dev_1", "2026-05-15T00:00:00Z", [
+      { ...baseSession, vital_thrashing_metric: -1e15 },
+    ]);
+    expect(rows[0].vital_thrashing_metric).toBe(-1e7);
+  });
+
+  it("returns null for non-finite vital metrics", () => {
+    const rows = buildSessionRows("dev_1", "2026-05-15T00:00:00Z", [
+      {
+        ...baseSession,
+        vital_cache_efficiency_metric: Infinity,
+        vital_cost_acceleration_metric: NaN,
+      },
+    ]);
+    expect(rows[0].vital_cache_efficiency_metric).toBeNull();
+    expect(rows[0].vital_cost_acceleration_metric).toBeNull();
+  });
+
+  it("returns null for non-number vital metrics", () => {
+    const rows = buildSessionRows("dev_1", "2026-05-15T00:00:00Z", [
+      {
+        ...baseSession,
+        vital_context_drag_metric: "high" as unknown as number,
+      },
+    ]);
+    expect(rows[0].vital_context_drag_metric).toBeNull();
   });
 });
 

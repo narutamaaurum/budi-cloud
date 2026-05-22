@@ -80,9 +80,12 @@ function normalizeVitalState(raw: unknown): VitalState | null {
   return VITAL_STATE_VALUES.has(raw) ? (raw as VitalState) : null;
 }
 
+const VITAL_METRIC_CAP = 1e7;
+
 function normalizeVitalMetric(raw: unknown): number | null {
   if (typeof raw !== "number") return null;
-  return Number.isFinite(raw) ? raw : null;
+  if (!Number.isFinite(raw)) return null;
+  return Math.min(Math.max(raw, -VITAL_METRIC_CAP), VITAL_METRIC_CAP);
 }
 
 /**
