@@ -129,7 +129,7 @@ export default async function TeamPage({
               <div>
                 <table className="hidden w-full text-sm sm:table">
                   <thead>
-                    <tr className="border-b border-white/10 text-left text-zinc-400">
+                    <tr className="border-b border-border text-left text-label">
                       <th className="pb-2 font-medium">Name</th>
                       <th className="pb-2 text-right font-medium">
                         {valueWord}
@@ -138,9 +138,9 @@ export default async function TeamPage({
                   </thead>
                   <tbody>
                     {userCosts.map((u, i) => (
-                      <tr key={i} className="border-b border-white/5">
-                        <td className="py-2 text-zinc-200">{u.name}</td>
-                        <td className="py-2 text-right tabular-nums text-zinc-300">
+                      <tr key={i} className="border-b border-border-dim">
+                        <td className="py-2 text-label">{u.name}</td>
+                        <td className="py-2 text-right tabular-nums text-label">
                           {fmtValue(
                             u.cost_cents,
                             u.input_tokens + u.output_tokens
@@ -156,8 +156,8 @@ export default async function TeamPage({
                       key={i}
                       className="flex items-center justify-between py-2"
                     >
-                      <span className="text-zinc-200">{u.name}</span>
-                      <span className="tabular-nums text-zinc-300">
+                      <span className="text-label">{u.name}</span>
+                      <span className="tabular-nums text-label">
                         {fmtValue(
                           u.cost_cents,
                           u.input_tokens + u.output_tokens

@@ -35,13 +35,13 @@ export default async function SetupPage({
   if (budiUser?.workspace_id) redirect("/dashboard");
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#0a0a0a]">
-      <div className="w-full max-w-sm space-y-6 rounded-xl border border-white/10 bg-white/[0.02] p-8">
+    <main className="flex min-h-screen items-center justify-center bg-background">
+      <div className="w-full max-w-sm space-y-6 rounded-xl border border-border bg-surface p-8">
         <div className="text-center">
-          <h1 className="text-xl font-bold text-white">
+          <h1 className="text-xl font-bold text-heading">
             Create Your Workspace
           </h1>
-          <p className="mt-1 text-sm text-zinc-400">
+          <p className="mt-1 text-sm text-label">
             Set up a workspace to start tracking AI costs.
           </p>
         </div>

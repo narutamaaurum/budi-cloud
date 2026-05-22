@@ -11,15 +11,6 @@ export interface UserFilterMember {
   email: string | null;
 }
 
-/**
- * Manager-only header dropdown that scopes the rest of the dashboard to a
- * single teammate's data via `?user=<id>`. Mirrors `<PeriodSelector />`:
- * lifts the URL into the source of truth so the breakdown queries can read
- * it on the server without prop drilling, and preserves any other params
- * (`?days=…`) on every change. Members never see this control — they're
- * already DAL-scoped to themselves (ADR-0083 §6) so the dropdown would have
- * a single trivial option (#80).
- */
 export function UserFilter({
   members,
   role,
@@ -54,7 +45,7 @@ export function UserFilter({
       <select
         value={current}
         onChange={(e) => selectUser(e.target.value)}
-        className="rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2.5 text-sm font-medium text-zinc-200 transition-colors hover:bg-white/[0.04] focus:outline-none focus:ring-1 focus:ring-white/20"
+        className="rounded-lg border border-border bg-surface px-3 py-2.5 text-sm font-medium text-label transition-colors hover:bg-surface-hover focus:outline-none focus:ring-1 focus:ring-border"
       >
         <option value={ALL_TEAM_VALUE}>{ALL_TEAM_LABEL}</option>
         {members.map((m) => (

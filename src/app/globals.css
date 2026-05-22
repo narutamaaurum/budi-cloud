@@ -1,15 +1,63 @@
 @import "tailwindcss";
 
 :root {
+  --background: #f7f9fb;
+  --foreground: #0a0a0a;
+  --accent: #2563eb;
+  --surface: #ffffff;
+  --surface-alt: #f0f2f5;
+  --surface-hover: rgba(0, 0, 0, 0.04);
+  --heading: #0a0a0a;
+  --label: #52525b;
+  --muted: #71717a;
+  --dimmed: #a1a1aa;
+  --border: rgba(0, 0, 0, 0.12);
+  --border-dim: rgba(0, 0, 0, 0.06);
+  --overlay: rgba(0, 0, 0, 0.04);
+  --overlay-hover: rgba(0, 0, 0, 0.08);
+  --input-bg: #ffffff;
+  --backdrop: rgba(0, 0, 0, 0.4);
+  --code-bg: rgba(0, 0, 0, 0.06);
+}
+
+.dark {
   --background: #0a0a0a;
   --foreground: #ededed;
   --accent: #2563eb;
+  --surface: rgba(255, 255, 255, 0.02);
+  --surface-alt: #0e0e0e;
+  --surface-hover: rgba(255, 255, 255, 0.04);
+  --heading: #ffffff;
+  --label: #a1a1aa;
+  --muted: #71717a;
+  --dimmed: #52525b;
+  --border: rgba(255, 255, 255, 0.1);
+  --border-dim: rgba(255, 255, 255, 0.05);
+  --overlay: rgba(255, 255, 255, 0.05);
+  --overlay-hover: rgba(255, 255, 255, 0.1);
+  --input-bg: rgba(0, 0, 0, 0.4);
+  --backdrop: rgba(0, 0, 0, 0.6);
+  --code-bg: rgba(0, 0, 0, 0.4);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-accent: var(--accent);
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --color-surface-hover: var(--surface-hover);
+  --color-heading: var(--heading);
+  --color-label: var(--label);
+  --color-muted: var(--muted);
+  --color-dimmed: var(--dimmed);
+  --color-border: var(--border);
+  --color-border-dim: var(--border-dim);
+  --color-overlay: var(--overlay);
+  --color-overlay-hover: var(--overlay-hover);
+  --color-input-bg: var(--input-bg);
+  --color-backdrop: var(--backdrop);
+  --color-code-bg: var(--code-bg);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -24,7 +72,7 @@ button:not(:disabled) {
   cursor: pointer;
 }
 
-/* Recharts tooltip overrides for dark theme */
+/* Recharts tooltip overrides */
 .recharts-tooltip-wrapper {
   outline: none;
 }

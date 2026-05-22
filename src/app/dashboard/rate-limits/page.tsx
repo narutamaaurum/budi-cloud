@@ -127,7 +127,7 @@ export default async function RateLimitsPage({
         </CardHeader>
         <CardContent>
           {throttleEvents.length === 0 ? (
-            <div className="flex h-64 items-center justify-center text-sm text-zinc-500">
+            <div className="flex h-64 items-center justify-center text-sm text-muted">
               No throttle events for this period
             </div>
           ) : (
@@ -142,7 +142,7 @@ export default async function RateLimitsPage({
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-white/10 text-left text-zinc-400">
+                    <tr className="border-b border-border text-left text-label">
                       <th className="pb-2 font-medium">Time</th>
                       <th className="pb-2 text-right font-medium">Duration</th>
                       <th className="pb-2 text-right font-medium">Messages</th>
@@ -155,25 +155,25 @@ export default async function RateLimitsPage({
                   </thead>
                   <tbody>
                     {throttleEvents.slice(0, 50).map((e, i) => (
-                      <tr key={i} className="border-b border-white/5">
-                        <td className="py-2 text-zinc-200">
+                      <tr key={i} className="border-b border-border-dim">
+                        <td className="py-2 text-label">
                           {new Date(e.started_at).toLocaleString()}
                         </td>
-                        <td className="py-2 text-right tabular-nums text-zinc-300">
+                        <td className="py-2 text-right tabular-nums text-label">
                           {Math.round(e.duration_minutes)}m
                         </td>
-                        <td className="py-2 text-right tabular-nums text-zinc-300">
+                        <td className="py-2 text-right tabular-nums text-label">
                           {fmtNum(e.message_count)}
                         </td>
-                        <td className="py-2 text-right tabular-nums text-zinc-300">
+                        <td className="py-2 text-right tabular-nums text-label">
                           {isTokens
                             ? fmtNum(e.input_tokens + e.output_tokens)
                             : fmtCost(e.cost_cents)}
                         </td>
-                        <td className="py-2 text-right tabular-nums text-zinc-300">
+                        <td className="py-2 text-right tabular-nums text-label">
                           {fmtCost(e.burn_rate)}/min
                         </td>
-                        <td className="py-2 text-zinc-300">
+                        <td className="py-2 text-label">
                           {formatProvider(e.provider)}
                         </td>
                       </tr>

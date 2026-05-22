@@ -9,10 +9,7 @@ export function WorkspaceSetupForm() {
   return (
     <form action={action} className="space-y-4">
       <div>
-        <label
-          htmlFor="name"
-          className="block text-sm font-medium text-zinc-300"
-        >
+        <label htmlFor="name" className="block text-sm font-medium text-label">
           Workspace name
         </label>
         <input
@@ -21,7 +18,7 @@ export function WorkspaceSetupForm() {
           type="text"
           required
           placeholder="e.g. Acme Engineering"
-          className="mt-1 w-full rounded-lg border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-accent focus:outline-none"
+          className="mt-1 w-full rounded-lg border border-border bg-overlay px-4 py-2.5 text-sm text-heading placeholder:text-muted focus:border-accent focus:outline-none"
         />
       </div>
       {state?.error && <p className="text-sm text-red-400">{state.error}</p>}

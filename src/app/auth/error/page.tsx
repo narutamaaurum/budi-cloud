@@ -27,11 +27,11 @@ export default function AuthErrorPage() {
   const message = (reason && ERROR_MESSAGES[reason]) || DEFAULT_MESSAGE;
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#0a0a0a]">
-      <div className="w-full max-w-sm space-y-6 rounded-xl border border-white/10 bg-white/[0.02] p-8">
+    <main className="flex min-h-screen items-center justify-center bg-background">
+      <div className="w-full max-w-sm space-y-6 rounded-xl border border-border bg-surface p-8">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-white">Budi Cloud</h1>
-          <p className="mt-1 text-sm text-zinc-400">Authentication Error</p>
+          <h1 className="text-2xl font-bold text-heading">Budi Cloud</h1>
+          <p className="mt-1 text-sm text-label">Authentication Error</p>
         </div>
 
         <div className="rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
@@ -47,7 +47,7 @@ export default function AuthErrorPage() {
           </button>
           <a
             href="/login"
-            className="block w-full rounded-lg border border-white/10 bg-white/5 px-4 py-2.5 text-center text-sm font-medium text-white transition-colors hover:bg-white/10"
+            className="block w-full rounded-lg border border-border bg-overlay px-4 py-2.5 text-center text-sm font-medium text-heading transition-colors hover:bg-overlay-hover"
           >
             Back to sign in
           </a>

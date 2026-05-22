@@ -111,13 +111,13 @@ export default async function PricingSettingsPage({
       <div>
         <Link
           href="/dashboard/settings"
-          className="inline-flex items-center text-sm text-zinc-400 hover:text-zinc-200"
+          className="inline-flex items-center text-sm text-label hover:text-label"
         >
           <span aria-hidden="true">←</span>
           <span className="ml-1">Settings</span>
         </Link>
         <h1 className="mt-2 text-xl font-bold">Pricing</h1>
-        <p className="mt-1 text-sm text-zinc-400">
+        <p className="mt-1 text-sm text-label">
           Manage your negotiated price lists. Recalculations use the active list
           to override the daemon&apos;s ingested costs.
         </p>

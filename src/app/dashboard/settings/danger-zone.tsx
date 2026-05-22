@@ -31,7 +31,7 @@ export function DangerZone({
       data-testid="danger-zone"
     >
       <h2 className="text-sm font-semibold text-red-300">Danger zone</h2>
-      <p className="mt-1 text-sm text-zinc-400">
+      <p className="mt-1 text-sm text-label">
         {isManager
           ? "Deleting the workspace removes every member, device, and synced rollup. This cannot be undone."
           : "Leaving removes your devices and sync history from this workspace. Your account itself stays intact so you can rejoin or create a new workspace later."}
@@ -97,9 +97,8 @@ function DeleteWorkspaceButton({ workspaceName }: { workspaceName: string }) {
           error={error}
         >
           <form action={submit} className="space-y-3">
-            <label className="block text-xs text-zinc-400">
-              Type{" "}
-              <span className="font-mono text-zinc-200">{workspaceName}</span>{" "}
+            <label className="block text-xs text-label">
+              Type <span className="font-mono text-label">{workspaceName}</span>{" "}
               to confirm:
             </label>
             <input
@@ -110,14 +109,14 @@ function DeleteWorkspaceButton({ workspaceName }: { workspaceName: string }) {
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
               disabled={pending}
-              className="w-full rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-sm text-zinc-200 focus:border-red-500/60 focus:outline-none"
+              className="w-full rounded-lg border border-border bg-code-bg px-3 py-2 font-mono text-sm text-label focus:border-red-500/60 focus:outline-none"
             />
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={close}
                 disabled={pending}
-                className="rounded-lg px-4 py-2 text-sm font-medium text-zinc-300 hover:bg-white/5 disabled:opacity-50"
+                className="rounded-lg px-4 py-2 text-sm font-medium text-label hover:bg-overlay disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -127,7 +126,7 @@ function DeleteWorkspaceButton({ workspaceName }: { workspaceName: string }) {
                 className={clsx(
                   "rounded-lg px-4 py-2 text-sm font-medium transition-colors",
                   canSubmit
-                    ? "bg-red-600 text-white hover:bg-red-700"
+                    ? "bg-red-600 text-heading hover:bg-red-700"
                     : "cursor-not-allowed bg-red-600/40 text-red-200/60"
                 )}
               >
@@ -188,7 +187,7 @@ function LeaveWorkspaceButton({ workspaceName }: { workspaceName: string }) {
               type="button"
               onClick={close}
               disabled={pending}
-              className="rounded-lg px-4 py-2 text-sm font-medium text-zinc-300 hover:bg-white/5 disabled:opacity-50"
+              className="rounded-lg px-4 py-2 text-sm font-medium text-label hover:bg-overlay disabled:opacity-50"
             >
               Cancel
             </button>
@@ -196,7 +195,7 @@ function LeaveWorkspaceButton({ workspaceName }: { workspaceName: string }) {
               type="button"
               onClick={submit}
               disabled={pending}
-              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-50"
+              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-heading transition-colors hover:bg-red-700 disabled:opacity-50"
             >
               {pending ? "Leaving…" : "Leave workspace"}
             </button>
@@ -222,18 +221,18 @@ function ConfirmationModal({
 }) {
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-backdrop p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
       <div
-        className="w-full max-w-md rounded-xl border border-white/10 bg-zinc-950 p-6 shadow-xl"
+        className="w-full max-w-md rounded-xl border border-border bg-background p-6 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="text-base font-semibold text-zinc-100">{title}</h3>
-        <p className="mt-2 text-sm text-zinc-400">{description}</p>
+        <h3 className="text-base font-semibold text-heading">{title}</h3>
+        <p className="mt-2 text-sm text-label">{description}</p>
         {error && (
           <p className="mt-3 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
             {error}

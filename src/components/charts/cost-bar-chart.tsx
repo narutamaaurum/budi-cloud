@@ -103,7 +103,7 @@ export function CostBarChart({
 
   if (sorted.length === 0) {
     return (
-      <div className="flex h-24 items-center justify-center text-sm text-zinc-500">
+      <div className="flex h-24 items-center justify-center text-sm text-muted">
         {emptyLabel}
       </div>
     );
@@ -154,7 +154,7 @@ export function CostBarChart({
                   y={0}
                   dy={4}
                   textAnchor="end"
-                  fill="#71717a"
+                  fill="var(--muted)"
                   fontSize={12}
                 >
                   {needsTitle ? <title>{original}</title> : null}
@@ -171,13 +171,13 @@ export function CostBarChart({
           tickFormatter={(v) => fmt(Number(v))}
           axisLine={false}
           tickLine={false}
-          tick={{ fill: "#71717a", fontSize: 12 }}
+          tick={{ fill: "var(--muted)", fontSize: 12 }}
         />
         <Tooltip
-          cursor={{ fill: "rgba(255,255,255,0.05)" }}
+          cursor={{ fill: "var(--overlay)" }}
           contentStyle={{
-            background: "#18181b",
-            border: "1px solid rgba(255,255,255,0.1)",
+            background: "var(--background)",
+            border: "1px solid var(--border)",
             borderRadius: "8px",
             fontSize: "13px",
           }}
@@ -229,7 +229,7 @@ export function CostBarChart({
                   y={y + height / 2}
                   dy={4}
                   textAnchor="start"
-                  fill="#71717a"
+                  fill="var(--muted)"
                   fontSize={12}
                 >
                   {text}

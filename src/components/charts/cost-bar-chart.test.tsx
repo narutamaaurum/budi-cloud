@@ -114,11 +114,11 @@ describe("CostBarChart", () => {
 
     const leader = content({ x: 0, y: 0, width: 200, height: 20, value: 1000 });
     expect((leader.props as { textAnchor: string }).textAnchor).toBe("start");
-    expect((leader.props as { fill: string }).fill).toBe("#71717a");
+    expect((leader.props as { fill: string }).fill).toBe("var(--muted)");
 
     const tiny = content({ x: 0, y: 0, width: 2, height: 20, value: 10 });
     expect((tiny.props as { textAnchor: string }).textAnchor).toBe("start");
-    expect((tiny.props as { fill: string }).fill).toBe("#71717a");
+    expect((tiny.props as { fill: string }).fill).toBe("var(--muted)");
   });
 
   it("renders token totals when unit='tokens' (#128)", () => {

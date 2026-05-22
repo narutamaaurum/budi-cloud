@@ -27,7 +27,7 @@ function StatusBadge({ status }: { status: PriceListRow["status"] }) {
       ? "bg-emerald-500/15 text-emerald-300"
       : status === "draft"
         ? "bg-amber-500/15 text-amber-300"
-        : "bg-zinc-500/15 text-zinc-400";
+        : "bg-zinc-500/15 text-label";
   return (
     <span
       className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${styles}`}
@@ -70,7 +70,7 @@ export function PriceListsTable({ lists }: { lists: PriceListRow[] }) {
 
   if (lists.length === 0) {
     return (
-      <p className="text-sm text-zinc-500">
+      <p className="text-sm text-muted">
         No price lists yet. Upload a CSV below to get started.
       </p>
     );
@@ -83,14 +83,14 @@ export function PriceListsTable({ lists }: { lists: PriceListRow[] }) {
         <button
           onClick={() => handleActivate(l.id)}
           disabled={isPending && busyId === l.id}
-          className="rounded-md bg-emerald-600 px-3 py-1 text-xs font-medium text-white transition-colors hover:bg-emerald-700 disabled:opacity-50"
+          className="rounded-md bg-emerald-600 px-3 py-1 text-xs font-medium text-heading transition-colors hover:bg-emerald-700 disabled:opacity-50"
         >
           {isPending && busyId === l.id ? "Activating…" : "Activate"}
         </button>
         <button
           onClick={() => handleDiscard(l.id)}
           disabled={isPending && busyId === l.id}
-          className="rounded-md bg-white/10 px-3 py-1 text-xs font-medium text-zinc-200 transition-colors hover:bg-white/15 disabled:opacity-50"
+          className="rounded-md bg-overlay-hover px-3 py-1 text-xs font-medium text-label transition-colors hover:bg-overlay-hover disabled:opacity-50"
         >
           Discard
         </button>
@@ -102,7 +102,7 @@ export function PriceListsTable({ lists }: { lists: PriceListRow[] }) {
     {
       key: "name",
       header: "Name",
-      cellClassName: "text-zinc-200",
+      cellClassName: "text-label",
       render: (l) => l.name,
     },
     {
@@ -113,19 +113,19 @@ export function PriceListsTable({ lists }: { lists: PriceListRow[] }) {
     {
       key: "effective",
       header: "Effective from",
-      cellClassName: "text-zinc-400",
+      cellClassName: "text-label",
       render: (l) => formatEffective(l),
     },
     {
       key: "source",
       header: "Source file",
-      cellClassName: "text-zinc-400",
+      cellClassName: "text-label",
       render: (l) => l.sourceFileName ?? "—",
     },
     {
       key: "uploaded-by",
       header: "Uploaded by",
-      cellClassName: "text-zinc-400",
+      cellClassName: "text-label",
       render: (l) => l.uploadedBy ?? "—",
     },
     {
@@ -148,18 +148,16 @@ export function PriceListsTable({ lists }: { lists: PriceListRow[] }) {
         mobileCard={(l) => (
           <>
             <div className="flex items-center justify-between gap-2">
-              <span className="truncate text-zinc-200">{l.name}</span>
+              <span className="truncate text-label">{l.name}</span>
               <StatusBadge status={l.status} />
             </div>
             <dl className="grid grid-cols-[max-content_1fr] gap-x-3 gap-y-1 text-xs">
-              <dt className="text-zinc-500">Effective</dt>
-              <dd className="text-zinc-300">{formatEffective(l)}</dd>
-              <dt className="text-zinc-500">Source file</dt>
-              <dd className="truncate text-zinc-300">
-                {l.sourceFileName ?? "—"}
-              </dd>
-              <dt className="text-zinc-500">Uploaded by</dt>
-              <dd className="truncate text-zinc-300">{l.uploadedBy ?? "—"}</dd>
+              <dt className="text-muted">Effective</dt>
+              <dd className="text-label">{formatEffective(l)}</dd>
+              <dt className="text-muted">Source file</dt>
+              <dd className="truncate text-label">{l.sourceFileName ?? "—"}</dd>
+              <dt className="text-muted">Uploaded by</dt>
+              <dd className="truncate text-label">{l.uploadedBy ?? "—"}</dd>
             </dl>
             {l.status === "draft" && renderActions(l)}
           </>

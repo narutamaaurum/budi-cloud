@@ -50,17 +50,17 @@ export function CrossWorkspaceSwitch({
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#0a0a0a] p-4">
-      <div className="w-full max-w-md rounded-xl border border-white/10 bg-zinc-950 p-6 shadow-xl">
-        <h1 className="text-xl font-bold text-white">Switch workspaces?</h1>
-        <div className="mt-4 space-y-3 text-sm text-zinc-300">
+    <main className="flex min-h-screen items-center justify-center bg-background p-4">
+      <div className="w-full max-w-md rounded-xl border border-border bg-background p-6 shadow-xl">
+        <h1 className="text-xl font-bold text-heading">Switch workspaces?</h1>
+        <div className="mt-4 space-y-3 text-sm text-label">
           <p>
             You&rsquo;re currently a member of{" "}
-            <strong className="text-zinc-100">{currentWorkspaceName}</strong>.
+            <strong className="text-heading">{currentWorkspaceName}</strong>.
           </p>
           <p>
             This invite is for{" "}
-            <strong className="text-zinc-100">{targetWorkspaceName}</strong>.
+            <strong className="text-heading">{targetWorkspaceName}</strong>.
           </p>
           <p className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-amber-200">
             If you switch, all of your devices, sessions, and cost history will
@@ -83,11 +83,9 @@ export function CrossWorkspaceSwitch({
             name="targetWorkspaceId"
             value={targetWorkspaceId}
           />
-          <label className="block text-xs text-zinc-400">
+          <label className="block text-xs text-label">
             Type{" "}
-            <span className="font-mono text-zinc-200">
-              {targetWorkspaceName}
-            </span>{" "}
+            <span className="font-mono text-label">{targetWorkspaceName}</span>{" "}
             to confirm:
           </label>
           <input
@@ -98,13 +96,13 @@ export function CrossWorkspaceSwitch({
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
             disabled={pending}
-            className="w-full rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-sm text-zinc-200 focus:border-accent/60 focus:outline-none"
+            className="w-full rounded-lg border border-border bg-code-bg px-3 py-2 font-mono text-sm text-label focus:border-accent/60 focus:outline-none"
           />
           <div className="flex justify-end gap-2 pt-2">
             <a
               href="/dashboard"
               className={clsx(
-                "rounded-lg px-4 py-2 text-sm font-medium text-zinc-300 hover:bg-white/5",
+                "rounded-lg px-4 py-2 text-sm font-medium text-label hover:bg-overlay",
                 pending && "pointer-events-none opacity-50"
               )}
             >

@@ -117,7 +117,7 @@ export default async function SessionsPage({
       key: "health",
       header: "Health",
       headerClassName: headerCellClass,
-      cellClassName: "text-zinc-300",
+      cellClassName: "text-label",
       cellTitle: (s) => s.vital_overall_state ?? "N/A",
       render: (s) => (
         <Link href={hrefForSession(s)} className="flex items-center py-2 pr-3">
@@ -131,7 +131,7 @@ export default async function SessionsPage({
             key: "member",
             header: "Member",
             headerClassName: headerCellClass,
-            cellClassName: "text-zinc-300",
+            cellClassName: "text-label",
             cellTitle: (s: SessionRow) => s.owner_name ?? undefined,
             render: (s: SessionRow) => (
               <Link
@@ -148,7 +148,7 @@ export default async function SessionsPage({
       key: "title",
       header: "Title",
       headerClassName: headerCellClass,
-      cellClassName: "text-zinc-300",
+      cellClassName: "text-label",
       cellTitle: (s) => s.title ?? undefined,
       render: (s) => (
         <Link
@@ -163,7 +163,7 @@ export default async function SessionsPage({
       key: "provider",
       header: "Provider",
       headerClassName: headerCellClass,
-      cellClassName: "text-zinc-300",
+      cellClassName: "text-label",
       cellTitle: (s) => formatProvider(s.provider),
       render: (s) => (
         <Link href={hrefForSession(s)} className={linkCellClass}>
@@ -175,7 +175,7 @@ export default async function SessionsPage({
       key: "model",
       header: "Model",
       headerClassName: headerCellClass,
-      cellClassName: "text-zinc-400",
+      cellClassName: "text-label",
       cellTitle: (s) => s.main_model ?? undefined,
       render: (s) => (
         <Link href={hrefForSession(s)} className={linkCellClass}>
@@ -187,7 +187,7 @@ export default async function SessionsPage({
       key: "last-active",
       header: "Last Active",
       headerClassName: headerCellClass,
-      cellClassName: "text-zinc-400",
+      cellClassName: "text-label",
       cellTitle: (s) =>
         s.last_active_at
           ? new Date(s.last_active_at).toLocaleString()
@@ -205,7 +205,7 @@ export default async function SessionsPage({
       key: "duration",
       header: "Duration",
       headerClassName: headerCellClass,
-      cellClassName: "text-zinc-400",
+      cellClassName: "text-label",
       render: (s) => (
         <Link
           href={hrefForSession(s)}
@@ -219,7 +219,7 @@ export default async function SessionsPage({
       key: "repo",
       header: "Repo",
       headerClassName: headerCellClass,
-      cellClassName: "text-zinc-400",
+      cellClassName: "text-label",
       cellTitle: (s) => repoName(s.repo_id) || undefined,
       render: (s) => (
         <Link href={hrefForSession(s)} className={linkCellClass}>
@@ -231,7 +231,7 @@ export default async function SessionsPage({
       key: "branch",
       header: "Branch",
       headerClassName: headerCellClass,
-      cellClassName: "text-zinc-400",
+      cellClassName: "text-label",
       cellTitle: (s) =>
         s.git_branch?.replace(/^refs\/heads\//, "") || undefined,
       render: (s) => (
@@ -245,7 +245,7 @@ export default async function SessionsPage({
       header: "Messages",
       align: "right",
       headerClassName: headerCellClass,
-      cellClassName: "tabular-nums text-zinc-300",
+      cellClassName: "tabular-nums text-label",
       render: (s) => (
         <Link
           href={hrefForSession(s)}
@@ -260,7 +260,7 @@ export default async function SessionsPage({
       header: isTokens ? "Tokens" : "Cost",
       align: "right",
       headerClassName: "whitespace-nowrap",
-      cellClassName: "tabular-nums text-zinc-200",
+      cellClassName: "tabular-nums text-label",
       cellTitle: (s) =>
         isTokens
           ? undefined
@@ -333,7 +333,7 @@ export default async function SessionsPage({
         </CardHeader>
         <CardContent>
           {sessions.length === 0 ? (
-            <p className="py-8 text-center text-sm text-zinc-500">
+            <p className="py-8 text-center text-sm text-muted">
               No sessions found for this period
             </p>
           ) : (
@@ -341,7 +341,7 @@ export default async function SessionsPage({
               columns={sessionColumns}
               rows={sessions}
               rowKey={(s) => `${s.device_id}-${s.session_id}`}
-              rowClassName="transition-colors hover:bg-white/5"
+              rowClassName="transition-colors hover:bg-overlay"
               cellPadding=""
               mobileItemClassName=""
               mobileCard={(s) => {
@@ -360,37 +360,37 @@ export default async function SessionsPage({
                 return (
                   <Link
                     href={hrefForSession(s)}
-                    className="block space-y-1 py-3 transition-colors hover:bg-white/5"
+                    className="block space-y-1 py-3 transition-colors hover:bg-overlay"
                   >
                     <div className="flex items-center justify-between gap-2 text-sm">
                       {isManager ? (
-                        <span className="truncate text-zinc-200">
+                        <span className="truncate text-label">
                           {s.owner_name ?? "-"}
                         </span>
                       ) : (
-                        <span className="truncate text-zinc-200">
+                        <span className="truncate text-label">
                           {formatProvider(s.provider)}
                         </span>
                       )}
-                      <span className="shrink-0 text-xs text-zinc-500">
+                      <span className="shrink-0 text-xs text-muted">
                         {formatTimestamp(s.last_active_at)}
                       </span>
                     </div>
                     {s.title && (
                       <div
-                        className="truncate text-xs text-zinc-300"
+                        className="truncate text-xs text-label"
                         title={s.title}
                       >
                         {s.title}
                       </div>
                     )}
-                    <div className="flex items-center gap-2 text-xs text-zinc-400">
+                    <div className="flex items-center gap-2 text-xs text-label">
                       <span className="truncate">
                         {s.main_model
                           ? formatModelName(s.main_model, modelDisplayMap)
                           : "-"}
                       </span>
-                      <span aria-hidden className="text-zinc-600">
+                      <span aria-hidden className="text-dimmed">
                         ·
                       </span>
                       <span className="truncate">
@@ -399,19 +399,17 @@ export default async function SessionsPage({
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="text-zinc-500">
+                      <span className="text-muted">
                         {formatDuration(
                           s.duration_ms,
                           s.started_at,
                           s.ended_at
                         )}
                       </span>
-                      <span className="text-zinc-500 tabular-nums">
+                      <span className="text-muted tabular-nums">
                         {fmtNum(s.message_count)} msg
                       </span>
-                      <span className="text-zinc-200 tabular-nums">
-                        {value}
-                      </span>
+                      <span className="text-label tabular-nums">{value}</span>
                     </div>
                   </Link>
                 );
@@ -422,14 +420,14 @@ export default async function SessionsPage({
           {(hasNext || hasFirst) && (
             <nav
               aria-label="Sessions pagination"
-              className="mt-4 flex items-center justify-between gap-3 border-t border-white/5 pt-3 text-sm"
+              className="mt-4 flex items-center justify-between gap-3 border-t border-border-dim pt-3 text-sm"
             >
               <div>
                 {hasFirst ? (
                   <Link
                     href={buildHref(firstParams)}
                     aria-label="Jump to first page"
-                    className="rounded-md px-3 py-1.5 font-medium text-zinc-300 transition-colors hover:bg-white/5 hover:text-white"
+                    className="rounded-md px-3 py-1.5 font-medium text-label transition-colors hover:bg-overlay hover:text-heading"
                   >
                     « First
                   </Link>
@@ -442,7 +440,7 @@ export default async function SessionsPage({
                   <Link
                     href={buildHref(nextParams)}
                     aria-label="Next page"
-                    className="rounded-md px-3 py-1.5 font-medium text-zinc-300 transition-colors hover:bg-white/5 hover:text-white"
+                    className="rounded-md px-3 py-1.5 font-medium text-label transition-colors hover:bg-overlay hover:text-heading"
                   >
                     Next ›
                   </Link>

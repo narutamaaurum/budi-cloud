@@ -25,7 +25,7 @@ export function ApiKeySection({ apiKey }: { apiKey: string }) {
         <CardTitle>Your API Key</CardTitle>
       </CardHeader>
       <CardContent>
-        <p className="mb-2 text-sm text-zinc-400">
+        <p className="mb-2 text-sm text-label">
           Run this on your local machine to point Budi at your cloud account.
         </p>
         {/*
@@ -35,7 +35,7 @@ export function ApiKeySection({ apiKey }: { apiKey: string }) {
           From sm: keep the original single-row layout.
         */}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <code className="block flex-1 whitespace-pre-wrap break-all rounded-lg bg-black/50 px-4 py-3 font-mono text-sm text-emerald-400">
+          <code className="block flex-1 whitespace-pre-wrap break-all rounded-lg bg-code-bg px-4 py-3 font-mono text-sm text-emerald-400">
             {displayCommand}
           </code>
           {/*
@@ -46,7 +46,7 @@ export function ApiKeySection({ apiKey }: { apiKey: string }) {
             <button
               onClick={() => setRevealed((v) => !v)}
               aria-label={revealed ? "Hide API key" : "Reveal API key"}
-              className="inline-flex min-w-[6.25rem] flex-1 items-center justify-center gap-1.5 rounded-lg bg-white/10 px-3 py-2 text-sm font-medium text-zinc-200 transition-colors hover:bg-white/15 sm:flex-none"
+              className="inline-flex min-w-[6.25rem] flex-1 items-center justify-center gap-1.5 rounded-lg bg-overlay-hover px-3 py-2 text-sm font-medium text-label transition-colors hover:bg-overlay-hover sm:flex-none"
             >
               {revealed ? (
                 <>
@@ -60,7 +60,7 @@ export function ApiKeySection({ apiKey }: { apiKey: string }) {
             </button>
             <button
               onClick={handleCopy}
-              className="inline-flex min-w-[6.25rem] flex-1 items-center justify-center gap-1.5 rounded-lg bg-white/10 px-3 py-2 text-sm font-medium text-zinc-200 transition-colors hover:bg-white/15 sm:flex-none"
+              className="inline-flex min-w-[6.25rem] flex-1 items-center justify-center gap-1.5 rounded-lg bg-overlay-hover px-3 py-2 text-sm font-medium text-label transition-colors hover:bg-overlay-hover sm:flex-none"
             >
               {copied ? (
                 <>

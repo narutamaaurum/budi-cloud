@@ -72,7 +72,7 @@ export default async function TagsPage({
         </PageHeader>
         <Card>
           <CardContent>
-            <div className="flex h-24 items-center justify-center text-sm text-zinc-500">
+            <div className="flex h-24 items-center justify-center text-sm text-muted">
               No tag data for this period. Update your local Budi daemon to
               start syncing tag rollups.
             </div>
@@ -115,7 +115,7 @@ export default async function TagsPage({
       </PageHeader>
 
       <div className="flex items-center gap-3">
-        <span className="text-sm text-zinc-400">Tag key:</span>
+        <span className="text-sm text-label">Tag key:</span>
         <Suspense>
           <TagKeySelector tagKeys={tagKeys} selected={selectedKey} />
         </Suspense>
@@ -148,7 +148,7 @@ export default async function TagsPage({
               <div>
                 <table className="hidden w-full text-sm sm:table">
                   <thead>
-                    <tr className="border-b border-white/10 text-left text-zinc-400">
+                    <tr className="border-b border-border text-left text-label">
                       <th className="pb-2 font-medium">Value</th>
                       <th className="pb-2 text-right font-medium">Messages</th>
                       <th className="pb-2 text-right font-medium">Cost</th>
@@ -156,12 +156,15 @@ export default async function TagsPage({
                   </thead>
                   <tbody>
                     {breakdown.map((r) => (
-                      <tr key={r.tag_value} className="border-b border-white/5">
-                        <td className="py-2 text-zinc-200">{r.tag_value}</td>
-                        <td className="py-2 text-right tabular-nums text-zinc-400">
+                      <tr
+                        key={r.tag_value}
+                        className="border-b border-border-dim"
+                      >
+                        <td className="py-2 text-label">{r.tag_value}</td>
+                        <td className="py-2 text-right tabular-nums text-label">
                           {fmtNum(r.message_count)}
                         </td>
-                        <td className="py-2 text-right tabular-nums text-zinc-300">
+                        <td className="py-2 text-right tabular-nums text-label">
                           {fmtCost(r.cost_cents)}
                         </td>
                       </tr>
@@ -172,14 +175,14 @@ export default async function TagsPage({
                   {breakdown.map((r) => (
                     <li key={r.tag_value} className="flex flex-col gap-1 py-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-zinc-200">{r.tag_value}</span>
-                        <span className="tabular-nums text-zinc-300">
+                        <span className="text-label">{r.tag_value}</span>
+                        <span className="tabular-nums text-label">
                           {isTokens
                             ? fmtNum(r.message_count)
                             : fmtCost(r.cost_cents)}
                         </span>
                       </div>
-                      <div className="text-xs tabular-nums text-zinc-500">
+                      <div className="text-xs tabular-nums text-muted">
                         {fmtNum(r.message_count)} msgs · {fmtCost(r.cost_cents)}
                       </div>
                     </li>

@@ -78,10 +78,10 @@ export function SessionHealthCard(props: SessionHealthCardProps) {
               <div key={key} className="flex items-center gap-2 min-w-0">
                 <VitalDot state={state} />
                 <div className="min-w-0">
-                  <dt className="text-xs uppercase tracking-wide text-zinc-500">
+                  <dt className="text-xs uppercase tracking-wide text-muted">
                     {label}
                   </dt>
-                  <dd className="mt-0.5 truncate whitespace-nowrap text-zinc-200">
+                  <dd className="mt-0.5 truncate whitespace-nowrap text-label">
                     {state == null
                       ? "N/A"
                       : metric != null

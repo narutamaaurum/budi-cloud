@@ -106,7 +106,7 @@ function HourlyHeatmap({ data, unit }: { data: HourlyDatum[]; unit: Unit }) {
   if (data.length === 0) {
     return (
       <div
-        className="flex items-center justify-center text-sm text-zinc-500"
+        className="flex items-center justify-center text-sm text-muted"
         style={{ height: HEATMAP_HEIGHT }}
       >
         No session activity for this period
@@ -134,7 +134,7 @@ function HourlyHeatmap({ data, unit }: { data: HourlyDatum[]; unit: Unit }) {
             {Array.from({ length: 24 }, (_, h) => (
               <div
                 key={h}
-                className="text-center text-[10px] text-zinc-500"
+                className="text-center text-[10px] text-muted"
                 aria-hidden="true"
               >
                 {h % 3 === 0 ? h : ""}
@@ -147,7 +147,7 @@ function HourlyHeatmap({ data, unit }: { data: HourlyDatum[]; unit: Unit }) {
                 key={dow}
                 className="grid flex-1 grid-cols-[2.5rem_repeat(24,minmax(0,1fr))] gap-x-1"
               >
-                <div className="flex items-center text-xs text-zinc-500">
+                <div className="flex items-center text-xs text-muted">
                   {DAY_LABELS[rowIdx]}
                 </div>
                 {Array.from({ length: 24 }, (_, hour) => {
@@ -168,7 +168,7 @@ function HourlyHeatmap({ data, unit }: { data: HourlyDatum[]; unit: Unit }) {
                       key={hour}
                       className={clsx(
                         "h-full rounded-sm",
-                        value === 0 && "bg-white/[0.03]"
+                        value === 0 && "bg-overlay"
                       )}
                       style={
                         value > 0
@@ -192,7 +192,7 @@ function HourlyHeatmap({ data, unit }: { data: HourlyDatum[]; unit: Unit }) {
           viewports the chart fits and the fade would be misleading. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 right-0 w-8 bg-gradient-to-l from-[#0a0a0a] to-transparent md:hidden"
+        className="pointer-events-none absolute top-0 right-0 w-8 bg-gradient-to-l from-background to-transparent md:hidden"
         style={{ height: HEATMAP_HEIGHT }}
       />
     </div>
@@ -219,7 +219,7 @@ function CalendarHeatmap({
   if (!fromDate || !toDate || differenceInDays(toDate, fromDate) < 0) {
     return (
       <div
-        className="flex items-center justify-center text-sm text-zinc-500"
+        className="flex items-center justify-center text-sm text-muted"
         style={{ height: HEATMAP_HEIGHT }}
       >
         No activity for this period
@@ -285,7 +285,7 @@ function CalendarHeatmap({
           {monthLabels.map((label, i) => (
             <div
               key={i}
-              className="text-left text-[10px] text-zinc-500"
+              className="text-left text-[10px] text-muted"
               aria-hidden="true"
             >
               {label ?? ""}
@@ -300,7 +300,7 @@ function CalendarHeatmap({
               className="grid flex-none gap-x-1"
               style={{ gridTemplateColumns: gridTemplate }}
             >
-              <div className="flex items-center pr-2 text-xs text-zinc-500">
+              <div className="flex items-center pr-2 text-xs text-muted">
                 {/* Show every other label (Mon/Wed/Fri/Sun) so rows don't
                     crowd when the cell height shrinks — same trick GitHub
                     uses on its contribution graph. */}
@@ -327,10 +327,7 @@ function CalendarHeatmap({
                 return (
                   <div
                     key={weekIdx}
-                    className={clsx(
-                      "rounded-sm",
-                      value === 0 && "bg-white/[0.03]"
-                    )}
+                    className={clsx("rounded-sm", value === 0 && "bg-overlay")}
                     style={{
                       height: CALENDAR_CELL_SIZE,
                       backgroundColor:
@@ -354,7 +351,7 @@ function CalendarHeatmap({
 
 function Legend() {
   return (
-    <div className="mt-3 flex flex-none items-center gap-2 text-[11px] text-zinc-500">
+    <div className="mt-3 flex flex-none items-center gap-2 text-[11px] text-muted">
       <span>Less</span>
       {[0, 0.25, 0.5, 0.75, 1].map((step) => (
         <div
@@ -363,7 +360,7 @@ function Legend() {
           style={{
             backgroundColor:
               step === 0
-                ? "rgba(255,255,255,0.06)"
+                ? "var(--overlay)"
                 : `rgba(59, 130, 246, ${Math.max(0.08, step)})`,
           }}
         />

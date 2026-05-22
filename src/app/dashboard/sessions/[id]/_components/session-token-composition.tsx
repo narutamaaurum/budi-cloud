@@ -37,7 +37,7 @@ export function SessionTokenComposition({
   return (
     <div className="mt-1" data-testid="session-token-composition">
       <div
-        className="flex h-2.5 w-full overflow-hidden rounded-sm bg-white/[0.03]"
+        className="flex h-2.5 w-full overflow-hidden rounded-sm bg-overlay"
         role="img"
         aria-label={
           isOutputOnly
@@ -67,7 +67,7 @@ export function SessionTokenComposition({
         ) : null}
       </div>
       <div
-        className="mt-1 flex justify-between text-[10px] text-zinc-500"
+        className="mt-1 flex justify-between text-[10px] text-muted"
         aria-hidden="true"
       >
         <span>

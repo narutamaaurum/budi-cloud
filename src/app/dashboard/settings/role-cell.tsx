@@ -57,7 +57,7 @@ export function RoleCell({
           "rounded-md border px-2 py-0.5 text-xs font-medium transition-colors focus:outline-none focus:ring-1 disabled:opacity-50",
           role === "manager"
             ? "border-accent/30 bg-accent/10 text-blue-300 focus:ring-accent/40"
-            : "border-zinc-500/30 bg-zinc-500/10 text-zinc-300 focus:ring-zinc-500/40"
+            : "border-zinc-500/30 bg-zinc-500/10 text-label focus:ring-zinc-500/40"
         )}
       >
         <option value="member">member</option>
@@ -75,7 +75,7 @@ function RoleBadge({ role }: { role: string }) {
         "inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium",
         role === "manager"
           ? "border-accent/30 bg-accent/10 text-blue-300"
-          : "border-zinc-500/30 bg-zinc-500/10 text-zinc-400"
+          : "border-zinc-500/30 bg-zinc-500/10 text-label"
       )}
     >
       {role}

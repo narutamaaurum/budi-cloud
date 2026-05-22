@@ -49,16 +49,16 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen bg-[#0a0a0a]">
-      <div className="hidden w-1/2 flex-col justify-between border-r border-white/10 bg-white/[0.01] p-10 lg:flex">
-        <Link href="/" className="text-lg font-bold text-white">
+    <main className="flex min-h-screen bg-background">
+      <div className="hidden w-1/2 flex-col justify-between border-r border-border bg-surface p-10 lg:flex">
+        <Link href="/" className="text-lg font-bold text-heading">
           Budi Cloud
         </Link>
         <div className="max-w-md">
-          <p className="text-2xl font-semibold leading-snug text-white">
+          <p className="text-2xl font-semibold leading-snug text-heading">
             AI cost visibility for developers and teams.
           </p>
-          <ul className="mt-6 space-y-3 text-sm text-zinc-400">
+          <ul className="mt-6 space-y-3 text-sm text-label">
             <li className="flex items-start gap-2">
               <CheckIcon />
               <span>
@@ -82,13 +82,13 @@ export default function LoginPage() {
             </li>
           </ul>
         </div>
-        <p className="text-xs text-zinc-600">
+        <p className="text-xs text-dimmed">
           Open-source under MIT &middot;{" "}
           <a
             href="https://github.com/siropkin/budi-cloud"
             target="_blank"
             rel="noopener noreferrer"
-            className="underline-offset-2 hover:text-zinc-400 hover:underline"
+            className="underline-offset-2 hover:text-label hover:underline"
           >
             GitHub
           </a>
@@ -98,8 +98,8 @@ export default function LoginPage() {
       <div className="flex flex-1 items-center justify-center p-6">
         <div className="w-full max-w-sm space-y-6">
           <div className="text-center">
-            <h1 className="text-2xl font-bold text-white">Sign in</h1>
-            <p className="mt-1 text-sm text-zinc-400">
+            <h1 className="text-2xl font-bold text-heading">Sign in</h1>
+            <p className="mt-1 text-sm text-label">
               Free, self-hosted, no credit card needed.{" "}
               <a
                 href="https://getbudi.dev"
@@ -134,7 +134,7 @@ export default function LoginPage() {
                 </button>
                 <button
                   onClick={() => signInWithProvider("google")}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/10"
+                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-overlay px-4 py-2.5 text-sm font-medium text-heading transition-colors hover:bg-overlay-hover"
                 >
                   <GoogleIcon />
                   Continue with Google
@@ -142,9 +142,9 @@ export default function LoginPage() {
               </div>
 
               <div className="flex items-center gap-3">
-                <div className="h-px flex-1 bg-white/10" />
-                <span className="text-xs text-zinc-500">or</span>
-                <div className="h-px flex-1 bg-white/10" />
+                <div className="h-px flex-1 bg-overlay-hover" />
+                <span className="text-xs text-muted">or</span>
+                <div className="h-px flex-1 bg-overlay-hover" />
               </div>
 
               <div className="space-y-3">
@@ -153,7 +153,7 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Email address"
-                  className="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-accent focus:outline-none"
+                  className="w-full rounded-lg border border-border bg-overlay px-4 py-2.5 text-sm text-heading placeholder:text-muted focus:border-accent focus:outline-none"
                   onKeyDown={(e) => e.key === "Enter" && signInWithMagicLink()}
                 />
                 <button

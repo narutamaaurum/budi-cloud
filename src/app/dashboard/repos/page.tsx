@@ -170,7 +170,7 @@ export default async function ReposPage({
                   {
                     key: "label",
                     header: "Project",
-                    cellClassName: "text-zinc-200",
+                    cellClassName: "text-label",
                     render: (r) => r.label,
                   },
                   {
@@ -178,7 +178,7 @@ export default async function ReposPage({
                     header: "In",
                     align: "right",
                     headerClassName: "pl-4",
-                    cellClassName: "pl-4 tabular-nums text-zinc-400",
+                    cellClassName: "pl-4 tabular-nums text-label",
                     render: (r) => fmtNum(r.input_tokens),
                   },
                   {
@@ -186,7 +186,7 @@ export default async function ReposPage({
                     header: "Out",
                     align: "right",
                     headerClassName: "pl-4",
-                    cellClassName: "pl-4 tabular-nums text-zinc-400",
+                    cellClassName: "pl-4 tabular-nums text-label",
                     render: (r) => fmtNum(r.output_tokens),
                   },
                   {
@@ -194,7 +194,7 @@ export default async function ReposPage({
                     header: valueWord,
                     align: "right",
                     headerClassName: "pl-4",
-                    cellClassName: "pl-4 tabular-nums text-zinc-300",
+                    cellClassName: "pl-4 tabular-nums text-label",
                     cellTitle: (r) =>
                       isTokens
                         ? undefined
@@ -213,13 +213,13 @@ export default async function ReposPage({
                   <>
                     <div className="flex items-center justify-between gap-3">
                       <span
-                        className="min-w-0 flex-1 truncate text-zinc-200"
+                        className="min-w-0 flex-1 truncate text-label"
                         title={r.label}
                       >
                         {r.label}
                       </span>
                       <span
-                        className="shrink-0 tabular-nums text-zinc-300"
+                        className="shrink-0 tabular-nums text-label"
                         title={
                           isTokens
                             ? undefined
@@ -235,7 +235,7 @@ export default async function ReposPage({
                         )}
                       </span>
                     </div>
-                    <div className="text-xs tabular-nums text-zinc-500">
+                    <div className="text-xs tabular-nums text-muted">
                       in {fmtNum(r.input_tokens)} · out{" "}
                       {fmtNum(r.output_tokens)}
                     </div>
@@ -244,11 +244,11 @@ export default async function ReposPage({
               />
             </div>
           )}
-          <p className="mt-3 text-xs text-zinc-500">
-            <span className="text-zinc-400">(no repo)</span> aggregates spend
-            from sessions whose directory didn&rsquo;t map to a known git
-            remote. Your local Budi&rsquo;s privacy layer strips the repo
-            identifier in that case.
+          <p className="mt-3 text-xs text-muted">
+            <span className="text-label">(no repo)</span> aggregates spend from
+            sessions whose directory didn&rsquo;t map to a known git remote.
+            Your local Budi&rsquo;s privacy layer strips the repo identifier in
+            that case.
           </p>
         </CardContent>
       </Card>
@@ -282,7 +282,7 @@ export default async function ReposPage({
                   {
                     key: "project",
                     header: "Project",
-                    cellClassName: "text-zinc-200",
+                    cellClassName: "text-label",
                     render: (b) => (
                       <div className="max-w-[14rem] truncate" title={b.project}>
                         {b.project}
@@ -292,7 +292,7 @@ export default async function ReposPage({
                   {
                     key: "branch",
                     header: "Branch",
-                    cellClassName: "text-zinc-200",
+                    cellClassName: "text-label",
                     render: (b) => (
                       <div className="max-w-[18rem] truncate" title={b.branch}>
                         {b.branch}
@@ -304,7 +304,7 @@ export default async function ReposPage({
                     header: "In",
                     align: "right",
                     headerClassName: "pl-4",
-                    cellClassName: "pl-4 tabular-nums text-zinc-400",
+                    cellClassName: "pl-4 tabular-nums text-label",
                     render: (b) => fmtNum(b.input_tokens),
                   },
                   {
@@ -312,7 +312,7 @@ export default async function ReposPage({
                     header: "Out",
                     align: "right",
                     headerClassName: "pl-4",
-                    cellClassName: "pl-4 tabular-nums text-zinc-400",
+                    cellClassName: "pl-4 tabular-nums text-label",
                     render: (b) => fmtNum(b.output_tokens),
                   },
                   {
@@ -320,7 +320,7 @@ export default async function ReposPage({
                     header: valueWord,
                     align: "right",
                     headerClassName: "pl-4",
-                    cellClassName: "pl-4 tabular-nums text-zinc-300",
+                    cellClassName: "pl-4 tabular-nums text-label",
                     cellTitle: (b) =>
                       isTokens
                         ? undefined
@@ -339,13 +339,13 @@ export default async function ReposPage({
                   <>
                     <div className="flex items-center justify-between gap-3">
                       <span
-                        className="min-w-0 flex-1 truncate text-zinc-200"
+                        className="min-w-0 flex-1 truncate text-label"
                         title={`${b.project} / ${b.branch}`}
                       >
                         {b.project} / {b.branch}
                       </span>
                       <span
-                        className="shrink-0 tabular-nums text-zinc-300"
+                        className="shrink-0 tabular-nums text-label"
                         title={
                           isTokens
                             ? undefined
@@ -361,7 +361,7 @@ export default async function ReposPage({
                         )}
                       </span>
                     </div>
-                    <div className="text-xs tabular-nums text-zinc-500">
+                    <div className="text-xs tabular-nums text-muted">
                       in {fmtNum(b.input_tokens)} · out{" "}
                       {fmtNum(b.output_tokens)}
                     </div>
@@ -402,7 +402,7 @@ export default async function ReposPage({
                   {
                     key: "ticket",
                     header: "Ticket",
-                    cellClassName: "text-zinc-200",
+                    cellClassName: "text-label",
                     render: (t) => t.ticket,
                   },
                   {
@@ -410,7 +410,7 @@ export default async function ReposPage({
                     header: "In",
                     align: "right",
                     headerClassName: "pl-4",
-                    cellClassName: "pl-4 tabular-nums text-zinc-400",
+                    cellClassName: "pl-4 tabular-nums text-label",
                     render: (t) => fmtNum(t.input_tokens),
                   },
                   {
@@ -418,7 +418,7 @@ export default async function ReposPage({
                     header: "Out",
                     align: "right",
                     headerClassName: "pl-4",
-                    cellClassName: "pl-4 tabular-nums text-zinc-400",
+                    cellClassName: "pl-4 tabular-nums text-label",
                     render: (t) => fmtNum(t.output_tokens),
                   },
                   {
@@ -426,7 +426,7 @@ export default async function ReposPage({
                     header: valueWord,
                     align: "right",
                     headerClassName: "pl-4",
-                    cellClassName: "pl-4 tabular-nums text-zinc-300",
+                    cellClassName: "pl-4 tabular-nums text-label",
                     cellTitle: (t) =>
                       isTokens
                         ? undefined
@@ -445,13 +445,13 @@ export default async function ReposPage({
                   <>
                     <div className="flex items-center justify-between gap-3">
                       <span
-                        className="min-w-0 flex-1 truncate text-zinc-200"
+                        className="min-w-0 flex-1 truncate text-label"
                         title={t.ticket}
                       >
                         {t.ticket}
                       </span>
                       <span
-                        className="shrink-0 tabular-nums text-zinc-300"
+                        className="shrink-0 tabular-nums text-label"
                         title={
                           isTokens
                             ? undefined
@@ -467,7 +467,7 @@ export default async function ReposPage({
                         )}
                       </span>
                     </div>
-                    <div className="text-xs tabular-nums text-zinc-500">
+                    <div className="text-xs tabular-nums text-muted">
                       in {fmtNum(t.input_tokens)} · out{" "}
                       {fmtNum(t.output_tokens)}
                     </div>

@@ -10,7 +10,7 @@ export function Card({
   return (
     <div
       className={clsx(
-        "rounded-xl border border-white/10 bg-white/[0.02] p-6",
+        "rounded-xl border border-border bg-surface p-6",
         className
       )}
     >
@@ -24,7 +24,7 @@ export function CardHeader({ children }: { children: React.ReactNode }) {
 }
 
 export function CardTitle({ children }: { children: React.ReactNode }) {
-  return <h3 className="text-sm font-medium text-zinc-400">{children}</h3>;
+  return <h3 className="text-sm font-medium text-label">{children}</h3>;
 }
 
 export function CardContent({ children }: { children: React.ReactNode }) {

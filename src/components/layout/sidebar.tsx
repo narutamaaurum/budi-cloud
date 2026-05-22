@@ -20,17 +20,8 @@ import {
   X,
 } from "lucide-react";
 
-// Filter params that scope every dashboard page (period switcher, manager
-// teammate filter, surface chip from #187). The sidebar carries them across
-// navigations so users don't have to re-pick `30d` / `All team` /
-// `?surface=vscode` on each page (#172).
 const PRESERVED_PARAMS = ["days", "user", "surface"] as const;
 
-/**
- * Build the `?days=…&user=…` suffix to graft onto every sidebar link, dropping
- * any other params (cursors, sorts, …) that are scoped to a single page.
- * Exported for unit testing — production callers use {@link usePreservedSearch}.
- */
 export function buildPreservedSearch(
   read: (key: string) => string | null
 ): string {
@@ -43,10 +34,6 @@ export function buildPreservedSearch(
   return qs ? `?${qs}` : "";
 }
 
-// `managerOnly: true` means the link is rendered only for `role === "manager"`.
-// `/dashboard/team` is scoped to the viewer's own devices (ADR-0083 §6), so for
-// a member it can only ever show themselves — Settings already lists the workspace
-// roster, so members never need this entry (#64).
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/dashboard/team", label: "Team", icon: Users, managerOnly: true },
@@ -65,30 +52,21 @@ function visibleNavItems(role: string) {
   );
 }
 
-/**
- * Desktop rail. Hidden below `md` — the mobile drawer (below) takes over
- * there so the 224px rail doesn't eat >50% of a 390px viewport.
- */
 export function Sidebar({ role }: { role: string }) {
   const search = usePreservedSearch();
   return (
-    <nav className="hidden w-56 flex-col border-r border-white/10 bg-[#0a0a0a] px-3 py-4 md:flex">
+    <nav className="hidden w-56 flex-col border-r border-border bg-background px-3 py-4 md:flex">
       <BrandLink search={search} />
       <NavList items={visibleNavItems(role)} search={search} />
     </nav>
   );
 }
 
-/**
- * Hamburger button + slide-in drawer for narrow viewports. Rendered inline in
- * the dashboard header so it sits at the top-left where users expect it.
- */
 export function MobileSidebar({ role }: { role: string }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const search = usePreservedSearch();
 
-  // ESC closes the drawer, matching the Danger-zone confirm dialog behavior.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -105,7 +83,7 @@ export function MobileSidebar({ role }: { role: string }) {
         onClick={() => setOpen(true)}
         aria-label="Open navigation"
         aria-expanded={open}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-zinc-300 transition-colors hover:bg-white/10 hover:text-white md:hidden"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-label transition-colors hover:bg-overlay-hover hover:text-heading md:hidden"
       >
         <Menu className="h-5 w-5" />
       </button>
@@ -121,22 +99,20 @@ export function MobileSidebar({ role }: { role: string }) {
             type="button"
             aria-label="Close navigation"
             onClick={close}
-            className="absolute inset-0 bg-black/60"
+            className="absolute inset-0 bg-backdrop"
           />
-          <nav className="relative flex h-full w-64 max-w-[80vw] flex-col border-r border-white/10 bg-[#0a0a0a] px-3 py-4">
+          <nav className="relative flex h-full w-64 max-w-[80vw] flex-col border-r border-border bg-background px-3 py-4">
             <div className="mb-2 flex items-center justify-between pr-1">
               <BrandLink onNavigate={close} search={search} />
               <button
                 type="button"
                 onClick={close}
                 aria-label="Close navigation"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white/10 hover:text-white"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-label transition-colors hover:bg-overlay-hover hover:text-heading"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            {/* onNavigate fires before the router commits the new pathname, so
-                the drawer closes as the destination page mounts. */}
             <NavList
               items={visibleNavItems(role)}
               onNavigate={close}
@@ -160,7 +136,7 @@ function BrandLink({
     <Link
       href={`/dashboard${search}`}
       onClick={onNavigate}
-      className="mb-6 flex items-center gap-2 px-3 text-lg font-bold text-white"
+      className="mb-6 flex items-center gap-2 px-3 text-lg font-bold text-heading"
     >
       <BarChart3 className="h-5 w-5 text-accent" />
       Budi Cloud
@@ -194,8 +170,8 @@ function NavList({
               className={clsx(
                 "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                 isActive
-                  ? "bg-white/10 text-white"
-                  : "text-zinc-400 hover:bg-white/5 hover:text-zinc-200"
+                  ? "bg-overlay-hover text-heading"
+                  : "text-label hover:bg-overlay hover:text-heading"
               )}
             >
               <Icon className="h-4 w-4" />

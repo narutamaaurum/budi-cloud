@@ -29,7 +29,7 @@ export function InviteSection() {
         <CardTitle>Invite Members</CardTitle>
       </CardHeader>
       <CardContent>
-        <p className="mb-3 text-sm text-zinc-400">
+        <p className="mb-3 text-sm text-label">
           Generate an invite link to share with others. Links expire in 7 days.
         </p>
 
@@ -37,14 +37,14 @@ export function InviteSection() {
 
         {inviteUrl ? (
           <div className="space-y-3">
-            <code className="block rounded-lg bg-black/50 px-4 py-3 font-mono text-xs text-emerald-400 break-all">
+            <code className="block rounded-lg bg-code-bg px-4 py-3 font-mono text-xs text-emerald-400 break-all">
               {inviteUrl}
             </code>
             <button
               onClick={() => {
                 navigator.clipboard.writeText(inviteUrl);
               }}
-              className="rounded-lg bg-white/10 px-4 py-2 text-sm font-medium text-zinc-200 transition-colors hover:bg-white/15"
+              className="rounded-lg bg-overlay-hover px-4 py-2 text-sm font-medium text-label transition-colors hover:bg-overlay-hover"
             >
               Copy link
             </button>

@@ -88,9 +88,9 @@ export function UploadCsvSection() {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-zinc-400">
+      <p className="text-sm text-label">
         Canonical columns:{" "}
-        <code className="rounded bg-black/40 px-1 text-xs text-zinc-300">
+        <code className="rounded bg-code-bg px-1 text-xs text-label">
           Platform, Model, Type, Region, List Price (USD/MTok/Month), Sale Price
           (USD/MTok/Month)
         </code>
@@ -98,12 +98,12 @@ export function UploadCsvSection() {
 
       <form ref={formRef} className="space-y-4">
         <label className="block text-sm">
-          <span className="mb-1 block text-zinc-300">CSV file</span>
+          <span className="mb-1 block text-label">CSV file</span>
           <input
             type="file"
             accept=".csv,text/csv"
             onChange={handleFileChange}
-            className="block w-full text-sm text-zinc-400 file:mr-3 file:rounded-md file:border-0 file:bg-white/10 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-zinc-200 hover:file:bg-white/15"
+            className="block w-full text-sm text-label file:mr-3 file:rounded-md file:border-0 file:bg-overlay-hover file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-label hover:file:bg-overlay-hover"
           />
         </label>
 
@@ -128,7 +128,7 @@ export function UploadCsvSection() {
       {preview && <PreviewBlock preview={preview} />}
 
       {preview && preview.totalRows > 0 && (
-        <div className="space-y-4 border-t border-white/10 pt-4">
+        <div className="space-y-4 border-t border-border pt-4">
           {preview.mappedCount === 0 && (
             <div className="rounded-md border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
               No rows mapped to known models — the recalc engine would never
@@ -147,35 +147,35 @@ export function UploadCsvSection() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block text-sm">
-              <span className="mb-1 block text-zinc-300">Name</span>
+              <span className="mb-1 block text-label">Name</span>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-zinc-200"
+                className="w-full rounded-md border border-border bg-code-bg px-3 py-2 text-sm text-label"
               />
             </label>
 
             <label className="block text-sm">
-              <span className="mb-1 block text-zinc-300">Effective from</span>
+              <span className="mb-1 block text-label">Effective from</span>
               <input
                 type="date"
                 value={effectiveFrom}
                 onChange={(e) => setEffectiveFrom(e.target.value)}
-                className="w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-zinc-200"
+                className="w-full rounded-md border border-border bg-code-bg px-3 py-2 text-sm text-label"
               />
             </label>
           </div>
 
           <label className="block text-sm">
-            <span className="mb-1 block text-zinc-300">
+            <span className="mb-1 block text-label">
               Description (optional)
             </span>
             <input
               type="text"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-zinc-200"
+              className="w-full rounded-md border border-border bg-code-bg px-3 py-2 text-sm text-label"
             />
           </label>
 
@@ -185,7 +185,7 @@ export function UploadCsvSection() {
               onClick={handleCommit}
               disabled={isPending || preview.mappedCount === 0}
               aria-disabled={isPending || preview.mappedCount === 0}
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-heading transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isPending ? "Saving…" : "Commit as draft"}
             </button>
@@ -193,7 +193,7 @@ export function UploadCsvSection() {
               type="button"
               onClick={reset}
               disabled={isPending}
-              className="rounded-lg bg-white/10 px-4 py-2 text-sm font-medium text-zinc-200 transition-colors hover:bg-white/15 disabled:opacity-50"
+              className="rounded-lg bg-overlay-hover px-4 py-2 text-sm font-medium text-label transition-colors hover:bg-overlay-hover disabled:opacity-50"
             >
               Cancel
             </button>
@@ -206,7 +206,7 @@ export function UploadCsvSection() {
 
 function PreviewBlock({ preview }: { preview: CsvPreview }) {
   return (
-    <div className="space-y-3 border-t border-white/10 pt-4">
+    <div className="space-y-3 border-t border-border pt-4">
       <div className="grid grid-cols-3 gap-3 text-sm">
         <Stat label="Parsed rows" value={preview.totalRows} />
         <Stat label="Mapped" value={preview.mappedCount} />
@@ -273,13 +273,13 @@ function SampleRowsTable({
 }) {
   return (
     <div>
-      <p className="mb-2 text-xs font-medium text-zinc-400">{label}</p>
+      <p className="mb-2 text-xs font-medium text-label">{label}</p>
       <div
-        className={`overflow-x-auto ${muted ? "rounded-md bg-white/5 p-2" : ""}`}
+        className={`overflow-x-auto ${muted ? "rounded-md bg-overlay p-2" : ""}`}
       >
         <table className="w-full text-xs">
           <thead>
-            <tr className="border-b border-white/10 text-left text-zinc-500">
+            <tr className="border-b border-border text-left text-muted">
               <th className="pb-1 font-medium">Model</th>
               <th className="pb-1 font-medium">Token</th>
               <th className="pb-1 font-medium">Region</th>
@@ -289,16 +289,16 @@ function SampleRowsTable({
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.lineNumber} className="border-b border-white/5">
-                <td className="py-1 text-zinc-300">{r.model}</td>
-                <td className="py-1 text-zinc-400">{r.tokenType}</td>
-                <td className="py-1 text-zinc-400">{r.region ?? "—"}</td>
-                <td className="py-1 text-right text-zinc-400">
+              <tr key={r.lineNumber} className="border-b border-border-dim">
+                <td className="py-1 text-label">{r.model}</td>
+                <td className="py-1 text-label">{r.tokenType}</td>
+                <td className="py-1 text-label">{r.region ?? "—"}</td>
+                <td className="py-1 text-right text-label">
                   {r.listUsdPerMtok === null
                     ? "—"
                     : `$${r.listUsdPerMtok.toFixed(2)}`}
                 </td>
-                <td className="py-1 text-right text-zinc-200">
+                <td className="py-1 text-right text-label">
                   ${r.saleUsdPerMtok.toFixed(2)}
                 </td>
               </tr>
@@ -324,10 +324,10 @@ function Stat({
       ? "text-amber-300"
       : tone === "ok"
         ? "text-emerald-300"
-        : "text-zinc-100";
+        : "text-heading";
   return (
-    <div className="rounded-md border border-white/10 bg-black/40 p-3">
-      <p className="text-xs text-zinc-500">{label}</p>
+    <div className="rounded-md border border-border bg-code-bg p-3">
+      <p className="text-xs text-muted">{label}</p>
       <p className={`mt-1 text-lg font-semibold ${valueClass}`}>{value}</p>
     </div>
   );

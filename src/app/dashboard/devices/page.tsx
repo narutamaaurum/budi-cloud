@@ -153,7 +153,7 @@ export default async function DevicesPage({
               <div>
                 <table className="hidden w-full text-sm sm:table">
                   <thead>
-                    <tr className="border-b border-white/10 text-left text-zinc-400">
+                    <tr className="border-b border-border text-left text-label">
                       <th className="pb-2 font-medium">Device</th>
                       <th className="pb-2 text-right font-medium">
                         {valueWord}
@@ -162,9 +162,9 @@ export default async function DevicesPage({
                   </thead>
                   <tbody>
                     {chartRows.map((d) => (
-                      <tr key={d.label} className="border-b border-white/5">
-                        <td className="py-2 text-zinc-200">{d.label}</td>
-                        <td className="py-2 text-right tabular-nums text-zinc-300">
+                      <tr key={d.label} className="border-b border-border-dim">
+                        <td className="py-2 text-label">{d.label}</td>
+                        <td className="py-2 text-right tabular-nums text-label">
                           {fmtValue(d.cost_cents, d.tokens)}
                         </td>
                       </tr>
@@ -177,8 +177,8 @@ export default async function DevicesPage({
                       key={d.label}
                       className="flex items-center justify-between py-2"
                     >
-                      <span className="text-zinc-200">{d.label}</span>
-                      <span className="tabular-nums text-zinc-300">
+                      <span className="text-label">{d.label}</span>
+                      <span className="tabular-nums text-label">
                         {fmtValue(d.cost_cents, d.tokens)}
                       </span>
                     </li>

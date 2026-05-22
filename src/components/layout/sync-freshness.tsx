@@ -235,37 +235,37 @@ function StalledBadge({
         <div
           role="dialog"
           aria-label="Cloud sync is stalled"
-          className="absolute right-0 top-full z-20 mt-1 w-[min(20rem,calc(100vw-2rem))] rounded-lg border border-white/10 bg-zinc-950 p-3 text-xs text-zinc-300 shadow-xl"
+          className="absolute right-0 top-full z-20 mt-1 w-[min(20rem,calc(100vw-2rem))] rounded-lg border border-border bg-background p-3 text-xs text-label shadow-xl"
           data-testid="sync-freshness-popover"
         >
-          <p className="mb-1 text-zinc-100">
+          <p className="mb-1 text-heading">
             No data has reached the cloud in over 24 hours.
           </p>
-          <p className="mb-2 text-zinc-400">From your local machine:</p>
+          <p className="mb-2 text-label">From your local machine:</p>
           <ol className="mb-3 list-decimal space-y-1 pl-4">
             <li>
-              <code className="rounded bg-black/40 px-1 text-zinc-200">
+              <code className="rounded bg-code-bg px-1 text-heading">
                 budi cloud status
               </code>{" "}
               — diagnose what&rsquo;s off
             </li>
             <li>
-              <code className="rounded bg-black/40 px-1 text-zinc-200">
+              <code className="rounded bg-code-bg px-1 text-heading">
                 budi cloud sync
               </code>{" "}
               — push queued data now
             </li>
             <li>
               Check{" "}
-              <code className="rounded bg-black/40 px-1 text-zinc-200">
+              <code className="rounded bg-code-bg px-1 text-heading">
                 ~/.config/budi/cloud.toml
               </code>{" "}
               has{" "}
-              <code className="rounded bg-black/40 px-1 text-zinc-200">
+              <code className="rounded bg-code-bg px-1 text-heading">
                 enabled = true
               </code>{" "}
               and a real{" "}
-              <code className="rounded bg-black/40 px-1 text-zinc-200">
+              <code className="rounded bg-code-bg px-1 text-heading">
                 api_key
               </code>
               .
@@ -331,26 +331,26 @@ function SessionsStalledBadge({
         <div
           role="dialog"
           aria-label="Session ingest is stalled"
-          className="absolute right-0 top-full z-20 mt-1 w-[min(22rem,calc(100vw-2rem))] rounded-lg border border-white/10 bg-zinc-950 p-3 text-xs text-zinc-300 shadow-xl"
+          className="absolute right-0 top-full z-20 mt-1 w-[min(22rem,calc(100vw-2rem))] rounded-lg border border-border bg-background p-3 text-xs text-label shadow-xl"
           data-testid="sync-freshness-popover"
         >
-          <p className="mb-1 text-zinc-100">
+          <p className="mb-1 text-heading">
             Daily totals are still landing, but new sessions stopped{" "}
             {sessionRelative}.
           </p>
-          <p className="mb-2 text-zinc-400">
+          <p className="mb-2 text-label">
             The Sessions page will look empty even though Overview is up to
             date. From your local machine:
           </p>
           <ol className="mb-3 list-decimal space-y-1 pl-4">
             <li>
-              <code className="rounded bg-black/40 px-1 text-zinc-200">
+              <code className="rounded bg-code-bg px-1 text-heading">
                 budi cloud status
               </code>{" "}
               — confirm the daemon is healthy
             </li>
             <li>
-              <code className="rounded bg-black/40 px-1 text-zinc-200">
+              <code className="rounded bg-code-bg px-1 text-heading">
                 budi --version
               </code>{" "}
               — make sure you&rsquo;re on a recent build
@@ -361,7 +361,7 @@ function SessionsStalledBadge({
             </li>
           </ol>
           <a
-            className="text-zinc-400 underline decoration-dotted underline-offset-2 hover:text-zinc-200"
+            className="text-label underline decoration-dotted underline-offset-2 hover:text-heading"
             href="https://github.com/siropkin/budi-cloud/issues/84"
             target="_blank"
             rel="noreferrer"

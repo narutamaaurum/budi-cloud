@@ -55,7 +55,7 @@ function StatusBadge({ status }: { status: string }) {
         ? "bg-amber-500/15 text-amber-300"
         : status === "failed"
           ? "bg-red-500/15 text-red-300"
-          : "bg-zinc-500/15 text-zinc-400";
+          : "bg-zinc-500/15 text-label";
   return (
     <span
       className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${tone}`}
@@ -125,37 +125,37 @@ export function AuditHistoryTable({
   const deltaToneClass = (tone: "up" | "down" | "flat"): string => {
     if (tone === "down") return "text-emerald-300";
     if (tone === "up") return "text-amber-300";
-    return "text-zinc-300";
+    return "text-label";
   };
 
   const columns: ResponsiveColumn<RecalculationRunRow>[] = [
     {
       key: "started",
       header: "Started",
-      cellClassName: "text-zinc-200",
+      cellClassName: "text-label",
       render: (run) => (
         <details>
           <summary className="cursor-pointer list-none whitespace-nowrap">
-            <span aria-hidden className="mr-1 text-zinc-500">
+            <span aria-hidden className="mr-1 text-muted">
               ▸
             </span>
             {formatStarted(run.startedAt)}
           </summary>
-          <dl className="mt-2 grid grid-cols-[max-content_1fr] gap-x-3 gap-y-1 text-xs text-zinc-400">
+          <dl className="mt-2 grid grid-cols-[max-content_1fr] gap-x-3 gap-y-1 text-xs text-label">
             <dt>Run id</dt>
-            <dd className="font-mono text-zinc-300">{run.id}</dd>
+            <dd className="font-mono text-label">{run.id}</dd>
             <dt>Finished</dt>
-            <dd className="text-zinc-300">
+            <dd className="text-label">
               {run.finishedAt ? formatStarted(run.finishedAt) : "—"}
             </dd>
             <dt>Active price lists</dt>
-            <dd className="text-zinc-300">
+            <dd className="text-label">
               {run.priceListIds.length === 0
                 ? "—"
                 : run.priceListIds.join(", ")}
             </dd>
             <dt>Rows processed</dt>
-            <dd className="text-zinc-300">{run.rowsProcessed ?? "—"}</dd>
+            <dd className="text-label">{run.rowsProcessed ?? "—"}</dd>
             {run.rowsUnmatched != null && run.rowsUnmatched > 0 && (
               <>
                 <dt className="text-amber-400">Rows unmatched</dt>
@@ -177,20 +177,20 @@ export function AuditHistoryTable({
     {
       key: "trigger",
       header: "Triggered by",
-      cellClassName: "text-zinc-300",
+      cellClassName: "text-label",
       render: (run) => triggerLabel(run),
     },
     {
       key: "scope",
       header: "Scope",
-      cellClassName: "text-zinc-400",
+      cellClassName: "text-label",
       render: (run) => formatScope(run.scopeFromDate, run.scopeToDate),
     },
     {
       key: "rows-changed",
       header: "Rows changed",
       align: "right",
-      cellClassName: "tabular-nums text-zinc-200",
+      cellClassName: "tabular-nums text-label",
       render: (run) => (
         <span>
           {run.rowsChanged ?? "—"}
@@ -227,7 +227,7 @@ export function AuditHistoryTable({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs text-zinc-500">Filter:</span>
+        <span className="text-xs text-muted">Filter:</span>
         {STATUS_FILTER_OPTIONS.map((opt) => {
           const isActive = opt === status;
           const href = buildHref({
@@ -241,7 +241,7 @@ export function AuditHistoryTable({
               className={`rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors ${
                 isActive
                   ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-200"
-                  : "border-white/10 bg-white/[0.02] text-zinc-300 hover:border-white/20"
+                  : "border-border bg-surface text-label hover:border-border"
               }`}
             >
               {opt}
@@ -251,7 +251,7 @@ export function AuditHistoryTable({
       </div>
 
       {runs.length === 0 ? (
-        <p className="text-sm text-zinc-500">
+        <p className="text-sm text-muted">
           No recalculation runs
           {status === "all" ? " yet" : ` with status "${status}"`}.
         </p>
@@ -270,22 +270,20 @@ export function AuditHistoryTable({
             return (
               <>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-zinc-200">
+                  <span className="truncate text-label">
                     {formatStarted(run.startedAt)}
                   </span>
                   <StatusBadge status={run.status} />
                 </div>
                 <dl className="grid grid-cols-[max-content_1fr] gap-x-3 gap-y-1 text-xs">
-                  <dt className="text-zinc-500">Triggered by</dt>
-                  <dd className="truncate text-zinc-300">
-                    {triggerLabel(run)}
-                  </dd>
-                  <dt className="text-zinc-500">Scope</dt>
-                  <dd className="text-zinc-300">
+                  <dt className="text-muted">Triggered by</dt>
+                  <dd className="truncate text-label">{triggerLabel(run)}</dd>
+                  <dt className="text-muted">Scope</dt>
+                  <dd className="text-label">
                     {formatScope(run.scopeFromDate, run.scopeToDate)}
                   </dd>
-                  <dt className="text-zinc-500">Rows changed</dt>
-                  <dd className="text-zinc-300 tabular-nums">
+                  <dt className="text-muted">Rows changed</dt>
+                  <dd className="text-label tabular-nums">
                     {run.rowsChanged ?? "—"}
                   </dd>
                   {run.rowsUnmatched != null && run.rowsUnmatched > 0 && (
@@ -298,7 +296,7 @@ export function AuditHistoryTable({
                       </dd>
                     </>
                   )}
-                  <dt className="text-zinc-500">Before → After</dt>
+                  <dt className="text-muted">Before → After</dt>
                   <dd className={`tabular-nums ${deltaToneClass(delta.tone)}`}>
                     {delta.label}
                   </dd>
@@ -312,7 +310,7 @@ export function AuditHistoryTable({
       {total > pageSize && (
         <nav
           aria-label="Audit history pagination"
-          className="flex items-center justify-between text-xs text-zinc-500"
+          className="flex items-center justify-between text-xs text-muted"
         >
           <span>
             Showing {showingFrom}–{showingTo} of {total}
@@ -324,7 +322,7 @@ export function AuditHistoryTable({
               disabled={page <= 1}
               label="← Previous"
             />
-            <span className="text-zinc-400">
+            <span className="text-label">
               Page {page} / {totalPages}
             </span>
             <PagerLink
@@ -353,7 +351,7 @@ function PagerLink({
 }) {
   if (disabled) {
     return (
-      <span className="rounded-md border border-white/5 bg-white/[0.01] px-2 py-1 text-zinc-600">
+      <span className="rounded-md border border-border-dim bg-surface px-2 py-1 text-dimmed">
         {label}
       </span>
     );
@@ -361,7 +359,7 @@ function PagerLink({
   return (
     <Link
       href={buildHref({ status, page })}
-      className="rounded-md border border-white/10 bg-white/[0.02] px-2 py-1 text-zinc-300 hover:border-white/20"
+      className="rounded-md border border-border bg-surface px-2 py-1 text-label hover:border-border"
     >
       {label}
     </Link>

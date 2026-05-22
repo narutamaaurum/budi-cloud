@@ -35,7 +35,7 @@ describe("ResponsiveTable", () => {
     // Desktop: table hidden below sm, appears at sm+.
     expect(classes).toContain("hidden w-full text-sm sm:table");
     // Mobile: ul visible below sm, hidden at sm+.
-    expect(classes).toContain("divide-y divide-white/5 text-sm sm:hidden");
+    expect(classes).toContain("divide-y divide-border-dim text-sm sm:hidden");
   });
 
   it("defaults the outer wrapper to `min-w-0 sm:overflow-x-auto` so the next call site can't reintroduce the desktop overflow from #257 (#270 gap 3)", () => {

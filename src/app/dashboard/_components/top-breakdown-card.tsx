@@ -30,24 +30,22 @@ export function TopBreakdownCard({
   return (
     <Link
       href={href}
-      className="block transition hover:bg-white/[0.04] rounded-xl"
+      className="block transition hover:bg-surface-hover rounded-xl"
     >
       <Card className="h-full">
-        <p className="text-sm font-medium text-zinc-400">{title}</p>
+        <p className="text-sm font-medium text-label">{title}</p>
         {isEmpty ? (
-          <p className="mt-2 text-2xl font-semibold text-zinc-500">
-            {emptyLabel}
-          </p>
+          <p className="mt-2 text-2xl font-semibold text-muted">{emptyLabel}</p>
         ) : (
           <>
             <p
-              className="mt-2 truncate text-2xl font-semibold text-white"
+              className="mt-2 truncate text-2xl font-semibold text-heading"
               title={name}
             >
               {name}
             </p>
             <div className="mt-1 flex items-end justify-between gap-3">
-              <p className="text-sm text-zinc-500">
+              <p className="text-sm text-muted">
                 {sharePct !== null ? `${sharePct.toFixed(1)}% of period` : ""}
               </p>
               {sparkline.length >= 2 && <Sparkline values={sparkline} />}

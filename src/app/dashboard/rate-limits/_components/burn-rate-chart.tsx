@@ -19,7 +19,7 @@ interface BurnRateDatum {
 export function BurnRateChart({ data }: { data: BurnRateDatum[] }) {
   if (data.length === 0) {
     return (
-      <div className="flex h-64 items-center justify-center text-sm text-zinc-500">
+      <div className="flex h-64 items-center justify-center text-sm text-muted">
         No burn rate data for this period
       </div>
     );
@@ -30,19 +30,19 @@ export function BurnRateChart({ data }: { data: BurnRateDatum[] }) {
       <LineChart data={data} margin={{ left: 16, right: 8, top: 8, bottom: 8 }}>
         <CartesianGrid
           strokeDasharray="3 3"
-          stroke="rgba(255,255,255,0.06)"
+          stroke="var(--border-dim)"
           vertical={false}
         />
         <XAxis
           dataKey="bucket_day"
           tickFormatter={fmtDate}
-          tick={{ fill: "#71717a", fontSize: 12 }}
+          tick={{ fill: "var(--muted)", fontSize: 12 }}
           tickLine={false}
           axisLine={false}
         />
         <YAxis
           tickFormatter={(v) => fmtCost(v)}
-          tick={{ fill: "#71717a", fontSize: 12 }}
+          tick={{ fill: "var(--muted)", fontSize: 12 }}
           tickLine={false}
           axisLine={false}
           width={64}
@@ -52,13 +52,13 @@ export function BurnRateChart({ data }: { data: BurnRateDatum[] }) {
             position: "insideLeft",
             offset: 0,
             dx: -8,
-            style: { fill: "#71717a", fontSize: 12, textAnchor: "middle" },
+            style: { fill: "var(--muted)", fontSize: 12, textAnchor: "middle" },
           }}
         />
         <Tooltip
           contentStyle={{
-            background: "#18181b",
-            border: "1px solid rgba(255,255,255,0.1)",
+            background: "var(--background)",
+            border: "1px solid var(--border)",
             borderRadius: "8px",
             fontSize: "13px",
           }}

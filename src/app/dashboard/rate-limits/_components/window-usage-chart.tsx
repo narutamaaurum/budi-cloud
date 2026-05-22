@@ -28,7 +28,7 @@ export function WindowUsageChart({
 }) {
   if (data.length === 0) {
     return (
-      <div className="flex h-64 items-center justify-center text-sm text-zinc-500">
+      <div className="flex h-64 items-center justify-center text-sm text-muted">
         No window data for this period
       </div>
     );
@@ -51,20 +51,20 @@ export function WindowUsageChart({
       >
         <CartesianGrid
           strokeDasharray="3 3"
-          stroke="rgba(255,255,255,0.06)"
+          stroke="var(--border-dim)"
           vertical={false}
         />
         <XAxis
           dataKey="bucket_day"
           tickFormatter={fmtDate}
-          tick={{ fill: "#71717a", fontSize: 12 }}
+          tick={{ fill: "var(--muted)", fontSize: 12 }}
           tickLine={false}
           axisLine={false}
         />
         <YAxis
           allowDecimals={false}
           tickFormatter={(v) => (isTokens ? fmtNum(v) : fmtCost(v))}
-          tick={{ fill: "#71717a", fontSize: 12 }}
+          tick={{ fill: "var(--muted)", fontSize: 12 }}
           tickLine={false}
           axisLine={false}
           width={64}
@@ -74,14 +74,14 @@ export function WindowUsageChart({
             position: "insideLeft",
             offset: 0,
             dx: -8,
-            style: { fill: "#71717a", fontSize: 12, textAnchor: "middle" },
+            style: { fill: "var(--muted)", fontSize: 12, textAnchor: "middle" },
           }}
         />
         <Tooltip
-          cursor={{ fill: "rgba(255,255,255,0.05)" }}
+          cursor={{ fill: "var(--overlay)" }}
           contentStyle={{
-            background: "#18181b",
-            border: "1px solid rgba(255,255,255,0.1)",
+            background: "var(--background)",
+            border: "1px solid var(--border)",
             borderRadius: "8px",
             fontSize: "13px",
           }}

@@ -16,7 +16,7 @@ export function PeriodSelector() {
   }
 
   return (
-    <div className="flex gap-1 rounded-lg border border-white/10 bg-white/[0.02] p-1">
+    <div className="flex gap-1 rounded-lg border border-border bg-surface p-1">
       {PERIODS.map((p) => (
         <button
           key={p.value}
@@ -24,8 +24,8 @@ export function PeriodSelector() {
           className={clsx(
             "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
             current === p.value
-              ? "bg-white/10 text-white"
-              : "text-zinc-400 hover:text-zinc-200"
+              ? "bg-overlay-hover text-heading"
+              : "text-label hover:text-heading"
           )}
         >
           {p.label}

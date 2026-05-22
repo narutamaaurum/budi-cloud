@@ -40,15 +40,15 @@ export default async function Home() {
   if (user) redirect("/dashboard");
 
   return (
-    <main className="flex flex-1 flex-col bg-[#0a0a0a]">
+    <main className="flex flex-1 flex-col bg-background">
       <nav className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-5">
-        <span className="text-lg font-bold text-white">Budi Cloud</span>
+        <span className="text-lg font-bold text-heading">Budi Cloud</span>
         <div className="flex items-center gap-4">
           <a
             href="https://github.com/siropkin/budi-cloud"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm text-zinc-400 transition-colors hover:text-white"
+            className="text-sm text-label transition-colors hover:text-heading"
           >
             GitHub
           </a>
@@ -56,7 +56,7 @@ export default async function Home() {
             href="https://getbudi.dev"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm text-zinc-400 transition-colors hover:text-white"
+            className="text-sm text-label transition-colors hover:text-heading"
           >
             Docs
           </a>
@@ -70,10 +70,10 @@ export default async function Home() {
       </nav>
 
       <section className="mx-auto flex w-full max-w-6xl flex-col items-center px-6 pt-16 pb-20 text-center sm:pt-24 sm:pb-28">
-        <h1 className="max-w-2xl text-4xl font-bold tracking-tight text-white sm:text-5xl">
+        <h1 className="max-w-2xl text-4xl font-bold tracking-tight text-heading sm:text-5xl">
           AI cost visibility for developers and teams
         </h1>
-        <p className="mt-5 max-w-xl text-lg text-zinc-400">
+        <p className="mt-5 max-w-xl text-lg text-label">
           Track what you spend on Claude Code, Cursor, Copilot, and Windsurf —
           in one place. Set budgets, catch spikes early, and make informed
           decisions about AI tooling.
@@ -89,7 +89,7 @@ export default async function Home() {
             href="https://github.com/siropkin/budi-cloud"
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-lg border border-white/10 bg-white/5 px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/10"
+            className="rounded-lg border border-border bg-overlay px-6 py-2.5 text-sm font-medium text-heading transition-colors hover:bg-overlay-hover"
           >
             View on GitHub
           </a>
@@ -97,7 +97,7 @@ export default async function Home() {
       </section>
 
       <section className="mx-auto w-full max-w-5xl px-6 pb-20">
-        <div className="overflow-hidden rounded-xl border border-white/10 bg-white/[0.02] shadow-2xl shadow-blue-500/5">
+        <div className="overflow-hidden rounded-xl border border-border bg-surface shadow-2xl shadow-blue-500/5">
           <DashboardPreview />
         </div>
       </section>
@@ -107,15 +107,15 @@ export default async function Home() {
           {VALUE_PROPS.map((prop) => (
             <div
               key={prop.title}
-              className="rounded-xl border border-white/10 bg-white/[0.02] p-6"
+              className="rounded-xl border border-border bg-surface p-6"
             >
               <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-accent/10 text-blue-400">
                 <prop.icon />
               </div>
-              <h3 className="text-base font-semibold text-white">
+              <h3 className="text-base font-semibold text-heading">
                 {prop.title}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+              <p className="mt-2 text-sm leading-relaxed text-label">
                 {prop.description}
               </p>
             </div>
@@ -124,10 +124,10 @@ export default async function Home() {
       </section>
 
       <section className="mx-auto w-full max-w-6xl px-6 pb-24 text-center">
-        <h2 className="text-2xl font-bold text-white sm:text-3xl">
+        <h2 className="text-2xl font-bold text-heading sm:text-3xl">
           Ready to see where your AI budget goes?
         </h2>
-        <p className="mt-3 text-zinc-400">
+        <p className="mt-3 text-label">
           Free to use. Self-host or use Budi Cloud. No credit card required.
         </p>
         <Link
@@ -138,9 +138,9 @@ export default async function Home() {
         </Link>
       </section>
 
-      <footer className="border-t border-white/10 py-8">
+      <footer className="border-t border-border py-8">
         <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-4 px-6 sm:flex-row">
-          <span className="text-sm text-zinc-500">
+          <span className="text-sm text-muted">
             &copy; {new Date().getFullYear()} Budi. Open-source under MIT.
           </span>
           <div className="flex items-center gap-5">
@@ -148,7 +148,7 @@ export default async function Home() {
               href="https://github.com/siropkin/budi-cloud"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm text-zinc-500 transition-colors hover:text-white"
+              className="text-sm text-muted transition-colors hover:text-heading"
             >
               GitHub
             </a>
@@ -156,7 +156,7 @@ export default async function Home() {
               href="https://getbudi.dev"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm text-zinc-500 transition-colors hover:text-white"
+              className="text-sm text-muted transition-colors hover:text-heading"
             >
               Docs
             </a>
@@ -164,7 +164,7 @@ export default async function Home() {
               href="https://github.com/siropkin/budi-cloud/blob/main/CHANGELOG.md"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm text-zinc-500 transition-colors hover:text-white"
+              className="text-sm text-muted transition-colors hover:text-heading"
             >
               Changelog
             </a>

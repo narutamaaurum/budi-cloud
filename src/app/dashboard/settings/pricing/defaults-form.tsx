@@ -49,19 +49,19 @@ export function DefaultsForm({
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <p className="text-sm text-zinc-400">
+      <p className="text-sm text-label">
         Used to interpret ingested rows that don&apos;t carry a platform or
         region.
       </p>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm">
-          <span className="mb-1 block text-zinc-300">Default platform</span>
+          <span className="mb-1 block text-label">Default platform</span>
           <select
             name="default_platform"
             value={platform}
             onChange={(e) => setPlatform(e.target.value)}
-            className="w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-zinc-200"
+            className="w-full rounded-md border border-border bg-code-bg px-3 py-2 text-sm text-label"
           >
             {PLATFORM_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -72,12 +72,12 @@ export function DefaultsForm({
         </label>
 
         <label className="block text-sm">
-          <span className="mb-1 block text-zinc-300">Default region</span>
+          <span className="mb-1 block text-label">Default region</span>
           <select
             name="default_region"
             value={region}
             onChange={(e) => setRegion(e.target.value)}
-            className="w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-zinc-200"
+            className="w-full rounded-md border border-border bg-code-bg px-3 py-2 text-sm text-label"
           >
             {REGION_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>

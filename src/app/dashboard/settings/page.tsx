@@ -30,13 +30,13 @@ export default async function SettingsPage() {
     {
       key: "name",
       header: "Name",
-      cellClassName: "text-zinc-200",
+      cellClassName: "text-label",
       render: (m) => m.display_name || "-",
     },
     {
       key: "email",
       header: "Email",
-      cellClassName: "text-zinc-400",
+      cellClassName: "text-label",
       render: (m) => m.email || "-",
     },
     {
@@ -59,12 +59,12 @@ export default async function SettingsPage() {
         <CardContent>
           <dl className="space-y-3 text-sm">
             <div className="flex justify-between">
-              <dt className="text-zinc-400">Name</dt>
-              <dd className="text-zinc-200">{workspace?.name ?? "-"}</dd>
+              <dt className="text-label">Name</dt>
+              <dd className="text-label">{workspace?.name ?? "-"}</dd>
             </div>
             <div className="flex items-center justify-between">
-              <dt className="text-zinc-400">Workspace ID</dt>
-              <dd className="flex items-center gap-1 font-mono text-xs text-zinc-400">
+              <dt className="text-label">Workspace ID</dt>
+              <dd className="flex items-center gap-1 font-mono text-xs text-label">
                 <span>{user.workspace_id}</span>
                 <CopyButton
                   value={user.workspace_id}
@@ -84,7 +84,7 @@ export default async function SettingsPage() {
         </CardHeader>
         <CardContent>
           {members.length === 0 ? (
-            <p className="text-sm text-zinc-500">No members yet</p>
+            <p className="text-sm text-muted">No members yet</p>
           ) : (
             <ResponsiveTable
               columns={memberColumns}
@@ -94,7 +94,7 @@ export default async function SettingsPage() {
               mobileCard={(m) => (
                 <>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-zinc-200">
+                    <span className="truncate text-label">
                       {m.display_name || "-"}
                     </span>
                     <RoleCell
@@ -104,7 +104,7 @@ export default async function SettingsPage() {
                     />
                   </div>
                   {m.email && (
-                    <p className="truncate text-xs text-zinc-500">{m.email}</p>
+                    <p className="truncate text-xs text-muted">{m.email}</p>
                   )}
                 </>
               )}
@@ -121,13 +121,13 @@ export default async function SettingsPage() {
             <CardTitle>Pricing</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="mb-3 text-sm text-zinc-400">
+            <p className="mb-3 text-sm text-label">
               Upload and manage your negotiated price lists. The active list
               overrides the daemon&apos;s ingested costs.
             </p>
             <Link
               href="/dashboard/settings/pricing"
-              className="inline-block rounded-lg bg-white/10 px-4 py-2 text-sm font-medium text-zinc-200 transition-colors hover:bg-white/15"
+              className="inline-block rounded-lg bg-overlay-hover px-4 py-2 text-sm font-medium text-label transition-colors hover:bg-overlay-hover"
             >
               Manage pricing
             </Link>

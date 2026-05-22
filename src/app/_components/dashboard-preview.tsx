@@ -1,26 +1,24 @@
 export function DashboardPreview() {
   return (
-    <div className="bg-[#0e0e0e] p-5 sm:p-6">
+    <div className="bg-surface-alt p-5 sm:p-6">
       <div className="mb-4 flex items-center gap-2">
         <div className="h-2.5 w-2.5 rounded-full bg-red-500/60" />
         <div className="h-2.5 w-2.5 rounded-full bg-yellow-500/60" />
         <div className="h-2.5 w-2.5 rounded-full bg-green-500/60" />
-        <span className="ml-3 text-xs text-zinc-600">
+        <span className="ml-3 text-xs text-dimmed">
           app.getbudi.dev/dashboard
         </span>
       </div>
 
       <div className="space-y-4">
         <div className="flex items-baseline justify-between">
-          <p className="text-sm font-medium text-zinc-400">Overview</p>
+          <p className="text-sm font-medium text-label">Overview</p>
           <div className="flex gap-2">
             {["7d", "30d", "All"].map((label) => (
               <span
                 key={label}
                 className={`rounded px-2 py-0.5 text-xs ${
-                  label === "7d"
-                    ? "bg-accent/20 text-blue-400"
-                    : "text-zinc-600"
+                  label === "7d" ? "bg-accent/20 text-blue-400" : "text-dimmed"
                 }`}
               >
                 {label}
@@ -35,23 +33,25 @@ export function DashboardPreview() {
           <MockStatCard label="Sessions" value="1,204" delta="+5%" />
         </div>
 
-        <div className="rounded-lg border border-white/5 bg-white/[0.02] p-4">
-          <p className="mb-3 text-xs text-zinc-500">Daily Activity (Cost)</p>
+        <div className="rounded-lg border border-border-dim bg-surface p-4">
+          <p className="mb-3 text-xs text-muted">Daily Activity (Cost)</p>
           <MockBarChart />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-lg border border-white/5 bg-white/[0.02] p-3">
-            <p className="text-xs text-zinc-500">Top model</p>
-            <p className="mt-1 text-sm font-medium text-white">
+          <div className="rounded-lg border border-border-dim bg-surface p-3">
+            <p className="text-xs text-muted">Top model</p>
+            <p className="mt-1 text-sm font-medium text-heading">
               Claude Sonnet 4
             </p>
-            <p className="text-xs text-zinc-600">62% of spend</p>
+            <p className="text-xs text-dimmed">62% of spend</p>
           </div>
-          <div className="rounded-lg border border-white/5 bg-white/[0.02] p-3">
-            <p className="text-xs text-zinc-500">Top repo</p>
-            <p className="mt-1 text-sm font-medium text-white">acme/backend</p>
-            <p className="text-xs text-zinc-600">38% of spend</p>
+          <div className="rounded-lg border border-border-dim bg-surface p-3">
+            <p className="text-xs text-muted">Top repo</p>
+            <p className="mt-1 text-sm font-medium text-heading">
+              acme/backend
+            </p>
+            <p className="text-xs text-dimmed">38% of spend</p>
           </div>
         </div>
       </div>
@@ -69,9 +69,9 @@ function MockStatCard({
   delta: string;
 }) {
   return (
-    <div className="rounded-lg border border-white/5 bg-white/[0.02] p-3">
-      <p className="text-xs text-zinc-500">{label}</p>
-      <p className="mt-1 text-lg font-semibold text-white sm:text-xl">
+    <div className="rounded-lg border border-border-dim bg-surface p-3">
+      <p className="text-xs text-muted">{label}</p>
+      <p className="mt-1 text-lg font-semibold text-heading sm:text-xl">
         {value}
       </p>
       <p className="text-xs font-medium text-emerald-400/80">{delta}</p>

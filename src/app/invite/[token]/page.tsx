@@ -26,10 +26,10 @@ export default async function InvitePage({
   );
   if (!ipLimit.success) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#0a0a0a]">
+      <main className="flex min-h-screen items-center justify-center bg-background">
         <div className="text-center">
-          <h1 className="text-xl font-bold text-white">Too Many Requests</h1>
-          <p className="mt-2 text-zinc-400">
+          <h1 className="text-xl font-bold text-heading">Too Many Requests</h1>
+          <p className="mt-2 text-label">
             Please wait a moment before trying again.
           </p>
         </div>
@@ -48,10 +48,10 @@ export default async function InvitePage({
 
   if (!invite) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#0a0a0a]">
+      <main className="flex min-h-screen items-center justify-center bg-background">
         <div className="text-center">
-          <h1 className="text-xl font-bold text-white">Invalid Invite</h1>
-          <p className="mt-2 text-zinc-400">This invite link is invalid.</p>
+          <h1 className="text-xl font-bold text-heading">Invalid Invite</h1>
+          <p className="mt-2 text-label">This invite link is invalid.</p>
         </div>
       </main>
     );
@@ -59,10 +59,10 @@ export default async function InvitePage({
 
   if (new Date(invite.expires_at) < new Date()) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#0a0a0a]">
+      <main className="flex min-h-screen items-center justify-center bg-background">
         <div className="text-center">
-          <h1 className="text-xl font-bold text-white">Expired</h1>
-          <p className="mt-2 text-zinc-400">
+          <h1 className="text-xl font-bold text-heading">Expired</h1>
+          <p className="mt-2 text-label">
             This invite link has expired. Ask your manager for a new one.
           </p>
         </div>
@@ -124,12 +124,12 @@ export default async function InvitePage({
 
     if (existingUser.role === "manager") {
       return (
-        <main className="flex min-h-screen items-center justify-center bg-[#0a0a0a] p-4">
-          <div className="w-full max-w-md rounded-xl border border-white/10 bg-zinc-950 p-6 text-center shadow-xl">
-            <h1 className="text-xl font-bold text-white">
+        <main className="flex min-h-screen items-center justify-center bg-background p-4">
+          <div className="w-full max-w-md rounded-xl border border-border bg-background p-6 text-center shadow-xl">
+            <h1 className="text-xl font-bold text-heading">
               Already in a Workspace
             </h1>
-            <p className="mt-3 text-sm text-zinc-300">
+            <p className="mt-3 text-sm text-label">
               You manage <strong>{currentWorkspaceName}</strong>, so you
               can&rsquo;t switch into <strong>{targetWorkspaceName}</strong>{" "}
               directly. Delete <strong>{currentWorkspaceName}</strong> first (or
@@ -137,7 +137,7 @@ export default async function InvitePage({
             </p>
             <a
               href="/dashboard"
-              className="mt-5 inline-block rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-zinc-200 hover:bg-white/10"
+              className="mt-5 inline-block rounded-lg border border-border bg-overlay px-4 py-2 text-sm font-medium text-label hover:bg-overlay-hover"
             >
               Back to dashboard
             </a>

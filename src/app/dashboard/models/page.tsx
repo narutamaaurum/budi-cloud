@@ -152,7 +152,7 @@ export default async function ModelsPage({
               <div>
                 <table className="hidden w-full text-sm sm:table">
                   <thead>
-                    <tr className="border-b border-white/10 text-left text-zinc-400">
+                    <tr className="border-b border-border text-left text-label">
                       <th className="pb-2 font-medium">Provider</th>
                       <th className="pb-2 font-medium">Model</th>
                       <th className="pb-2 text-right font-medium">In</th>
@@ -166,22 +166,22 @@ export default async function ModelsPage({
                     {models.map((m, i) => (
                       <tr
                         key={`${m.provider}/${m.model}/${i}`}
-                        className="border-b border-white/5"
+                        className="border-b border-border-dim"
                       >
-                        <td className="py-2 text-zinc-200">
+                        <td className="py-2 text-label">
                           {formatProvider(m.provider)}
                         </td>
-                        <td className="py-2 text-zinc-200">
+                        <td className="py-2 text-label">
                           {formatModelName(m.model, modelDisplayMap)}
                         </td>
-                        <td className="py-2 text-right tabular-nums text-zinc-400">
+                        <td className="py-2 text-right tabular-nums text-label">
                           {fmtNum(m.input_tokens)}
                         </td>
-                        <td className="py-2 text-right tabular-nums text-zinc-400">
+                        <td className="py-2 text-right tabular-nums text-label">
                           {fmtNum(m.output_tokens)}
                         </td>
                         <td
-                          className="py-2 text-right tabular-nums text-zinc-300"
+                          className="py-2 text-right tabular-nums text-label"
                           title={
                             isTokens
                               ? undefined
@@ -207,11 +207,11 @@ export default async function ModelsPage({
                       className="flex flex-col gap-1 py-2"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-zinc-200">
+                        <span className="text-label">
                           {formatModelName(m.model, modelDisplayMap)}
                         </span>
                         <span
-                          className="tabular-nums text-zinc-300"
+                          className="tabular-nums text-label"
                           title={
                             isTokens
                               ? undefined
@@ -227,7 +227,7 @@ export default async function ModelsPage({
                           )}
                         </span>
                       </div>
-                      <div className="text-xs tabular-nums text-zinc-500">
+                      <div className="text-xs tabular-nums text-muted">
                         {formatProvider(m.provider)} · in{" "}
                         {fmtNum(m.input_tokens)} · out {fmtNum(m.output_tokens)}
                       </div>

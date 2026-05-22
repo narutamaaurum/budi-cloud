@@ -84,10 +84,7 @@ export default async function SessionDetailPage({
   return (
     <div className="space-y-6">
       <div>
-        <Link
-          href={backHref}
-          className="text-sm text-zinc-400 hover:text-zinc-200"
-        >
+        <Link href={backHref} className="text-sm text-label hover:text-label">
           ← Sessions
         </Link>
         {/* Session id is a long opaque string; truncate so the header stays
@@ -105,7 +102,7 @@ export default async function SessionDetailPage({
               {session.title}
             </h1>
             <p
-              className="mt-1 truncate font-mono text-xs text-zinc-500"
+              className="mt-1 truncate font-mono text-xs text-muted"
               title={sessionId}
             >
               {sessionId}
@@ -117,7 +114,7 @@ export default async function SessionDetailPage({
             title={`Session ${sessionId}`}
           >
             Session{" "}
-            <span className="font-mono text-base font-medium text-zinc-300">
+            <span className="font-mono text-base font-medium text-label">
               {sessionId}
             </span>
           </h1>
@@ -277,9 +274,9 @@ function Field({
 }) {
   return (
     <div className="min-w-0">
-      <dt className="text-xs uppercase tracking-wide text-zinc-500">{label}</dt>
+      <dt className="text-xs uppercase tracking-wide text-muted">{label}</dt>
       <dd
-        className="mt-0.5 truncate whitespace-nowrap text-zinc-200"
+        className="mt-0.5 truncate whitespace-nowrap text-label"
         title={title ?? (typeof value === "string" ? value : String(value))}
       >
         {value}

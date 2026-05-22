@@ -10,24 +10,16 @@ export function UserMenu({
 }) {
   return (
     <div className="flex items-center gap-2 sm:gap-3">
-      {/*
-        Below `sm` the header needs every pixel for the sync badge + logout.
-        `sm` to `md` shows just the display name. `md+` also surfaces the
-        email for quick context. The email is hidden below `md` because it's
-        the longest element and overflow is the main mobile pain point.
-      */}
       <div className="hidden text-right sm:block">
-        <p className="text-sm font-medium text-zinc-200">
+        <p className="text-sm font-medium text-label">
           {displayName || "User"}
         </p>
-        {email && (
-          <p className="hidden text-xs text-zinc-500 md:block">{email}</p>
-        )}
+        {email && <p className="hidden text-xs text-muted md:block">{email}</p>}
       </div>
       <form action={signOut}>
         <button
           type="submit"
-          className="rounded-lg p-2 text-zinc-400 transition-colors hover:bg-white/5 hover:text-zinc-200"
+          className="rounded-lg p-2 text-label transition-colors hover:bg-overlay hover:text-heading"
           title="Sign out"
           aria-label="Sign out"
         >
