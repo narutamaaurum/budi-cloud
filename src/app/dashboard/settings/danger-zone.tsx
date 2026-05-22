@@ -27,10 +27,10 @@ export function DangerZone({
 
   return (
     <section
-      className="rounded-xl border border-red-500/30 bg-red-950/10 p-6"
+      className="rounded-xl border border-danger-border bg-danger-bg p-6"
       data-testid="danger-zone"
     >
-      <h2 className="text-sm font-semibold text-red-300">Danger zone</h2>
+      <h2 className="text-sm font-semibold text-danger">Danger zone</h2>
       <p className="mt-1 text-sm text-label">
         {isManager
           ? "Deleting the workspace removes every member, device, and synced rollup. This cannot be undone."
@@ -78,7 +78,7 @@ function DeleteWorkspaceButton({ workspaceName }: { workspaceName: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2 text-sm font-medium text-red-300 transition-colors hover:bg-red-500/20"
+        className="rounded-lg border border-danger-border bg-danger-bg px-4 py-2 text-sm font-medium text-danger transition-colors hover:bg-danger-hover"
       >
         Delete workspace…
       </button>
@@ -109,7 +109,7 @@ function DeleteWorkspaceButton({ workspaceName }: { workspaceName: string }) {
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
               disabled={pending}
-              className="w-full rounded-lg border border-border bg-code-bg px-3 py-2 font-mono text-sm text-label focus:border-red-500/60 focus:outline-none"
+              className="w-full rounded-lg border border-border bg-code-bg px-3 py-2 font-mono text-sm text-label focus:border-danger-focus focus:outline-none"
             />
             <div className="flex justify-end gap-2 pt-2">
               <button
@@ -126,8 +126,8 @@ function DeleteWorkspaceButton({ workspaceName }: { workspaceName: string }) {
                 className={clsx(
                   "rounded-lg px-4 py-2 text-sm font-medium transition-colors",
                   canSubmit
-                    ? "bg-red-600 text-heading hover:bg-red-700"
-                    : "cursor-not-allowed bg-red-600/40 text-red-200/60"
+                    ? "bg-danger-solid text-heading hover:bg-danger-solid-hover"
+                    : "cursor-not-allowed bg-danger-disabled text-danger-disabled-text"
                 )}
               >
                 {pending ? "Deleting…" : "Delete workspace"}
@@ -164,7 +164,7 @@ function LeaveWorkspaceButton({ workspaceName }: { workspaceName: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2 text-sm font-medium text-red-300 transition-colors hover:bg-red-500/20"
+        className="rounded-lg border border-danger-border bg-danger-bg px-4 py-2 text-sm font-medium text-danger transition-colors hover:bg-danger-hover"
       >
         Leave workspace…
       </button>
@@ -195,7 +195,7 @@ function LeaveWorkspaceButton({ workspaceName }: { workspaceName: string }) {
               type="button"
               onClick={submit}
               disabled={pending}
-              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-heading transition-colors hover:bg-red-700 disabled:opacity-50"
+              className="rounded-lg bg-danger-solid px-4 py-2 text-sm font-medium text-heading transition-colors hover:bg-danger-solid-hover disabled:opacity-50"
             >
               {pending ? "Leaving…" : "Leave workspace"}
             </button>
@@ -234,7 +234,7 @@ function ConfirmationModal({
         <h3 className="text-base font-semibold text-heading">{title}</h3>
         <p className="mt-2 text-sm text-label">{description}</p>
         {error && (
-          <p className="mt-3 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+          <p className="mt-3 rounded-lg border border-danger-border bg-danger-bg px-3 py-2 text-sm text-danger">
             {error}
           </p>
         )}
