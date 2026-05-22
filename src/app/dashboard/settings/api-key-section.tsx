@@ -35,7 +35,7 @@ export function ApiKeySection({ apiKey }: { apiKey: string }) {
           From sm: keep the original single-row layout.
         */}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <code className="block flex-1 whitespace-pre-wrap break-all rounded-lg bg-code-bg px-4 py-3 font-mono text-sm text-emerald-400">
+          <code className="block flex-1 whitespace-pre-wrap break-all rounded-lg bg-code-bg px-4 py-3 font-mono text-sm text-success">
             {displayCommand}
           </code>
           {/*

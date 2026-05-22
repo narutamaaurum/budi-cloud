@@ -18,6 +18,9 @@
   --input-bg: #ffffff;
   --backdrop: rgba(0, 0, 0, 0.4);
   --code-bg: rgba(0, 0, 0, 0.06);
+  --success: #059669;
+  --success-muted: #10b981;
+  --accent-text: #1d4ed8;
 }
 
 .dark {
@@ -38,6 +41,9 @@
   --input-bg: rgba(0, 0, 0, 0.4);
   --backdrop: rgba(0, 0, 0, 0.6);
   --code-bg: rgba(0, 0, 0, 0.4);
+  --success: #6ee7b7;
+  --success-muted: #a7f3d0;
+  --accent-text: #93c5fd;
 }
 
 @theme inline {
@@ -58,6 +64,9 @@
   --color-input-bg: var(--input-bg);
   --color-backdrop: var(--backdrop);
   --color-code-bg: var(--code-bg);
+  --color-success: var(--success);
+  --color-success-muted: var(--success-muted);
+  --color-accent-text: var(--accent-text);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }

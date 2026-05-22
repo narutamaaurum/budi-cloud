@@ -2,21 +2,14 @@
 
 import { useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
-import { Moon, Sun, Monitor } from "lucide-react";
-import { clsx } from "clsx";
-
-const THEMES = [
-  { value: "light", icon: Sun, label: "Light" },
-  { value: "dark", icon: Moon, label: "Dark" },
-  { value: "system", icon: Monitor, label: "System" },
-] as const;
+import { Moon, Sun } from "lucide-react";
 
 const subscribe = () => () => {};
 const getSnapshot = () => true;
 const getServerSnapshot = () => false;
 
 export function ThemeToggle() {
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const mounted = useSyncExternalStore(
     subscribe,
     getSnapshot,
@@ -24,32 +17,19 @@ export function ThemeToggle() {
   );
 
   if (!mounted) {
-    return <div className="h-8 w-[6.5rem]" />;
+    return <div className="h-8 w-8" />;
   }
 
+  const isDark = resolvedTheme === "dark";
+
   return (
-    <div
-      role="radiogroup"
-      aria-label="Theme"
-      className="flex gap-0.5 rounded-lg border border-border bg-surface p-0.5"
+    <button
+      type="button"
+      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      onClick={() => setTheme(isDark ? "light" : "dark")}
+      className="rounded-md p-1.5 text-muted transition-colors hover:text-label"
     >
-      {THEMES.map(({ value, icon: Icon, label }) => (
-        <button
-          key={value}
-          role="radio"
-          aria-checked={theme === value}
-          aria-label={label}
-          onClick={() => setTheme(value)}
-          className={clsx(
-            "rounded-md p-1.5 transition-colors",
-            theme === value
-              ? "bg-overlay-hover text-heading"
-              : "text-muted hover:text-label"
-          )}
-        >
-          <Icon className="h-3.5 w-3.5" />
-        </button>
-      ))}
-    </div>
+      {isDark ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+    </button>
   );
 }

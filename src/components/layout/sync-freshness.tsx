@@ -150,10 +150,9 @@ function LinkedSyncFreshness({
     <div
       className={clsx(
         "inline-flex items-center gap-2 rounded-md border px-2.5 py-1 text-xs font-medium",
-        state === "ok" &&
-          "border-emerald-400/20 bg-emerald-400/5 text-emerald-300",
+        state === "ok" && "border-success/20 bg-success/5 text-success",
         state === "refreshing" &&
-          "border-emerald-400/30 bg-emerald-400/10 text-emerald-200",
+          "border-success/30 bg-success/10 text-success-muted",
         state === "linked_no_data" &&
           "border-sky-400/20 bg-sky-400/5 text-sky-300"
       )}
@@ -168,8 +167,8 @@ function LinkedSyncFreshness({
       <span
         className={clsx(
           "h-1.5 w-1.5 rounded-full",
-          state === "ok" && "bg-emerald-300",
-          state === "refreshing" && "animate-pulse bg-emerald-300",
+          state === "ok" && "bg-success",
+          state === "refreshing" && "animate-pulse bg-success",
           state === "linked_no_data" && "animate-pulse bg-sky-300"
         )}
       />
