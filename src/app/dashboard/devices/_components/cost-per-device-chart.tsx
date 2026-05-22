@@ -40,7 +40,7 @@ export function CostPerDeviceChart({
   const seriesLabel = isTokens ? "Tokens / device" : "Cost / device";
 
   // Days with no active devices render as gaps rather than NaN/Infinity bars
-  // — same divide-by-zero guard as `CostPerPersonChart` (#127).
+  // — same divide-by-zero guard as `CostPerPersonChart`.
   const series = data.map((d) => {
     if (d.active_devices <= 0) {
       return { bucket_day: d.bucket_day, value: null as number | null };

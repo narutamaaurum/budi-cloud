@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { containsSuspense, extractText } from "@/test-utils/page-tree";
 
 /**
- * Page-level coverage for `/dashboard/models` (#112, #147).
+ * Page-level coverage for `/dashboard/models`.
  */
 
 vi.mock("server-only", () => ({}));
@@ -76,9 +76,9 @@ beforeEach(() => {
   ]);
   dal.getEarliestActivity.mockReset().mockResolvedValue("2026-04-01");
   dal.getWorkspaceMembers.mockReset().mockResolvedValue([]);
-  // #187 surface filter chip — populates from known surfaces in the workspace.
+  // Surface filter chip — populates from known surfaces in the workspace.
   dal.getKnownSurfaces.mockReset().mockResolvedValue(["cursor", "vscode"]);
-  // #203 Cost-by-Surface card — mirrors the Overview chart on the Models page.
+  // Cost-by-Surface card — mirrors the Overview chart on the Models page.
   dal.getCostBySurface.mockReset().mockResolvedValue([
     {
       surface: "vscode",
@@ -103,7 +103,7 @@ async function render(searchParams: Record<string, string> = {}) {
 }
 
 describe("dashboard/models /page", () => {
-  it("smoke: renders headline, merged Cost by Model card with companion table, and headline stats (#147)", async () => {
+  it("smoke: renders headline, merged Cost by Model card with companion table, and headline stats", async () => {
     const node = await render();
     expect(node).toBeTruthy();
     const text = extractText(node);
@@ -111,7 +111,7 @@ describe("dashboard/models /page", () => {
     expect(text).toContain("Cost by Model");
     // Companion table promotes provider to its own column so the manager can
     // tell `gpt-4o` on OpenAI apart from a hypothetical `gpt-4o` on Azure.
-    // Provider keys are mapped to display labels via `formatProvider` (#168)
+    // Provider keys are mapped to display labels via `formatProvider`
     // so the dashboard never exposes the raw snake_case wire value.
     expect(text).toContain("Claude Code");
     expect(text).toContain("OpenAI");
@@ -159,7 +159,7 @@ describe("dashboard/models /page", () => {
     expect(node).toBeNull();
   });
 
-  it("surface filter: ?surface=vscode is threaded into getCostByModel and getModelActivityByDay so the per-model bars narrow to one surface (#187)", async () => {
+  it("surface filter: ?surface=vscode is threaded into getCostByModel and getModelActivityByDay so the per-model bars narrow to one surface", async () => {
     await render({ surface: "vscode" });
     for (const fn of [dal.getCostByModel, dal.getModelActivityByDay]) {
       const lastCall = fn.mock.calls.at(-1);
@@ -169,7 +169,7 @@ describe("dashboard/models /page", () => {
     }
   });
 
-  it("surface chart: renders the 'Cost by Surface' card and pulls per-surface costs from the DAL (#203)", async () => {
+  it("surface chart: renders the 'Cost by Surface' card and pulls per-surface costs from the DAL", async () => {
     const node = await render();
     const text = extractText(node);
     expect(text).toContain("Cost by Surface");
@@ -179,14 +179,14 @@ describe("dashboard/models /page", () => {
     // pipeline upstream of the chart.
   });
 
-  it("surface chart: 'tokens' unit relabels the card to 'Tokens by Surface' (#203)", async () => {
+  it("surface chart: 'tokens' unit relabels the card to 'Tokens by Surface'", async () => {
     const node = await render({ units: "tokens" });
     const text = extractText(node);
     expect(text).toContain("Tokens by Surface");
     expect(text).not.toContain("Cost by Surface");
   });
 
-  it("surface chart: single-surface workspace renders an empty-state copy that names the next-state condition (#203)", async () => {
+  it("surface chart: single-surface workspace renders an empty-state copy that names the next-state condition", async () => {
     dal.getKnownSurfaces.mockResolvedValue(["vscode"]);
     dal.getCostBySurface.mockResolvedValue([
       {
@@ -202,7 +202,7 @@ describe("dashboard/models /page", () => {
     expect(text).toContain("Single-surface workspace");
   });
 
-  it("surface chart: all-unknown period falls back to the empty-state with the daemon-version unlock copy, not a single self-tautological bar (#210)", async () => {
+  it("surface chart: all-unknown period falls back to the empty-state with the daemon-version unlock copy, not a single self-tautological bar", async () => {
     dal.getKnownSurfaces.mockResolvedValue(["unknown"]);
     dal.getCostBySurface.mockResolvedValue([
       {

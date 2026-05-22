@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { ALL_PERIOD_VALUE, DEFAULT_PERIOD_DAYS, PERIODS } from "./periods";
 
 /**
- * #282: keep the shared `?days=` contract honest. The dashboard, the
+ * Keep the shared `?days=` contract honest. The dashboard, the
  * statusline, and any future server-side selector all read this list, so
  * accidentally reordering it or dropping `All` would shuffle the chip row
  * for every viewer.

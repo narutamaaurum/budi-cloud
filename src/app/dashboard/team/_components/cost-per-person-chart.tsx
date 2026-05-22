@@ -41,7 +41,7 @@ export function CostPerPersonChart({
 
   // Days with no active members render as gaps rather than NaN/Infinity bars
   // so the chart visually matches the empty-state semantics elsewhere on the
-  // page (#127 acceptance: "render a gap rather than dividing by zero").
+  // page (acceptance: "render a gap rather than dividing by zero").
   const series = data.map((d) => {
     if (d.active_members <= 0) {
       return { bucket_day: d.bucket_day, value: null as number | null };

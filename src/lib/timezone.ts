@@ -6,7 +6,7 @@
  * user thinks in their wall-clock day. For anyone west of UTC working in the
  * evening, the cloud's old `format(new Date(), "yyyy-MM-dd")` (server-UTC)
  * filter dropped 5–7 hours of *yesterday-local* activity into "tomorrow's UTC
- * bucket" and silently excluded it from `?days=1`. See siropkin/budi-cloud#78.
+ * bucket" and silently excluded it from `?days=1`.
  *
  * The fix is to derive the bucket-side bounds from the local-TZ range:
  *

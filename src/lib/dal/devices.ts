@@ -18,8 +18,8 @@ export interface DeviceActivityDay {
 
 /**
  * Daily series of distinct active devices + total cost for the Devices page
- * (#145). Active = the device wrote any rollup row for that bucket. Manager
- * sees the full org; member sees own devices only (ADR-0083 §6). When the
+ *. Active = the device wrote any rollup row for that bucket. Manager
+ * sees the full workspace; members see only their own data. When the
  * manager's `UserFilter` is engaged the series is narrowed to that teammate's
  * devices so it stays consistent with the per-device bar chart on the same
  * page.
@@ -75,7 +75,7 @@ export interface DeviceCost {
 
 /**
  * Get cost breakdown by device.
- * Manager sees every device in the workspace; member sees only their own (ADR-0083 §6).
+ * Managers see the full workspace; members see only their own data.
  *
  * Reuses `getVisibleDeviceIds` so the device set — and therefore the rollup
  * sum — matches Overview / Team for the same (user, range). For any visible
@@ -95,7 +95,7 @@ export async function getCostByDevice(
   const deviceIds = await getVisibleDeviceIds(user, options);
   if (deviceIds.length === 0) return [];
 
-  // Aggregate rollups server-side (#92). The cap-truncation that #15 / #90
+  // Aggregate rollups server-side. The cap-truncation that the cost-drift bug
   // chased lives entirely on the rollup-row pull, so removing that pull is
   // the fix; the secondary metadata reads below are bounded by org device
   // count and never exceed the 1k PostgREST default.

@@ -78,7 +78,7 @@ export default async function OverviewPage({
   const tz = await getViewerTimeZone();
   const range = dateRangeFromDays(params.days, earliestActivity, tz);
   // Same-length window immediately preceding `range` for period-over-period
-  // deltas (#150). `null` for the lifetime preset where "the period before
+  // deltas. `null` for the lifetime preset where "the period before
   // earliest-activity" is empty by definition.
   const previousRange =
     params.days === ALL_PERIOD_VALUE ? null : previousDateRange(range, tz);
@@ -126,7 +126,7 @@ export default async function OverviewPage({
       ? getActivityHeatmap(user, range, tz, scope)
       : Promise.resolve([]),
     // The chip's option list is derived from data, not a hardcoded enum
-    // (#187 part 1 — let JetBrains show up the day the first row arrives).
+    // (let JetBrains show up the day the first row arrives).
     // Intentionally not narrowed by the active `?surface=` so the chip can
     // still let the user widen out from a single-surface state.
     getKnownSurfaces(user, { scopedUserId }),
@@ -135,7 +135,7 @@ export default async function OverviewPage({
     getModelDisplayMap(),
   ]);
 
-  // Effective/List toggle (#235): worth surfacing only when the workspace has an
+  // Effective/List toggle: worth surfacing only when the workspace has an
   // active price list *and* at least one visible point has a list vs.
   // effective gap. Same gate covers the "no active price list" case because
   // without a list the recalc engine never diverges the two.

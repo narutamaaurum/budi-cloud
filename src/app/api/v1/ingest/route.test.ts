@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 /**
  * Integration test for the ingest write path + dashboard read path.
  *
- * Regression coverage for #14: POST an envelope with daily_rollups +
+ * Regression coverage for the started_at fallback: POST an envelope with daily_rollups +
  * session_summaries (some without `started_at`), then assert that both the
  * Overview DAL and the Sessions DAL see every row.
  *
@@ -32,12 +32,12 @@ class FakeSupabase {
 
   /**
    * Mirrors `dashboard_overview_stats` from `004_dashboard_aggregates.sql`
-   * (#92). The full RPC suite lives next to the dal tests; this test only
+   *. The full RPC suite lives next to the dal tests; this test only
    * exercises the overview path on the read side, so we keep the shim minimal
    * — extend if a future ingest test calls another breakdown.
    */
   rpc(name: string, args: Record<string, unknown>) {
-    // #179: route now calls rate_limit_check on every request — return a
+    // Route now calls rate_limit_check on every request — return a
     // permissive stub so existing assertions keep exercising the handler
     // body rather than the 429 short-circuit.
     if (name === "rate_limit_check") {
@@ -68,7 +68,7 @@ class FakeSupabase {
       total_messages: number;
     }>(
       (acc, r) => ({
-        // #231: mirror the real `dashboard_overview_stats` RPC, which sums
+        // Mirror the real `dashboard_overview_stats` RPC, which sums
         // `cost_cents_effective` (the post-recalc value the dashboard shows).
         total_cost_cents: acc.total_cost_cents + Number(r.cost_cents_effective),
         total_input_tokens: acc.total_input_tokens + Number(r.input_tokens),
@@ -85,7 +85,7 @@ class FakeSupabase {
     const total_sessions = (this.tables.get("session_summaries") ?? []).filter(
       (s) => {
         if (!deviceIds.has(s.device_id as string)) return false;
-        // Mirrors `COALESCE(started_at, ended_at, synced_at)::date` (#155).
+        // Mirrors `COALESCE(started_at, ended_at, synced_at)::date`.
         const anchor = (s.started_at ?? s.ended_at ?? s.synced_at ?? "") as
           | string
           | null;
@@ -295,7 +295,7 @@ beforeEach(() => {
   }
 });
 
-describe("POST /v1/ingest + dashboard read path (#14)", () => {
+describe("POST /v1/ingest + dashboard read path", () => {
   it("persists session_summaries and both dashboards see all rows", async () => {
     fake.seed("workspaces", [{ id: "org_test", name: "test" }]);
     fake.seed("users", [
@@ -313,7 +313,7 @@ describe("POST /v1/ingest + dashboard read path (#14)", () => {
     const { getOverviewStats, getSessions } = await import("@/lib/dal");
 
     const envelope = {
-      schema_version: 1,
+      schema_version: 5,
       device_id: "11111111-1111-4111-8111-111111111111",
       workspace_id: "org_test",
       synced_at: "2026-04-15T12:00:00Z",
@@ -331,7 +331,8 @@ describe("POST /v1/ingest + dashboard read path (#14)", () => {
             output_tokens: 500,
             cache_creation_tokens: 0,
             cache_read_tokens: 0,
-            cost_cents: 1234,
+            cost_cents_ingested: 1234,
+            cost_cents_effective: 1234,
           },
         ],
         session_summaries: [
@@ -350,7 +351,7 @@ describe("POST /v1/ingest + dashboard read path (#14)", () => {
             total_cost_cents: 50,
           },
           {
-            // This is the case that silently disappeared in #14: the daemon
+            // This is the case that silently disappeared before the fix: the daemon
             // legitimately ships a session with no `started_at` (claude_code
             // does this for every session). The dashboard filters on
             // `started_at`, so NULL rows vanish. The ingest-side fallback
@@ -388,14 +389,12 @@ describe("POST /v1/ingest + dashboard read path (#14)", () => {
       accepted: boolean;
       daily_rollups_upserted: number;
       session_summaries_upserted: number;
-      records_upserted: number;
     };
 
     expect(res.status).toBe(200);
     expect(body.accepted).toBe(true);
     expect(body.daily_rollups_upserted).toBe(1);
     expect(body.session_summaries_upserted).toBe(2);
-    expect(body.records_upserted).toBe(3);
 
     // Device was auto-registered against the authenticated user.
     expect(fake.rows("devices")).toHaveLength(1);
@@ -480,7 +479,7 @@ describe("POST /v1/ingest + dashboard read path (#14)", () => {
       };
     };
     const baseEnvelope: Envelope = {
-      schema_version: 1,
+      schema_version: 5,
       device_id: "11111111-1111-4111-8111-111111111111",
       workspace_id: "org_test",
       synced_at: "2026-04-15T12:00:00Z",
@@ -546,7 +545,7 @@ describe("POST /v1/ingest + dashboard read path (#14)", () => {
   });
 });
 
-describe("POST /v1/ingest — device label persistence (#60)", () => {
+describe("POST /v1/ingest — device label persistence", () => {
   function seedUser() {
     fake.seed("workspaces", [{ id: "org_test", name: "test" }]);
     fake.seed("users", [
@@ -573,7 +572,7 @@ describe("POST /v1/ingest — device label persistence (#60)", () => {
   }
 
   const baseEnvelope = {
-    schema_version: 1,
+    schema_version: 5,
     device_id: "11111111-1111-4111-8111-111111111111",
     workspace_id: "org_test",
     synced_at: "2026-04-15T12:00:00Z",
@@ -687,7 +686,7 @@ describe("POST /v1/ingest — device label persistence (#60)", () => {
   });
 });
 
-describe("POST /v1/ingest — device_id squatting protections (#181)", () => {
+describe("POST /v1/ingest — device_id squatting protections", () => {
   function seedUser() {
     fake.seed("workspaces", [{ id: "org_test", name: "test" }]);
     fake.seed("users", [
@@ -714,7 +713,7 @@ describe("POST /v1/ingest — device_id squatting protections (#181)", () => {
   }
 
   const baseEnvelope = {
-    schema_version: 1,
+    schema_version: 5,
     device_id: "11111111-1111-4111-8111-111111111111",
     workspace_id: "org_test",
     synced_at: "2026-04-15T12:00:00Z",
@@ -810,7 +809,7 @@ describe("POST /v1/ingest — device_id squatting protections (#181)", () => {
   });
 });
 
-describe("POST /v1/ingest — numeric metric range guards (#178)", () => {
+describe("POST /v1/ingest — numeric metric range guards", () => {
   function seedUser() {
     fake.seed("workspaces", [{ id: "org_test", name: "test" }]);
     fake.seed("users", [
@@ -851,11 +850,12 @@ describe("POST /v1/ingest — numeric metric range guards (#178)", () => {
     output_tokens: 1,
     cache_creation_tokens: 0,
     cache_read_tokens: 0,
-    cost_cents: 1,
+    cost_cents_ingested: 1,
+    cost_cents_effective: 1,
   };
 
   const baseEnvelope = {
-    schema_version: 1,
+    schema_version: 5,
     device_id: "11111111-1111-4111-8111-111111111111",
     workspace_id: "org_test",
     synced_at: "2026-04-15T12:00:00Z",
@@ -865,7 +865,7 @@ describe("POST /v1/ingest — numeric metric range guards (#178)", () => {
     },
   };
 
-  it("rejects a rollup with negative cost_cents with 422", async () => {
+  it("rejects a rollup with negative cost_cents_ingested with 422", async () => {
     seedUser();
     const { POST } = await import("./route");
 
@@ -873,7 +873,7 @@ describe("POST /v1/ingest — numeric metric range guards (#178)", () => {
       mkReq({
         ...baseEnvelope,
         payload: {
-          daily_rollups: [{ ...baseRollup, cost_cents: -1 }],
+          daily_rollups: [{ ...baseRollup, cost_cents_ingested: -1 }],
           session_summaries: [],
         },
       }) as unknown as Parameters<typeof POST>[0]
@@ -881,7 +881,7 @@ describe("POST /v1/ingest — numeric metric range guards (#178)", () => {
 
     expect(res.status).toBe(422);
     const body = (await res.json()) as { error: string };
-    expect(body.error).toMatch(/daily_rollups\[0\]\.cost_cents/);
+    expect(body.error).toMatch(/daily_rollups\[0\]\.cost_cents_ingested/);
     // No row landed in either table — the envelope was rejected outright.
     expect(fake.rows("daily_rollups")).toHaveLength(0);
   });
@@ -961,10 +961,15 @@ describe("POST /v1/ingest — numeric metric range guards (#178)", () => {
 
     const huge = Number.MAX_SAFE_INTEGER;
     const rows = buildRollupRows("dev_x", "2026-04-15T12:00:00Z", [
-      { ...baseRollup, input_tokens: huge, cost_cents: huge },
+      {
+        ...baseRollup,
+        input_tokens: huge,
+        cost_cents_ingested: huge,
+        cost_cents_effective: huge,
+      },
     ]);
     expect(rows[0].input_tokens).toBe(METRIC_CAPS.input_tokens);
-    // #231: ingest writes both cost columns; the cap runs identically on each.
+    // Ingest writes both cost columns; the cap runs identically on each.
     expect(rows[0].cost_cents_effective).toBe(METRIC_CAPS.cost_cents);
     expect(rows[0].cost_cents_ingested).toBe(METRIC_CAPS.cost_cents);
   });
@@ -996,13 +1001,13 @@ describe("POST /v1/ingest — numeric metric range guards (#178)", () => {
     ]);
     expect(sessionRows[0].message_count).toBe(0);
     expect(sessionRows[0].total_input_tokens).toBe(0);
-    // #231: NaN coerces to 0 on both the daemon-ingested column and the
+    // NaN coerces to 0 on both the daemon-ingested column and the
     // dashboard-facing effective column.
     expect(sessionRows[0].total_cost_cents_effective).toBe(0);
     expect(sessionRows[0].total_cost_cents_ingested).toBe(0);
   });
 
-  it("truncates over-long string fields on rollups (#177)", async () => {
+  it("truncates over-long string fields on rollups", async () => {
     const { buildRollupRows, STRING_CAPS } = await import("./rows");
 
     const huge = "A".repeat(50_000);
@@ -1024,7 +1029,7 @@ describe("POST /v1/ingest — numeric metric range guards (#178)", () => {
     expect((rows[0].ticket as string).length).toBe(STRING_CAPS.ticket);
   });
 
-  it("truncates over-long string fields on session summaries (#177)", async () => {
+  it("truncates over-long string fields on session summaries", async () => {
     const { buildSessionRows, STRING_CAPS } = await import("./rows");
 
     const huge = "B".repeat(50_000);
@@ -1051,7 +1056,7 @@ describe("POST /v1/ingest — numeric metric range guards (#178)", () => {
     expect((rows[0].main_model as string).length).toBe(STRING_CAPS.model);
   });
 
-  it("preserves null on nullable string columns when the envelope omits them (#177)", async () => {
+  it("preserves null on nullable string columns when the envelope omits them", async () => {
     const { buildRollupRows, buildSessionRows } = await import("./rows");
 
     const rollup = buildRollupRows("dev_x", "2026-04-15T12:00:00Z", [
@@ -1075,7 +1080,7 @@ describe("POST /v1/ingest — numeric metric range guards (#178)", () => {
     expect(session[0].main_model).toBeNull();
   });
 
-  it("end-to-end: 50 KiB strings on every session field land truncated (#177)", async () => {
+  it("end-to-end: 50 KiB strings on every session field land truncated", async () => {
     seedUser();
     const { POST } = await import("./route");
     const { STRING_CAPS } = await import("./rows");
@@ -1130,7 +1135,8 @@ describe("POST /v1/ingest — numeric metric range guards (#178)", () => {
               ...baseRollup,
               input_tokens: 1_000_000,
               output_tokens: 500_000,
-              cost_cents: 12_345,
+              cost_cents_ingested: 12_345,
+              cost_cents_effective: 12_345,
             },
           ],
           session_summaries: [],
@@ -1143,7 +1149,7 @@ describe("POST /v1/ingest — numeric metric range guards (#178)", () => {
   });
 });
 
-// Regression coverage for #204: "Spend by Surface" chart was rendering every
+// Regression coverage for the surface round-trip: "Spend by Surface" chart was rendering every
 // dollar as Unknown because rollup rows in production all had
 // `surface='unknown'`. The default kicks in only when the ingest path either
 // strips the field or the daemon never serializes it. These tests pin the
@@ -1151,7 +1157,7 @@ describe("POST /v1/ingest — numeric metric range guards (#178)", () => {
 // payload to row, on both the rollup and session paths, so a future
 // regression (e.g. forgetting `surface` in the row-builder spread, narrowing
 // `normalizeSurface`, or shrinking the upsert column list) would fail loud.
-describe("POST /v1/ingest — surface round-trip (#204)", () => {
+describe("POST /v1/ingest — surface round-trip", () => {
   function seedUser() {
     fake.seed("workspaces", [{ id: "org_test", name: "test" }]);
     fake.seed("users", [
@@ -1189,24 +1195,25 @@ describe("POST /v1/ingest — surface round-trip (#204)", () => {
     output_tokens: 1,
     cache_creation_tokens: 0,
     cache_read_tokens: 0,
-    cost_cents: 100,
+    cost_cents_ingested: 100,
+    cost_cents_effective: 100,
   };
 
   const baseEnvelope = {
-    schema_version: 1,
+    schema_version: 5,
     device_id: "11111111-1111-4111-8111-111111111111",
     workspace_id: "org_test",
     synced_at: "2026-04-15T12:00:00Z",
   };
 
-  it("persists each canonical surface as a distinct rollup row (#204)", async () => {
+  it("persists each canonical surface as a distinct rollup row", async () => {
     seedUser();
     const { POST } = await import("./route");
 
     // Five surfaces from the daemon's `/health` advertised list (`vscode`,
     // `cursor`, `jetbrains`, `terminal`, `unknown`). Each varies only on
     // surface so the new PK (014) lets them coexist; if surface were dropped
-    // they'd UPSERT-collide into a single row and #204 would re-occur.
+    // they'd UPSERT-collide into a single row and the bug would re-occur.
     const surfaces = [
       "vscode",
       "cursor",
@@ -1221,7 +1228,8 @@ describe("POST /v1/ingest — surface round-trip (#204)", () => {
           daily_rollups: surfaces.map((s, i) => ({
             ...baseRollup,
             surface: s,
-            cost_cents: 100 * (i + 1),
+            cost_cents_ingested: 100 * (i + 1),
+            cost_cents_effective: 100 * (i + 1),
           })),
           session_summaries: [],
         },
@@ -1238,7 +1246,7 @@ describe("POST /v1/ingest — surface round-trip (#204)", () => {
     }
   });
 
-  it("persists surface on session summaries (#204)", async () => {
+  it("persists surface on session summaries", async () => {
     seedUser();
     const { POST } = await import("./route");
 
@@ -1292,12 +1300,12 @@ describe("POST /v1/ingest — surface round-trip (#204)", () => {
     expect(bySession["sess-cursor"]).toBe("cursor");
   });
 
-  it("falls back to 'unknown' when surface is omitted (forward compat with pre-#701 daemons)", async () => {
+  it("falls back to 'unknown' when surface is omitted (forward compat with pre-surface daemons)", async () => {
     seedUser();
     const { POST } = await import("./route");
 
     // Envelope with no `surface` key at all on either record — the literal
-    // shape an older daemon (pre siropkin/budi#701) would send.
+    // shape an older daemon (before the surface dimension was added) would send.
     const res = await POST(
       mkReq({
         ...baseEnvelope,
@@ -1328,7 +1336,7 @@ describe("POST /v1/ingest — surface round-trip (#204)", () => {
     expect(fake.rows("session_summaries")[0].surface).toBe("unknown");
   });
 
-  it("response echoes the persisted surfaces/providers so operators can verify what the cloud actually saw (#204)", async () => {
+  it("response echoes the persisted surfaces/providers so operators can verify what the cloud actually saw", async () => {
     seedUser();
     const { POST } = await import("./route");
 
@@ -1372,7 +1380,7 @@ describe("POST /v1/ingest — surface round-trip (#204)", () => {
     expect(body.providers_seen).toEqual(["claude_code", "copilot_chat"]);
   });
 
-  it("response collapses to ['unknown'] when no envelope row carries a surface — the receipt that confirms the bug is daemon-side, not cloud-side (#204)", async () => {
+  it("response collapses to ['unknown'] when no envelope row carries a surface — the receipt that confirms the bug is daemon-side, not cloud-side", async () => {
     seedUser();
     const { POST } = await import("./route");
 
@@ -1428,217 +1436,11 @@ describe("POST /v1/ingest — surface round-trip (#204)", () => {
   });
 });
 
-// Regression for siropkin/budi#749: the daemon bumped schema_version from 1
-// to 2 in #741 (to signal that `surface` is part of the wire). The cloud was
-// still hard-coded to expect v1, so every v8.4.3 daemon's sync was rejected
-// with HTTP 422. Both versions must round-trip; v3+ must still be rejected so
-// that a future genuine wire break is caught loudly.
-describe("POST /v1/ingest — schema_version compatibility (#749)", () => {
-  function seedUser() {
-    fake.seed("workspaces", [{ id: "org_test", name: "test" }]);
-    fake.seed("users", [
-      {
-        id: "usr_test",
-        workspace_id: "org_test",
-        role: "manager",
-        api_key: "budi_testkey",
-        display_name: "Test",
-        email: "t@example.com",
-      },
-    ]);
-  }
-
-  function mkReq(body: Record<string, unknown>): Request {
-    return new Request("http://localhost/v1/ingest", {
-      method: "POST",
-      headers: {
-        authorization: "Bearer budi_testkey",
-        "content-type": "application/json",
-      },
-      body: JSON.stringify(body),
-    });
-  }
-
-  const baseRollup = {
-    bucket_day: "2026-04-14",
-    provider: "claude_code",
-    model: "claude-sonnet-4-5",
-    repo_id: "repo_x",
-    git_branch: "refs/heads/main",
-    ticket: null,
-    message_count: 1,
-    input_tokens: 1,
-    output_tokens: 1,
-    cache_creation_tokens: 0,
-    cache_read_tokens: 0,
-    cost_cents: 100,
-  };
-
-  const envelopeShell = {
-    device_id: "11111111-1111-4111-8111-111111111111",
-    workspace_id: "org_test",
-    synced_at: "2026-04-15T12:00:00Z",
-  };
-
-  it("accepts a v1 envelope (pre-#741 daemon, no surface field)", async () => {
-    seedUser();
-    const { POST } = await import("./route");
-
-    const res = await POST(
-      mkReq({
-        ...envelopeShell,
-        schema_version: 1,
-        payload: {
-          daily_rollups: [baseRollup],
-          session_summaries: [],
-        },
-      }) as unknown as Parameters<typeof POST>[0]
-    );
-
-    expect(res.status).toBe(200);
-    const stored = fake.rows("daily_rollups");
-    expect(stored).toHaveLength(1);
-  });
-
-  it("accepts a v2 envelope (v8.4.3+ daemon) and round-trips surface", async () => {
-    seedUser();
-    const { POST } = await import("./route");
-
-    const res = await POST(
-      mkReq({
-        ...envelopeShell,
-        schema_version: 2,
-        payload: {
-          daily_rollups: [{ ...baseRollup, surface: "jetbrains" }],
-          session_summaries: [],
-        },
-      }) as unknown as Parameters<typeof POST>[0]
-    );
-
-    expect(res.status).toBe(200);
-    const stored = fake.rows("daily_rollups");
-    expect(stored).toHaveLength(1);
-    expect(stored[0].surface).toBe("jetbrains");
-  });
-
-  it("rejects an unknown schema_version with 422", async () => {
-    seedUser();
-    const { POST } = await import("./route");
-
-    const res = await POST(
-      mkReq({
-        ...envelopeShell,
-        schema_version: 99,
-        payload: {
-          daily_rollups: [baseRollup],
-          session_summaries: [],
-        },
-      }) as unknown as Parameters<typeof POST>[0]
-    );
-
-    expect(res.status).toBe(422);
-    const body = (await res.json()) as { error?: string };
-    expect(body.error).toMatch(/Unsupported schema_version: 99/);
-    expect(body.error).toMatch(/1, 2/);
-  });
-
-  // siropkin/budi#741 didn't just bump schema_version — it also renamed the
-  // legacy `cost_cents` column on the daily-rollup wire struct into a dual
-  // `cost_cents_ingested` / `cost_cents_effective` pair. The original #749
-  // schema-version-acceptance fix wasn't sufficient on its own; the
-  // validator + row builder also have to handle either shape. This pins
-  // both halves of the contract so the next v8.4.x daemon doesn't silently
-  // get 422'd again.
-  it("accepts a v2 rollup carrying the renamed cost fields (no cost_cents)", async () => {
-    seedUser();
-    const { POST } = await import("./route");
-
-    const v2Rollup = {
-      bucket_day: "2026-04-14",
-      provider: "claude_code",
-      model: "claude-sonnet-4-5",
-      repo_id: "repo_x",
-      git_branch: "refs/heads/main",
-      ticket: null,
-      message_count: 1,
-      input_tokens: 100,
-      output_tokens: 50,
-      cache_creation_tokens: 0,
-      cache_read_tokens: 0,
-      // Note: NO `cost_cents` field — only the dual pair. This is exactly
-      // what v8.4.3+ daemons ship after #741.
-      cost_cents_ingested: 12.5,
-      cost_cents_effective: 9.75,
-      surface: "terminal",
-    };
-
-    const res = await POST(
-      mkReq({
-        ...envelopeShell,
-        schema_version: 2,
-        payload: {
-          daily_rollups: [v2Rollup],
-          session_summaries: [],
-        },
-      }) as unknown as Parameters<typeof POST>[0]
-    );
-
-    expect(res.status).toBe(200);
-    const stored = fake.rows("daily_rollups");
-    expect(stored).toHaveLength(1);
-    // Effective is the value every read surface displays; ingested is the
-    // immutable original. Both must round-trip exactly so the dashboard's
-    // delta widget can compare them.
-    expect(stored[0].cost_cents_effective).toBe(9.75);
-    expect(stored[0].cost_cents_ingested).toBe(12.5);
-  });
-
-  // v1 envelopes only know about `cost_cents`. The cloud must still write
-  // both columns from that single value per ADR-0094 §1 so pre-v8.4.3
-  // daemons keep working after the rename lands.
-  it("accepts a v1 rollup with only legacy cost_cents and populates both columns", async () => {
-    seedUser();
-    const { POST } = await import("./route");
-
-    const v1Rollup = {
-      bucket_day: "2026-04-14",
-      provider: "claude_code",
-      model: "claude-sonnet-4-5",
-      repo_id: "repo_x",
-      git_branch: "refs/heads/main",
-      ticket: null,
-      message_count: 1,
-      input_tokens: 1,
-      output_tokens: 1,
-      cache_creation_tokens: 0,
-      cache_read_tokens: 0,
-      cost_cents: 4.25,
-    };
-
-    const res = await POST(
-      mkReq({
-        ...envelopeShell,
-        schema_version: 1,
-        payload: {
-          daily_rollups: [v1Rollup],
-          session_summaries: [],
-        },
-      }) as unknown as Parameters<typeof POST>[0]
-    );
-
-    expect(res.status).toBe(200);
-    const stored = fake.rows("daily_rollups");
-    expect(stored).toHaveLength(1);
-    expect(stored[0].cost_cents_ingested).toBe(4.25);
-    expect(stored[0].cost_cents_effective).toBe(4.25);
-  });
-});
-
-// Regression coverage for #255: the v8.5.0 daemon ships a `title` field on
-// each session record (siropkin/budi#779). Cloud must accept the bumped
+// Regression coverage for session title: the v8.5.0 daemon ships a `title` field on
+// each session record. Cloud must accept the bumped
 // schema_version, persist the title verbatim on the row, and fall through to
 // NULL for older daemons / surfaces that don't emit it.
-describe("POST /v1/ingest — session title (#255)", () => {
+describe("POST /v1/ingest — session title", () => {
   function seedUser() {
     fake.seed("workspaces", [{ id: "org_test", name: "test" }]);
     fake.seed("users", [
@@ -1692,7 +1494,7 @@ describe("POST /v1/ingest — session title (#255)", () => {
     const res = await POST(
       mkReq({
         ...envelopeShell,
-        schema_version: 3,
+        schema_version: 5,
         payload: {
           daily_rollups: [],
           session_summaries: [{ ...baseSession, title: "Verkada-Web" }],
@@ -1712,7 +1514,7 @@ describe("POST /v1/ingest — session title (#255)", () => {
     const res = await POST(
       mkReq({
         ...envelopeShell,
-        schema_version: 2,
+        schema_version: 5,
         payload: {
           daily_rollups: [],
           session_summaries: [baseSession],
@@ -1736,13 +1538,13 @@ describe("POST /v1/ingest — session title (#255)", () => {
   });
 });
 
-// Regression coverage for #274: after Settings → Danger zone → Delete
+// Regression coverage for orphan-key after delete-org: after Settings → Danger zone → Delete
 // organization, the cascade wipes the `users` row that held the api_key, so
 // the lookup above already fails. The org-existence guard is defense-in-depth
 // — if a future bug, partial cascade, or schema migration ever left a stale
 // `users` row pointing at a vanished org, ingest must still 401 so the local
 // daemon flips to AuthFailure and stops syncing into a dead workspace_id.
-describe("POST /v1/ingest — orphan key after delete-org (#274)", () => {
+describe("POST /v1/ingest — orphan key after delete-org", () => {
   function mkReq(body: Record<string, unknown>): Request {
     return new Request("http://localhost/v1/ingest", {
       method: "POST",
@@ -1755,7 +1557,7 @@ describe("POST /v1/ingest — orphan key after delete-org (#274)", () => {
   }
 
   const envelope = {
-    schema_version: 1,
+    schema_version: 5,
     device_id: "11111111-1111-4111-8111-111111111111",
     workspace_id: "org_deleted",
     synced_at: "2026-04-15T12:00:00Z",
@@ -1788,7 +1590,7 @@ describe("POST /v1/ingest — orphan key after delete-org (#274)", () => {
   });
 });
 
-describe("POST /v1/ingest — device migration on same-label re-registration (#351)", () => {
+describe("POST /v1/ingest — device migration on same-label re-registration", () => {
   const OLD_DEVICE_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
   const NEW_DEVICE_ID = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 
@@ -1818,7 +1620,7 @@ describe("POST /v1/ingest — device migration on same-label re-registration (#3
   }
 
   const baseEnvelope = {
-    schema_version: 1,
+    schema_version: 5,
     device_id: NEW_DEVICE_ID,
     workspace_id: "org_test",
     synced_at: "2026-04-15T12:00:00Z",
@@ -1991,7 +1793,7 @@ describe("POST /v1/ingest — device migration on same-label re-registration (#3
   it("migrated devices do not count against the workspace cap", async () => {
     seedUser();
     // Pre-seed 49 active devices + 1 migrated device = 50 total rows.
-    // Without #351's cap exclusion this would be at the cap (50), blocking
+    // Without the migrated-device cap exclusion this would be at the cap (50), blocking
     // registration. With the fix, only 49 active devices count.
     const seed = Array.from({ length: 49 }, (_, i) => ({
       id: `aaaaaaaa-aaaa-4aaa-8aaa-${String(i).padStart(12, "0")}`,
@@ -2024,7 +1826,7 @@ describe("POST /v1/ingest — device migration on same-label re-registration (#3
     ).toHaveLength(50);
   });
 
-  it("rejects duplicate session_id across devices for the same user (#349)", async () => {
+  it("rejects duplicate session_id across devices for the same user", async () => {
     seedUser();
     // Simulate post-migration state: old device is migrated, but a session
     // row was already ingested under the new device_id (via reassignment).
@@ -2082,7 +1884,7 @@ describe("POST /v1/ingest — device migration on same-label re-registration (#3
     const { POST } = await import("./route");
     const res = await POST(
       mkReq({
-        schema_version: 1,
+        schema_version: 5,
         device_id: THIRD_DEVICE_ID,
         workspace_id: "org_test",
         synced_at: "2026-04-16T12:00:00Z",
@@ -2168,7 +1970,8 @@ describe("POST /v1/ingest — device migration on same-label re-registration (#3
               output_tokens: 400,
               cache_creation_tokens: 0,
               cache_read_tokens: 0,
-              cost_cents: 200,
+              cost_cents_ingested: 200,
+              cost_cents_effective: 200,
             },
           ],
           session_summaries: [],

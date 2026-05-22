@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 /**
- * Reconciliation test for #15.
+ * Reconciliation test for the Overview vs Team cost-drift bug.
  *
  * `getCostByUser` must sum to the same total as `getOverviewStats` for the
  * same (user, range). Any rollup whose device owner isn't in the viewer's
@@ -12,7 +12,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 type Row = Record<string, unknown>;
 
 /**
- * Tests in this file pre-date the TZ-aware `DateRange` (#78). They construct
+ * Tests in this file pre-date the TZ-aware `DateRange`. They construct
  * ranges in UTC for clarity, so we synthesize the SQL-side fields from the
  * local-TZ `from`/`to` rather than threading a real `Intl` timezone through
  * each fixture.
@@ -38,10 +38,10 @@ class FakeSupabase {
 
   /**
    * Mirrors the SQL aggregate functions added in `004_dashboard_aggregates.sql`
-   * (#92). Each handler reproduces the WHERE / GROUP BY shape of its Postgres
+   *. Each handler reproduces the WHERE / GROUP BY shape of its Postgres
    * counterpart over the in-memory tables so the test contract is what the
    * server contract is — no row cap, full aggregation. A handler that drifts
-   * from its SQL definition will silently mask the bug class #92 was created
+   * from its SQL definition will silently mask the row-cap truncation bug class
    * to prevent, so both should be edited together.
    */
   rpc(name: string, args: Record<string, unknown>) {
@@ -110,7 +110,7 @@ const RPC_HANDLERS: Record<string, RpcHandler> = {
       (s) => {
         if (!deviceIds.has(s.device_id as string)) return false;
         // Mirrors `COALESCE(started_at, ended_at, synced_at)::date` on the SQL
-        // side (#155): use the first non-null timestamp and compare its date
+        // side: use the first non-null timestamp and compare its date
         // component against the bucket range, so a row with NULL `started_at`
         // still counts and the date key matches what the rollup totals see.
         const anchor = (s.started_at ?? s.ended_at ?? s.synced_at ?? "") as
@@ -251,9 +251,9 @@ const RPC_HANDLERS: Record<string, RpcHandler> = {
         cost_cents: 0,
       };
       existing.session_count += 1;
-      // Match the real RPC (#231): heatmap sums `total_cost_cents_effective`,
+      // Match the real RPC: heatmap sums `total_cost_cents_effective`,
       // not the legacy `total_cost_cents`. Tests seed sessions using the
-      // post-#231 shape so the simulator reads the same column the production
+      // post-dual-cost-columns shape so the simulator reads the same column the production
       // RPC does.
       existing.cost_cents += Number(s.total_cost_cents_effective ?? 0);
       cells.set(key, existing);
@@ -375,7 +375,7 @@ const RPC_HANDLERS: Record<string, RpcHandler> = {
 /**
  * Mirrors PostgREST's default `db-max-rows` cap of 1000. Production code that
  * needs the complete row set must call `.limit(100_000)` explicitly — the same
- * defense the live API requires (#15, #90). Tests that don't seed > 1000 rows
+ * defense the live API requires. Tests that don't seed > 1000 rows
  * are unaffected.
  */
 const POSTGREST_DEFAULT_MAX_ROWS = 1000;
@@ -601,7 +601,7 @@ describe("getSyncFreshness (linking / freshness snapshot)", () => {
     expect(snap.lastRollupAt).toBe("2026-04-18T10:30:00Z");
   });
 
-  it("(#84) probes the most recent session_summaries.started_at across the viewer's own devices", async () => {
+  it("probes the most recent session_summaries.started_at across the viewer's own devices", async () => {
     // Reproduces the bug: rollups keep landing (synced_at = today) while
     // sessions stop ingesting (started_at frozen 3 days ago). Without the
     // session probe the header showed "Synced 2m ago" while the Sessions
@@ -639,8 +639,8 @@ describe("getSyncFreshness (linking / freshness snapshot)", () => {
     expect(snap.lastSessionAt).toBe("2026-04-26T17:07:00Z");
   });
 
-  it("(#84) lastSessionAt is scoped to the viewer's own devices, not the workspace", async () => {
-    // Same self-trust contract as #74 for rollups: a manager whose own
+  it("lastSessionAt is scoped to the viewer's own devices, not the workspace", async () => {
+    // Same self-trust contract as the rollup freshness scoping: a manager whose own
     // daemon stopped sending sessions should see the divergence even when a
     // teammate's daemon is still pushing fresh sessions.
     fake.seed("workspaces", [{ id: "org_team", name: "team" }]);
@@ -688,7 +688,7 @@ describe("getSyncFreshness (linking / freshness snapshot)", () => {
     expect(snap.lastSessionAt).toBe("2026-04-26T17:00:00Z");
   });
 
-  it("(#74) badge ignores teammates' devices for a manager — own daemon stale, teammate daemon fresh", async () => {
+  it("badge ignores teammates' devices for a manager — own daemon stale, teammate daemon fresh", async () => {
     // Regression for the bug surfaced 2026-04-27: a manager's header badge
     // showed "Synced 3m ago" because a teammate's daemon had just pushed,
     // masking the fact that the manager's own daemon hadn't synced in 2h.
@@ -738,7 +738,7 @@ describe("getSyncFreshness (linking / freshness snapshot)", () => {
     expect(snap.lastRollupAt).toBe("2026-04-18T10:00:00Z");
   });
 
-  it("(#74) reports not-linked for a manager whose org has teammate devices but no own daemon", async () => {
+  it("reports not-linked for a manager whose org has teammate devices but no own daemon", async () => {
     // The LinkDaemonBanner gating keys off deviceCount===0; previously a
     // manager who hadn't run `budi cloud init` themselves wouldn't see the
     // prompt because teammates had linked, masking their own missing setup.
@@ -776,7 +776,7 @@ describe("getSyncFreshness (linking / freshness snapshot)", () => {
   });
 });
 
-describe("Overview ↔ Team reconciliation (#15)", () => {
+describe("Overview ↔ Team reconciliation", () => {
   it("single-member org: org_total === sum(member_totals)", async () => {
     fake.seed("workspaces", [{ id: "org_solo", name: "solo" }]);
     fake.seed("users", [
@@ -797,7 +797,7 @@ describe("Overview ↔ Team reconciliation (#15)", () => {
       "daily_rollups",
       // Over 30 days * a handful of dimensions we generate 1200 rows, which
       // exceeds the default PostgREST max-rows cap (1000) — the cap was a
-      // plausible cause of the Overview vs Team drift in #15. The explicit
+      // plausible cause of the Overview vs Team cost drift. The explicit
       // `.limit(100_000)` in `getOverviewStats` / `getCostByUser` should
       // keep both queries summing the identical complete row set.
       Array.from({ length: 1200 }, (_, i) =>
@@ -910,8 +910,8 @@ describe("Overview ↔ Team reconciliation (#15)", () => {
   });
 });
 
-describe("PostgREST 1000-row cap on chart and breakdown queries (#90)", () => {
-  // Same shape as the #15 fixture: > 1000 rollup rows in the window. The
+describe("PostgREST 1000-row cap on chart and breakdown queries", () => {
+  // Same shape as the cost-drift fixture: > 1000 rollup rows in the window. The
   // sibling chart / breakdown queries (`getDailyActivity`, `getCostByModel`,
   // `getCostByRepo`, `getCostByBranch`, `getCostByTicket`) silently truncated
   // to the first 1000 rows ordered by `bucket_day` ascending, so the daily
@@ -1010,8 +1010,8 @@ describe("PostgREST 1000-row cap on chart and breakdown queries (#90)", () => {
   });
 });
 
-describe("server-side aggregation (#92)", () => {
-  // PR #90 raised the row cap from 1,000 to 100,000, but a real org with
+describe("server-side aggregation", () => {
+  // A prior fix raised the row cap from 1,000 to 100,000, but a real org with
   // `device × day × role × provider × model × repo_id × git_branch`
   // cardinality crosses 100,000 the same way it crossed 1,000. Bumping the
   // ceiling never closes the bug class — every breakdown must aggregate
@@ -1156,7 +1156,7 @@ describe("server-side aggregation (#92)", () => {
 
   it("getDailyActivity covers the full window — no leftmost-day truncation", async () => {
     // Acceptance criterion: leftmost day equals the seeded earliest day.
-    // The pre-#92 `.order("bucket_day").limit(100_000)` would have silently
+    // The pre-server-aggregation `.order("bucket_day").limit(100_000)` would have silently
     // dropped the most-recent days at scale, but past 100k rollup rows
     // matching the predicate the cliff appears regardless of order direction.
     seedAtScale();
@@ -1188,7 +1188,7 @@ describe("server-side aggregation (#92)", () => {
 
     // Same device through the user-scoped path: rollups survive a different
     // device-id filter and still sum to the same number once aggregation is
-    // server-side. Pre-#92 these two paths diverged because the row cap
+    // server-side. Before server-side aggregation these two paths diverged because the row cap
     // truncated each query independently.
     const scopedSeries = await getDailyActivity(manager, range, {
       scopedUserId: "usr_ivan",
@@ -1200,8 +1200,8 @@ describe("server-side aggregation (#92)", () => {
   });
 });
 
-describe("Overview session count: bucket_day alignment (#155)", () => {
-  // Regression: pre-#155 the session count filtered `started_at` over a
+describe("Overview session count: bucket_day alignment", () => {
+  // Regression: before the bucket-day alignment fix the session count filtered `started_at` over a
   // precise TIMESTAMPTZ window while every other column on the same row
   // summed `daily_rollups` over a calendar-day range. On `?days=1` the
   // previous-period count collapsed to zero — `fmtDelta` rendered the `—`
@@ -1259,7 +1259,7 @@ describe("Overview session count: bucket_day alignment (#155)", () => {
         device_id: "dev_laptop",
         session_id: "sess_a",
         provider: "claude_code",
-        // Late-evening timestamp — pre-#155 this could fall outside a precise
+        // Late-evening timestamp — before the bucket-day alignment fix this could fall outside a precise
         // TIMESTAMPTZ window even when its `bucket_day` was inside the range,
         // because the bucket bound was widened to cover local-TZ overlap
         // (`src/lib/timezone.ts`) while the session bound was not.
@@ -1424,7 +1424,7 @@ describe("getCostByDevice", () => {
   });
 });
 
-describe("per-user scoping (#80)", () => {
+describe("per-user scoping", () => {
   // Three-org world so we can prove that an out-of-org id silently collapses
   // to the workspace-wide view and never leaks the other workspace's data.
   function seedTwoOrgs() {
@@ -1523,7 +1523,7 @@ describe("per-user scoping (#80)", () => {
   });
 
   it("member: scopedUserId is ignored — they only ever see their own devices", async () => {
-    // ADR-0083 §6: members are DAL-scoped to themselves. Even if a member
+    // Managers see the full workspace; members see only their own data. Even if a member
     // crafts `?user=usr_ivan` they must not see Ivan's data.
     seedTwoOrgs();
     const { getOverviewStats } = await loadDal();
@@ -1622,7 +1622,7 @@ function splitTopLevel(s: string, sep: string): string[] {
   return parts;
 }
 
-describe("getSessionDetail (#99)", () => {
+describe("getSessionDetail", () => {
   const manager = {
     id: "usr_ivan",
     workspace_id: "org_team",
@@ -1703,7 +1703,7 @@ describe("getSessionDetail (#99)", () => {
   });
 
   it("returns null for a foreign-workspace session — collapses with not-found", async () => {
-    // Per ADR-0083 §6: visibility branch must not leak existence of a session
+    // Managers see the full workspace; members see only their own data. Visibility branch must not leak existence of a session
     // belonging to another workspace. A 404-equivalent (null) keeps that contract.
     seedSession();
     const { getSessionDetail } = await loadDal();
@@ -1733,7 +1733,7 @@ describe("getSessionDetail (#99)", () => {
   });
 });
 
-describe("getSessionDetailBySessionId (#202 deep-link)", () => {
+describe("getSessionDetailBySessionId", () => {
   // The list page sends the device half of the composite PK on every link,
   // but a session URL pasted from chat / a ticket / a Slack thread typically
   // carries only `?days=…` (or nothing). The deep-link entry path resolves
@@ -1806,7 +1806,7 @@ describe("getSessionDetailBySessionId (#202 deep-link)", () => {
   }
 
   it("resolves a non-claude_code session by session_id alone for the manager", async () => {
-    // The exact UUID called out in the #202 reopen — copilot_chat session
+    // The exact UUID called out in the session-detail 404 reopen — copilot_chat session
     // visible to the manager via cross-device scope. Pre-fix this returned
     // null because the page short-circuited on missing `?device=`; the DAL
     // helper now does the lookup.
@@ -1823,7 +1823,7 @@ describe("getSessionDetailBySessionId (#202 deep-link)", () => {
   });
 
   it("collapses foreign-workspace sessions with not-found rather than leaking existence", async () => {
-    // ADR-0083 §6: a viewer probing a session id from another workspace must get
+    // Managers see the full workspace; members see only their own data. A viewer probing a session id from another workspace must get
     // the same null response as a non-existent id.
     seedDeepLink();
     const { getSessionDetailBySessionId } = await loadDal();
@@ -1904,7 +1904,7 @@ describe("getSessionDetailBySessionId (#202 deep-link)", () => {
   });
 });
 
-describe("getSessions cursor pagination (#85)", () => {
+describe("getSessions cursor pagination", () => {
   // Unbounded range so the per-page cursor is the only thing trimming output.
   const wideRange = utcRange("2026-01-01", "2026-12-31");
 
@@ -1966,7 +1966,7 @@ describe("getSessions cursor pagination (#85)", () => {
   it("walks the entire history across pages without skipping or duplicating rows", async () => {
     // 7 rows, page size 3 → pages of 3, 3, 1. The "no skip / no duplicate"
     // contract is the whole reason we sort + cursor on (started_at, session_id)
-    // instead of LIMIT/OFFSET (#85).
+    // instead of LIMIT/OFFSET.
     seedSessions(7);
     const { getSessions } = await loadDal();
 
@@ -2066,7 +2066,7 @@ describe("getSessions cursor pagination (#85)", () => {
 
   it("respects the visible-device scope when paginating", async () => {
     // Member viewer must never see another teammate's sessions, regardless of
-    // cursor — same self-only scope as everywhere else (ADR-0083 §6).
+    // cursor — same self-only scope as everywhere else (managers see the full workspace; members see only their own data).
     fake.seed("workspaces", [{ id: "org_team", name: "team" }]);
     fake.seed("users", [
       { ...manager },
@@ -2133,7 +2133,7 @@ describe("getSessions cursor pagination (#85)", () => {
     expect(page.rows.map((r) => r.session_id)).toEqual(["sess_jane"]);
   });
 
-  it("includes sessions with old started_at but recent ended_at in a narrow range (#340)", async () => {
+  it("includes sessions with old started_at but recent ended_at in a narrow range", async () => {
     fake.seed("workspaces", [{ id: "org_team", name: "team" }]);
     fake.seed("users", [{ ...manager }]);
     fake.seed("devices", [{ id: "dev_ivan", user_id: manager.id }]);
@@ -2183,7 +2183,7 @@ describe("getSessions cursor pagination (#85)", () => {
   });
 });
 
-describe("tag rollups DAL (#370)", () => {
+describe("tag rollups DAL", () => {
   const manager = {
     id: "usr_ivan",
     workspace_id: "org_team",
@@ -2292,8 +2292,8 @@ describe("tag rollups DAL (#370)", () => {
   });
 });
 
-describe("getSessions multi-provider visibility (#202)", () => {
-  // Pre-#202 the daemon's 8.4.2 release surfaced a regression: copilot_chat /
+describe("getSessions multi-provider visibility", () => {
+  // Before the multi-provider visibility fix the daemon's 8.4.2 release surfaced a regression: copilot_chat /
   // cursor / codex / copilot_cli sessions landed in the cloud but never showed
   // up in the Sessions list. The list path is provider-agnostic by contract;
   // pin the behavior so a future filter-tightening can't silently re-collapse

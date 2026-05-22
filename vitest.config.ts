@@ -16,9 +16,8 @@ export default defineConfig({
         "src/**/*.d.ts",
         "src/test-utils/**",
       ],
-      // Baseline floor captured in #281 — ratchet up only; never lower without filing a follow-up.
-      // Follow-ups #282/#283/#284 raise it. CI runs `test:coverage` informationally; fail-gate work
-      // belongs to #290. The floor is rounded down from the measured baseline so trivial fluctuation
+      // Ratchet up only; never lower without filing a follow-up. The floor
+      // is rounded down from the measured baseline so trivial fluctuation
       // doesn't flake CI.
       thresholds: {
         lines: 60,

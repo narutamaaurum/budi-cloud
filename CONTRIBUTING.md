@@ -108,11 +108,12 @@ npm test
   Common types: `feat`, `fix`, `refactor`, `docs`, `tests`, `chore`. Common scopes mirror the surface (`dashboard`, `ingest`, `sessions`, `dal`, `api`, `soul`, …). Keep the subject under ~70 chars.
 
 - **PR description** should answer _why_, not just _what_ — the diff already shows the what. Link the issue (`Closes #NNN`).
+- **No ticket numbers in source.** Do not include `#NNN` issue references in source comments or test names. The git history and PR description are the authoritative link between code and the issue that motivated it. CI enforces this.
 - **Keep `package-lock.json` in sync** with any dependency changes.
 
 ## What NOT to upload
 
-The cloud is bound by a strict privacy contract — see [ADR-0083](https://github.com/siropkin/budi/blob/main/docs/adr/0083-cloud-ingest-identity-and-privacy-contract.md) in the main repo for the full text.
+The cloud is bound by a strict privacy contract — see the [Privacy contract](https://github.com/siropkin/budi/blob/main/docs/adr/0083-cloud-ingest-identity-and-privacy-contract.md) in the main repo for the full text.
 
 The cloud receives **pre-aggregated daily rollups and session summaries** — numeric metrics only. The following must **never** be added to ingest tables, API payloads, or stored anywhere in this service:
 
@@ -123,7 +124,7 @@ The cloud receives **pre-aggregated daily rollups and session summaries** — nu
 - Raw daemon payloads
 - Tag values (the daemon hashes them locally)
 
-If a new feature requires uploading anything in that list, **stop and re-read ADR-0083** — the answer is almost always to do the work locally in the daemon and only send the aggregate. Privacy regressions block merge.
+If a new feature requires uploading anything in that list, **stop and re-read the privacy contract** — the answer is almost always to do the work locally in the daemon and only send the aggregate. Privacy regressions block merge.
 
 ## Reporting issues
 
@@ -135,7 +136,7 @@ If a new feature requires uploading anything in that list, **stop and re-read AD
 - [`README.md`](README.md) — product overview, ecosystem links.
 - [`SOUL.md`](SOUL.md) — architecture, directory layout, server-actions-vs-route-handlers rule, where new components go.
 - [`supabase/migrations/`](supabase/migrations/) — schema history.
-- [ADR-0083](https://github.com/siropkin/budi/blob/main/docs/adr/0083-cloud-ingest-identity-and-privacy-contract.md) — privacy contract (in the main `budi` repo).
-- [ADR-0086](https://github.com/siropkin/budi/blob/main/docs/adr/0086-extraction-boundaries.md) — extraction boundaries between the four repos.
+- [Privacy contract](https://github.com/siropkin/budi/blob/main/docs/adr/0083-cloud-ingest-identity-and-privacy-contract.md) — in the main `budi` repo.
+- [Extraction boundaries](https://github.com/siropkin/budi/blob/main/docs/adr/0086-extraction-boundaries.md) — between the four repos.
 
 Thanks for contributing!

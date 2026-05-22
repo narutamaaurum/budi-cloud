@@ -19,9 +19,9 @@ import {
  * skips or duplicates a tied row.
  *
  * The dashboard URL serializes this as `?cursor=<base64url(JSON)>` so a
- * session_id containing punctuation never collides with a delimiter (#85).
+ * session_id containing punctuation never collides with a delimiter.
  *
- * History: prior to #340 this used `started_at` as the sort/cursor key. That
+ * History: prior to the last-active-at sort fix this used `started_at` as the sort/cursor key. That
  * meant sessions started months ago but active today were invisible in the 1d /
  * 7d views. `last_active_at` = `COALESCE(ended_at, started_at)` matches the
  * local statusline's cost computation which uses message timestamps.
@@ -36,12 +36,12 @@ export const SESSIONS_PAGE_SIZE = 50;
 
 /**
  * Get a single page of sessions ordered by `(last_active_at desc, session_id desc)`.
- * Manager sees full org; member sees own devices only (ADR-0083 §6).
+ * Managers see the full workspace; members see only their own data.
  * `options.scopedUserId` further narrows a manager view to a single teammate.
  *
  * Pagination is cursor-based on `(last_active_at, session_id)`.
  * `last_active_at` is the generated column `COALESCE(ended_at, started_at)`
- * added in migration 026 (#340), so sessions sort by most-recent activity —
+ * added in migration 026, so sessions sort by most-recent activity —
  * a JetBrains session started 7 months ago but active today appears at the
  * top of a 1d view rather than being invisible.
  *
@@ -50,7 +50,7 @@ export const SESSIONS_PAGE_SIZE = 50;
  * know if another page exists. We fetch `pageSize + 1` rows so `hasMore` falls
  * out of the result-set size; the extra row is dropped before returning.
  *
- * History: prior to #85 this returned the most recent 100 rows with no
+ * History: prior to the pagination fix this returned the most recent 100 rows with no
  * pagination, silently truncating the visible Sessions history to whatever
  * fit in those 100 rows (~9 days for a high-volume org). The
  * `Recent Sessions (100+)` title was the only hint that anything older
@@ -95,7 +95,7 @@ export async function getSessions(
     // the quoting, a `session_id` containing filter-tree metacharacters (`,`,
     // `(`, `)`) would inject extra top-level conditions into the disjunction,
     // breaking the cursor invariant. Decoding already rejects those shapes
-    // (#176), but we quote here too so a direct DAL caller can't bypass it.
+    //, but we quote here too so a direct DAL caller can't bypass it.
     const lastActiveAt = postgrestQuoteLiteral(cursor.lastActiveAt);
     const sessionId = postgrestQuoteLiteral(cursor.sessionId);
     query = query.or(
@@ -119,7 +119,7 @@ export async function getSessions(
 
 /**
  * Resolve owner display labels for a batch of session rows. Manager-only:
- * member viewers already know every row is theirs (#138), so we leave
+ * member viewers already know every row is theirs, so we leave
  * `owner_name` null and skip the device→user→identity joins entirely.
  *
  * Falls back through `display_name → email → id-prefix` so a freshly-invited
@@ -176,7 +176,7 @@ export interface SessionRow {
   started_at: string;
   ended_at: string | null;
   // Generated column: COALESCE(ended_at, started_at). Used for filtering and
-  // sorting by most-recent activity (#340).
+  // sorting by most-recent activity.
   last_active_at: string;
   duration_ms: number | null;
   repo_id: string | null;
@@ -185,29 +185,29 @@ export interface SessionRow {
   message_count: number;
   total_input_tokens: number | string;
   total_output_tokens: number | string;
-  // Dual cost columns (#231): `_effective` is what the dashboard renders;
+  // Dual cost columns: `_effective` is what the dashboard renders;
   // `_ingested` is the daemon-uploaded value before any team-pricing recalc
-  // was applied. Until the recalc engine ships (#233) the two are equal; the
-  // "list-vs-effective delta + savings" widget (#235) will surface the gap.
+  // was applied. Until the recalc engine ships the two are equal; the
+  // "list-vs-effective delta + savings" widget will surface the gap.
   total_cost_cents_effective: number | string;
   total_cost_cents_ingested: number | string;
-  // Per-session main model (#140). NULL for rows ingested before the daemon
+  // Per-session main model. NULL for rows ingested before the daemon
   // started emitting `primary_model`, and for sessions with zero scored
   // messages — render as em-dash in those cases.
   main_model: string | null;
-  // Free-form session title (#255). Sources include the daemon's parsed
-  // `session_title` tag (siropkin/budi#779) — typically an IntelliJ project
+  // Free-form session title. Sources include the daemon's parsed
+  // `session_title` tag from the daemon — typically an IntelliJ project
   // name (`Verkada-Web`) or session-type label (`chat-agent`). NULL for
   // pre-8.5.0 rows and for surfaces that don't emit a title; render as a
   // muted dash in those cases.
   title: string | null;
-  // Resolved owner label for the device this session ran on (#138). Only
+  // Resolved owner label for the device this session ran on. Only
   // populated for manager viewers; null for member viewers (every row is
   // theirs) and for sessions whose device→user mapping cannot be resolved.
   // Not a column on `session_summaries` — joined in by the DAL via
   // `attachOwners`.
   owner_name?: string | null;
-  // Surface dimension (#187). Pre-#187 rows backfill to the literal
+  // Surface dimension. Pre-surface-dimension rows backfill to the literal
   // `'unknown'`, so the Sessions table column never has a null hole — the
   // dashboard treats `unknown` as its own bucket and filters/displays
   // accordingly.
@@ -231,7 +231,7 @@ export type VitalState = "green" | "yellow" | "red";
 
 /**
  * Fetch a single session by `(device_id, session_id)` for the session-detail
- * page (#99). Returns `null` when the session does not exist *or* when it
+ * page. Returns `null` when the session does not exist *or* when it
  * exists but is not visible to the viewer (manager: anywhere in the workspace;
  * member: only on a device they own — same scoping as `getSessions`). The
  * "not visible" → `null` branch deliberately collapses with "not found" so
@@ -263,7 +263,7 @@ export async function getSessionDetail(
 /**
  * Fetch a single session by `session_id` alone, scoped to the viewer's
  * visible devices. Powers the deep-link entry point at
- * `/dashboard/sessions/<id>` without `?device=` (#202): a manager pasting a
+ * `/dashboard/sessions/<id>` without `?device=`: a manager pasting a
  * session URL from chat / a ticket should land on the page even though the
  * URL doesn't carry the device half of the composite PK.
  *

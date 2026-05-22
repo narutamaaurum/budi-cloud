@@ -3,9 +3,9 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 /**
  * Daemon contract matrix for POST /v1/ingest.
  *
- * The status codes the daemon switches on are spelled out in ADR-0083 §7
- * ("Cloud ingest identity and privacy contract"). They are not arbitrary —
- * each one steers the daemon into a specific state:
+ * The status codes the daemon switches on are part of the daemon sync
+ * contract. They are not arbitrary — each one steers the daemon into a
+ * specific state:
  *
  *   - 200  → success, daemon advances its local watermark.
  *   - 401  → auth failure, daemon flips to AuthFailure and stops syncing
@@ -271,12 +271,13 @@ const baseRollup = {
   output_tokens: 50,
   cache_creation_tokens: 0,
   cache_read_tokens: 0,
-  cost_cents: 12,
+  cost_cents_ingested: 12,
+  cost_cents_effective: 12,
 };
 
 function envelopeWith(overrides: Record<string, unknown> = {}) {
   return {
-    schema_version: 1,
+    schema_version: 5,
     device_id: DEVICE_ID,
     workspace_id: "org_test",
     synced_at: "2026-04-15T12:00:00Z",
@@ -302,7 +303,7 @@ beforeEach(() => {
   }
 });
 
-describe("POST /v1/ingest — daemon contract matrix (ADR-0083 §7)", () => {
+describe("POST /v1/ingest — daemon contract matrix", () => {
   describe("200 — daemon advances watermark", () => {
     it("returns 200 and a watermark equal to the latest bucket_day in the envelope", async () => {
       seedAuthedUser();
@@ -335,7 +336,7 @@ describe("POST /v1/ingest — daemon contract matrix (ADR-0083 §7)", () => {
       expect(body.accepted).toBe(true);
       expect(body.daily_rollups_upserted).toBe(3);
       // Watermark advancement is the load-bearing field for the daemon's
-      // next sync (ADR-0083 §5/§7): it must be the max bucket_day seen for
+      // next sync (UPSERT with deterministic keys): it must be the max bucket_day seen for
       // this device, not the synced_at, and not the first row in the array.
       expect(body.watermark).toBe("2026-04-14");
     });
@@ -427,7 +428,7 @@ describe("POST /v1/ingest — daemon contract matrix (ADR-0083 §7)", () => {
         mkReq(
           envelopeWith({
             payload: {
-              daily_rollups: [{ ...baseRollup, cost_cents: -1 }],
+              daily_rollups: [{ ...baseRollup, cost_cents_ingested: -1 }],
               session_summaries: [],
             },
           })
@@ -470,8 +471,18 @@ describe("POST /v1/ingest — daemon contract matrix (ADR-0083 §7)", () => {
       const envelope = envelopeWith({
         payload: {
           daily_rollups: [
-            { ...baseRollup, bucket_day: "2026-04-13", cost_cents: 10 },
-            { ...baseRollup, bucket_day: "2026-04-14", cost_cents: 20 },
+            {
+              ...baseRollup,
+              bucket_day: "2026-04-13",
+              cost_cents_ingested: 10,
+              cost_cents_effective: 10,
+            },
+            {
+              ...baseRollup,
+              bucket_day: "2026-04-14",
+              cost_cents_ingested: 20,
+              cost_cents_effective: 20,
+            },
           ],
           session_summaries: [
             {
@@ -498,8 +509,8 @@ describe("POST /v1/ingest — daemon contract matrix (ADR-0083 §7)", () => {
       expect(first.status).toBe(200);
       const firstBody = (await first.json()) as { watermark: string };
 
-      // Re-POST the *exact same* envelope. The UPSERT semantics in ADR-0083
-      // §5 must collapse it back onto the existing rows — no duplicates.
+      // Re-POST the *exact same* envelope. UPSERT with deterministic keys
+      // must collapse it back onto the existing rows — no duplicates.
       const second = await POST(
         mkReq(envelope) as unknown as Parameters<typeof POST>[0]
       );

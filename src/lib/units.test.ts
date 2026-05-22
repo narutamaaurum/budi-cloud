@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { DEFAULT_UNIT, UNITS, UNITS_STORAGE_KEY, parseUnit } from "./units";
 
 /**
- * #282: pin the `?units=` parser contract. The Overview / Repos / Team
+ * Pin the `?units=` parser contract. The Overview / Repos / Team
  * charts all read this on every render, and a regression that quietly
  * flips the fallback would change every dollar axis on a no-query-string
  * URL into a tokens axis (or vice versa).

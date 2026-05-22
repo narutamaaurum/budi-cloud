@@ -2,8 +2,8 @@
 # Fail PRs that add a `CREATE TABLE public.x` without a matching `GRANT ... ON public.x`.
 # Background: Supabase flips the Data API default on 2026-10-30 — after that
 # date, new public-schema tables are invisible to supabase-js / PostgREST /
-# GraphQL until grants are issued (PostgREST returns 42501). See issue #306
-# and the migrations section of SOUL.md.
+# GraphQL until grants are issued (PostgREST returns 42501). See the
+# migrations section of SOUL.md.
 set -euo pipefail
 
 shopt -s nocasematch
@@ -22,7 +22,7 @@ for f in "$migrations_dir"/*.sql; do
 
   for t in $tables; do
     if ! grep -iqE "grant[[:space:]]+[^;]+on[[:space:]]+(table[[:space:]]+)?public\.${t}([[:space:]]|;|$)" "$f"; then
-      echo "::error file=$f::CREATE TABLE public.${t} has no matching GRANT in the same migration (see SOUL.md / issue #306)"
+      echo "::error file=$f::CREATE TABLE public.${t} has no matching GRANT in the same migration (see SOUL.md)"
       missing=1
     fi
   done

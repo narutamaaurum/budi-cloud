@@ -12,7 +12,7 @@ import {
 /**
  * Build a `DateRange` from the `?days=` search param.
  *
- * Local Budi's developer-facing windows are `1d` / `7d` / `30d` (ADR-0088 §7)
+ * Local Budi's developer-facing windows are `1d` / `7d` / `30d` (matching the local Budi time-window presets)
  * and the CLI implements them as a *rolling* window starting N days back at
  * start-of-day-local and ending now. We mirror that here so cloud-vs-CLI
  * reconciliation for the same user, same period, lines up to the cent
@@ -32,10 +32,10 @@ import {
  * CLI and statusline. Invalid or non-positive values fall back to the default.
  *
  * History:
- * - Prior to #75 the cloud treated `days=1` as "today so far" (single
+ * - The cloud previously treated `days=1` as "today so far" (single
  *   calendar day) and `days=N` as `N` days inclusive. That diverged from
  *   local Budi and produced confusing apples-to-apples reconciliation gaps.
- * - Prior to #78 "today" was always the **server's UTC date**. Vercel runs
+ * - Before the timezone fix, "today" was always the **server's UTC date**. Vercel runs
  *   in UTC, so a US/Pacific user working at 17:30 PDT (= 00:30 UTC the next
  *   day) saw `days=1` filter `bucket_day BETWEEN today-UTC-1 AND today-UTC`
  *   — and silently dropped 5–7 hours of yesterday-PDT-evening activity that
@@ -58,7 +58,7 @@ export function dateRangeFromDays(
 
 /**
  * Same-length window immediately preceding `range`, for period-over-period
- * comparison on the Overview page (#150). Both bounds are derived in the same
+ * comparison on the Overview page. Both bounds are derived in the same
  * `timeZone` as `range` so daylight-saving boundaries don't introduce a
  * one-hour drift between the two windows.
  *

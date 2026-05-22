@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
- * Per-route rate-limit configuration. Thresholds match the first-pass table
- * from issue #179; tune by editing the route's `RATE_LIMIT` constant rather
+ * Per-route rate-limit configuration. Tune by editing the route's
+ * `RATE_LIMIT` constant rather
  * than threading new args through `rateLimit()` so the limit lives next to
  * the handler that enforces it.
  */
@@ -30,7 +30,7 @@ export type RateLimitResult = {
  * allowed through and the error is logged. Rate limiting is defense in depth
  * — auth, payload caps, schema validation, and per-org device caps all still
  * apply — so a brief limiter outage should not pause every daemon in the
- * fleet via 429 → ADR-0083 §7 backoff.
+ * fleet via 429 → daemon backoff.
  */
 export async function rateLimit(
   bucket: string,
@@ -60,9 +60,9 @@ export async function rateLimit(
 }
 
 /**
- * Build a 429 response with the headers ADR-0083 §7 asks the daemon to
- * inspect. Use the same shape on every rate-limited route so clients see a
- * uniform contract.
+ * Build a 429 response with the headers the daemon inspects for backoff.
+ * Use the same shape on every rate-limited route so clients see a uniform
+ * contract.
  */
 export function rateLimitResponse(retryAfterSeconds: number): Response {
   return Response.json(

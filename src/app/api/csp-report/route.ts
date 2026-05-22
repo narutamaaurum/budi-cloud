@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 export const dynamic = "force-dynamic";
 
 /**
- * POST /api/csp-report (#180)
+ * POST /api/csp-report
  *
  * Receives Content-Security-Policy violation reports from the browser.
  * Browsers send these as either:

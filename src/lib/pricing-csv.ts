@@ -1,12 +1,12 @@
 /**
- * #232: CSV parser for the Settings → Pricing upload flow.
+ * CSV parser for the Settings → Pricing upload flow.
  *
- * Accepts the canonical CSV described in ADR-0094 §2:
+ * Accepts the canonical pricing CSV:
  *
  *   Platform,Model,Type,Region,List Price (USD/MTok/Month),Sale Price (USD/MTok/Month)
  *   Bedrock,Claude Sonnet 4.5,Prompts,Regional (Non-global),$3.30,$3.20
  *
- * Normalization (issue #232):
+ * Normalization:
  *   - Trim `$` from price columns; accept bare numbers.
  *   - `Type`: `Prompts` → `input`, `Outputs` → `output`,
  *             `Cache Read` → `cache_read`, `Cache Write` → `cache_write`.
@@ -48,7 +48,7 @@ export type ParseResult = {
   errors: ParseError[];
   /** Number of rows whose `Model` matched the alias dictionary. */
   mappedCount: number;
-  /** Number of rows with an unmapped model (still committable per the issue). */
+  /** Number of rows with an unmapped model (still committable). */
   unmappedCount: number;
 };
 
@@ -132,8 +132,8 @@ export type AliasDict = {
   /**
    * Wire-model ids actually observed in `daily_rollups.model` for the caller's
    * org. Used as a fallback when a CSV row carries a vendor display form
-   * ("Claude Sonnet 4.5") that the model_aliases seed doesn't cover — issue
-   * #244. Empty when the workspace has no ingested rollups yet.
+   * ("Claude Sonnet 4.5") that the model_aliases seed doesn't cover. Empty
+   * when the workspace has no ingested rollups yet.
    */
   knownModels: Set<string>;
 };
@@ -293,7 +293,7 @@ export function parsePricingCsv(
     //   4. vendor display form ("Claude Sonnet 4.5") → wire id via
     //      `normalizeVendorClaudeModel`; accepted as mapped because the
     //      transformed id is what the recalc engine matches exactly against
-    //      `daily_rollups.model` (issue #244)
+    //      `daily_rollups.model`
     let canonicalModel = model;
     let mapped = false;
     if (aliases.displayNames.has(model)) {

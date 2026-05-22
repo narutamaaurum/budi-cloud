@@ -18,9 +18,9 @@ export interface ModelActivityDay {
 
 /**
  * Daily series of distinct active models + total cost for the Models page
- * (#147). Active = the `(provider, model)` pair has any rollup row in the
+ *. Active = the `(provider, model)` pair has any rollup row in the
  * bucket. Manager sees the full org; member sees own devices only
- * (ADR-0083 §6). When the manager's `UserFilter` is engaged the series is
+ * (managers see the full workspace; members see only their own data). When the manager's `UserFilter` is engaged the series is
  * narrowed to that teammate's devices so it stays consistent with the
  * per-model bar chart on the same page.
  *
@@ -65,7 +65,7 @@ interface ModelActivityRow {
 
 /**
  * Get cost breakdown by model.
- * Manager sees full org; member sees own devices only (ADR-0083 §6).
+ * Managers see the full workspace; members see only their own data.
  * `options.scopedUserId` further narrows a manager view to a single teammate.
  */
 export async function getCostByModel(

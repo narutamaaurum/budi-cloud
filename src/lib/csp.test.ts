@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 
 /**
- * #180: CSP builder smoke tests. The proxy stamps these headers on every
+ * CSP builder smoke tests. The proxy stamps these headers on every
  * non-API response so we want to keep the directive shape stable —
  * forgetting `frame-ancestors` or letting `'unsafe-eval'` slip back in are
  * the kind of regressions a smoke test catches cheaply.

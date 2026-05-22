@@ -5,7 +5,7 @@ import {
 } from "@/lib/sessions-cursor";
 
 /**
- * Pins the validation contract added in #176. The Sessions cursor flows from
+ * Pins the cursor validation contract. The Sessions cursor flows from
  * a hand-editable URL parameter into a PostgREST `.or()` filter; without
  * strict decoding, a crafted `session_id` containing PostgREST filter-tree
  * metacharacters (`,`, `(`, `)`) injects extra top-level conditions into the
@@ -13,7 +13,7 @@ import {
  * collapses to `null` so the page silently falls back to "first page" rather
  * than 500ing or returning rows from outside the intended page.
  */
-describe("decodeSessionsCursor (#176)", () => {
+describe("decodeSessionsCursor", () => {
   it("round-trips a well-formed cursor", () => {
     const original = {
       lastActiveAt: "2026-04-15T10:00:00.000Z",
@@ -104,7 +104,7 @@ describe("decodeSessionsCursor (#176)", () => {
     }
   });
 
-  it("normalizes PostgREST `+00:00` timestamps to the `Z` form on encode (#195)", () => {
+  it("normalizes PostgREST `+00:00` timestamps to the `Z` form on encode", () => {
     // PostgREST returns `timestamptz` in `+00:00` form; `Date.toISOString()`
     // only emits `Z`. Without encode-side normalization the cursor failed its
     // own round-trip check and pagination silently fell back to first page.

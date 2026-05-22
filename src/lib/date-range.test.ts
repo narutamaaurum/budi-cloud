@@ -2,16 +2,17 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { dateRangeFromDays, previousDateRange } from "@/lib/date-range";
 
 /**
- * Pins the rolling-window contract introduced in #75. Each `days=N` query
- * spans `N + 1` day buckets (today minus N, through today inclusive) — the
- * same semantic the local Budi CLI uses for `-p Nd`. Older callers that
- * compared cloud and CLI numbers for the same window saw an off-by-one gap;
- * these tests pin the alignment so the regression can't return silently.
+ * Pins the rolling-window contract. Each `days=N` query spans `N + 1` day
+ * buckets (today minus N, through today inclusive) — the same semantic the
+ * local Budi CLI uses for `-p Nd`. Older callers that compared cloud and CLI
+ * numbers for the same window saw an off-by-one gap; these tests pin the
+ * alignment so the regression can't return silently.
  *
  * The `from`/`to` fields here are scoped to the **viewer's local TZ** as of
- * #78. The default-UTC tests below mirror the pre-#78 behavior so the
- * server-UTC fallback (no cookie set yet on first paint) doesn't regress.
- * The PDT/AEST tests below are #78's actual contract.
+ * the timezone fix. The default-UTC tests below mirror the pre-timezone-fix
+ * behavior so the server-UTC fallback (no cookie set yet on first paint)
+ * doesn't regress. The PDT/AEST tests below are the timezone fix's actual
+ * contract.
  */
 describe("dateRangeFromDays (1d/7d/30d window contract)", () => {
   beforeEach(() => {
@@ -91,7 +92,7 @@ describe("dateRangeFromDays (1d/7d/30d window contract)", () => {
   });
 });
 
-describe("dateRangeFromDays (TZ-aware bucket bounds, #78)", () => {
+describe("dateRangeFromDays (TZ-aware bucket bounds)", () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
@@ -101,7 +102,7 @@ describe("dateRangeFromDays (TZ-aware bucket bounds, #78)", () => {
   });
 
   it("PDT user at 17:30 local (00:30 UTC next day): days=1 includes the UTC bucket their evening lands in", () => {
-    // Reproduces the bug from #78: the user works at 17:30 PDT (= 00:30 UTC
+    // Reproduces the timezone bug: the user works at 17:30 PDT (= 00:30 UTC
     // the next day). The daemon writes `bucket_day` in UTC, so the user's
     // recent evening activity lives in "tomorrow's" UTC bucket. Without
     // TZ-awareness the cloud's `days=1` filter ran `BETWEEN today-UTC-1 AND
@@ -114,8 +115,8 @@ describe("dateRangeFromDays (TZ-aware bucket bounds, #78)", () => {
     expect(r.to).toBe("2026-04-27");
 
     // bucket_day SQL filter must cover Apr 26 / Apr 27 / Apr 28 UTC — Apr 28
-    // is the bucket that contains the user's PDT evening. Pre-#78 it stopped
-    // at Apr 27 and that evening was excluded.
+    // is the bucket that contains the user's PDT evening. Before the timezone
+    // fix it stopped at Apr 27 and that evening was excluded.
     expect(r.bucketFrom).toBe("2026-04-26");
     expect(r.bucketTo).toBe("2026-04-28");
 
@@ -147,7 +148,7 @@ describe("dateRangeFromDays (TZ-aware bucket bounds, #78)", () => {
 
   it("invalid TZ string falls back to UTC instead of throwing", () => {
     // Defends the cookie path — an attacker (or a stale browser) could send
-    // any string. The fallback should be the pre-#78 server-UTC behavior.
+    // any string. The fallback should be the pre-timezone-fix server-UTC behavior.
     vi.setSystemTime(new Date("2026-04-18T12:00:00Z"));
     const r = dateRangeFromDays("1", null, "Not/A_Real_Zone");
     expect(r.from).toBe("2026-04-17");
@@ -166,7 +167,7 @@ describe("dateRangeFromDays (TZ-aware bucket bounds, #78)", () => {
   });
 });
 
-describe("previousDateRange (#150 — period-over-period on Overview)", () => {
+describe("previousDateRange", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-04-18T12:00:00Z"));

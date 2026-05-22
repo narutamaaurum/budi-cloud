@@ -8,7 +8,7 @@ import {
   repoName,
 } from "./format";
 
-describe("formatDuration (#88)", () => {
+describe("formatDuration", () => {
   it("uses duration_ms when provided", () => {
     expect(formatDuration(60_000)).toBe("1m");
     expect(formatDuration(30 * 60_000)).toBe("30m");
@@ -56,7 +56,7 @@ describe("formatDuration (#88)", () => {
   });
 });
 
-describe("fmtDelta (#150 — period-over-period on Overview)", () => {
+describe("fmtDelta", () => {
   it("returns a signed percentage for non-zero baselines", () => {
     expect(fmtDelta(110, 100)).toEqual({ label: "+10.0%", direction: "up" });
     expect(fmtDelta(95, 100)).toEqual({ label: "-5.0%", direction: "down" });
@@ -79,7 +79,7 @@ describe("fmtDelta (#150 — period-over-period on Overview)", () => {
   });
 });
 
-describe("repoName (#121)", () => {
+describe("repoName", () => {
   it("returns sentinel display strings for empty / untagged ids", () => {
     expect(repoName(null)).toBe("(unknown)");
     expect(repoName("Unassigned")).toBe("(no repo)");
@@ -103,7 +103,7 @@ describe("repoName (#121)", () => {
   });
 });
 
-describe("formatProvider (#168)", () => {
+describe("formatProvider", () => {
   it("maps the canonical providers to title-cased display labels", () => {
     expect(formatProvider("claude_code")).toBe("Claude Code");
     expect(formatProvider("cursor")).toBe("Cursor");
@@ -124,7 +124,7 @@ describe("formatProvider (#168)", () => {
   });
 });
 
-describe("formatModelName (#360 — unified model normalization)", () => {
+describe("formatModelName", () => {
   it("strips date suffixes when no display map is provided", () => {
     expect(formatModelName("claude-sonnet-4-5-20250514")).toBe(
       "claude-sonnet-4-5"
@@ -162,7 +162,7 @@ describe("formatModelName (#360 — unified model normalization)", () => {
   });
 });
 
-describe("buildCostCellTooltip (#733)", () => {
+describe("buildCostCellTooltip", () => {
   it("returns undefined when ingested equals effective", () => {
     expect(buildCostCellTooltip(1000, 1000)).toBeUndefined();
     expect(buildCostCellTooltip(0, 0)).toBeUndefined();

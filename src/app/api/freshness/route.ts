@@ -4,7 +4,7 @@ import { clientIp, rateLimit, rateLimitResponse } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
-// #179: freshness is polled by the dashboard header badge. The current poll
+// Freshness is polled by the dashboard header badge. The current poll
 // cadence is comfortably under 60/min; the cap exists to bound a compromised
 // browser session abusing the endpoint as a side-channel.
 const RATE_LIMIT = { limit: 60, windowSeconds: 60 } as const;
@@ -16,10 +16,10 @@ const RATE_LIMIT = { limit: 60, windowSeconds: 60 } as const;
  * can poll for a newer `lastRollupAt` without re-rendering the entire layout.
  * The badge compares the polled `lastRollupAt` against the SSR'd
  * `renderedRollupAt` and triggers `router.refresh()` only when the daemon
- * has pushed something new (#133).
+ * has pushed something new.
  */
 export async function GET(request: NextRequest) {
-  // --- Pre-auth IP rate limit (#179) ---
+  // --- Pre-auth IP rate limit ---
   const ipLimit = await rateLimit(
     `freshness:ip:${clientIp(request.headers)}`,
     RATE_LIMIT
@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // --- Per-user rate limit (#179) ---
+  // --- Per-user rate limit ---
   // Once the Supabase session is resolved, switch to a per-user bucket so two
   // tabs from the same NAT don't share a single IP cap.
   const userLimit = await rateLimit(`freshness:user:${user.id}`, RATE_LIMIT);

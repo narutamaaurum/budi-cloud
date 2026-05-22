@@ -19,7 +19,10 @@ This version has breaking changes — APIs, conventions, and file structure may 
 | **homebrew-budi**  | [`siropkin/homebrew-budi`](https://github.com/siropkin/homebrew-budi)   | Homebrew tap for `brew install siropkin/budi/budi`.                                      |
 | **getbudi.dev**    | [`siropkin/getbudi.dev`](https://github.com/siropkin/getbudi.dev)       | Public marketing landing page. Different subdomain (`getbudi.dev` vs `app.getbudi.dev`). |
 
-Extraction boundaries are defined in [ADR-0086](https://github.com/siropkin/budi/blob/main/docs/adr/0086-extraction-boundaries.md) in the main repo. The privacy contract is [ADR-0083](https://github.com/siropkin/budi/blob/main/docs/adr/0083-cloud-ingest-identity-and-privacy-contract.md). Read both before touching the ingest path.
+Extraction boundaries and the privacy contract are defined in the main budi repo — read both before touching the ingest path:
+
+- [Extraction boundaries](https://github.com/siropkin/budi/blob/main/docs/adr/0086-extraction-boundaries.md)
+- [Privacy contract](https://github.com/siropkin/budi/blob/main/docs/adr/0083-cloud-ingest-identity-and-privacy-contract.md)
 
 ## Issue tracking
 
@@ -51,7 +54,7 @@ The daemon pushes **pre-aggregated daily rollups and session summaries** — num
 - Ticket IDs (extracted from branch/commit patterns)
 - Session durations and message counts
 
-**Never uploaded**: prompts, responses, code, file paths, email addresses, raw payloads, tag values. There is no "full upload" mode, no remote debug channel, no pull endpoint. If you find yourself adding one, stop and re-read ADR-0083.
+**Never uploaded**: prompts, responses, code, file paths, email addresses, raw payloads, tag values. There is no "full upload" mode, no remote debug channel, no pull endpoint. If you find yourself adding one, stop and re-read the privacy contract (in the main budi repo).
 
 ## Transport & trust model
 
@@ -61,21 +64,21 @@ The daemon pushes **pre-aggregated daily rollups and session summaries** — num
 - **Watermarked** — the daemon only sends rollups newer than the last confirmed sync
 - **Auth**: API key in `Authorization: Bearer budi_<key>` for ingest; Supabase Auth (GitHub / Google / magic link) for the web dashboard
 
-## Team model (v1)
+## Team model
 
 | Aspect              | Detail                                                                                          |
 | ------------------- | ----------------------------------------------------------------------------------------------- |
 | **Roles**           | `manager` (view all workspace data, manage members) and `member` (sync own data, view own data) |
 | **Granularity**     | Daily aggregates; no per-message, per-hour, or real-time views                                  |
 | **Retention**       | 90 days                                                                                         |
-| **Multi-workspace** | One user, one workspace (no multi-tenancy per user in v1)                                       |
-| **SSO / SAML**      | Not supported in v1                                                                             |
+| **Multi-workspace** | One user, one workspace (single workspace per user)                                             |
+| **SSO / SAML**      | Not yet supported                                                                               |
 
 ## Ingest API contract
 
 - `POST /v1/ingest` — receives the sync envelope (daily_rollups + session_summaries). Returns 200 on success, 401 on auth failure (daemon stops syncing), 422 on schema mismatch (daemon pauses until update), 429/5xx triggers daemon retry with exponential backoff (1s → 2s → … → 5 min cap).
 - `GET /v1/ingest/status?device_id=…` — returns watermark, last-seen timestamp, and record counts for the caller's device.
-- Schema for the envelope: see ADR-0083 §2 in the main repo.
+- Schema for the envelope is defined in the main budi repo.
 
 ## Pages
 
@@ -92,8 +95,8 @@ All dashboard pages live under `/dashboard`:
 
 ## Window contract and local→cloud linking
 
-- **Time-window filters** — `1d` / `7d` / `30d` / `All` (default `7d`), matching the local Budi contract (ADR-0088 §7). `?days=<N>` accepts any positive integer; `?days=all` is a cloud-only lifetime preset backed by a per-workspace earliest-activity lookup. Presets and default live in `src/lib/periods.ts`.
-- **Local→cloud linking** is owned end-to-end here. The header badge (`getSyncFreshness`) reports `not_linked` / `linked_no_data` / `ok` / `stalled`; `LinkDaemonBanner` prompts brand-new accounts with a copyable `budi cloud init --api-key …`; `FirstSyncInProgressBanner` covers the gap between link and first ingest so a just-linked account is never indistinguishable from a broken one. Freshness is inferred from `daily_rollups.synced_at` — push-only, no callback (ADR-0083).
+- **Time-window filters** — `1d` / `7d` / `30d` / `All` (default `7d`), matching the local Budi time-window presets. `?days=<N>` accepts any positive integer; `?days=all` is a cloud-only lifetime preset backed by a per-workspace earliest-activity lookup. Presets and default live in `src/lib/periods.ts`.
+- **Local→cloud linking** is owned end-to-end here. The header badge (`getSyncFreshness`) reports `not_linked` / `linked_no_data` / `ok` / `stalled`; `LinkDaemonBanner` prompts brand-new accounts with a copyable `budi cloud init --api-key …`; `FirstSyncInProgressBanner` covers the gap between link and first ingest so a just-linked account is never indistinguishable from a broken one. Freshness is inferred from `daily_rollups.synced_at` — push-only, no callback.
 - **Provider-scoped tiles** reuse the shared status contract (`docs/statusline-contract.md` in the main repo). Never blend multi-provider totals into a tile scoped to a single provider like "Cursor" or "Claude Code".
 
 ## Key directories
@@ -111,7 +114,7 @@ All dashboard pages live under `/dashboard`:
 - `src/proxy.ts` — Next.js 16 proxy (formerly middleware): refreshes the Supabase session and gates `/dashboard/*`
 - `supabase/migrations/` — Postgres schema migrations (apply in order)
 
-## Where do new components go? (#280)
+## Where do new components go?
 
 The same flat-vs-by-surface question keeps coming up, so we pin the rule:
 
@@ -124,18 +127,18 @@ If you can't decide between "shared primitive" and "surface-owned", start in `_c
 
 ## Server actions vs route handlers
 
-Picking the wrong surface for a mutation or read drifts the boundary between in-app code and the daemon contract — so we pin the rule explicitly (#279):
+Picking the wrong surface for a mutation or read drifts the boundary between in-app code and the daemon contract — so we pin the rule explicitly:
 
 - **RSC reads → DAL directly.** Server Components import from `src/lib/dal.ts`. No HTTP hop, no route handler, no server action.
 - **In-app form mutations → server actions in `src/app/actions/`.** Anything called from a `<form action={…}>` or button in our own pages (workspace/team/pricing settings, sign-out, etc.) belongs here. Re-verify the caller's role on the server — JSX gating is not a security boundary (`pricing.ts`, `workspace.ts`).
-- **External callers → route handlers in `src/app/api/`.** "External" means anything that is not one of our own RSCs/forms: the budi daemon, the browser-side reporting APIs, our own client-side polling code. The versioned daemon contract lives under `/api/v1/*` (`ingest`, `ingest/status`, `pricing/active`, `whoami`) — bump the major when the wire shape changes; ADR-0083 §7 in the main repo is the source of truth. Unversioned local utilities sit at `/api/<name>` (`csp-report`, `freshness`).
+- **External callers → route handlers in `src/app/api/`.** "External" means anything that is not one of our own RSCs/forms: the budi daemon, the browser-side reporting APIs, our own client-side polling code. The versioned daemon contract lives under `/api/v1/*` (`ingest`, `ingest/status`, `pricing/active`, `whoami`) — bump the major when the wire shape changes; the daemon sync contract in the main repo is the source of truth. Unversioned local utilities sit at `/api/<name>` (`csp-report`, `freshness`).
 - **Fixed-URL protocol callbacks are the only exception** to "route handlers live under `/api/`". Supabase's OAuth round-trip lands on `/auth/callback`, so `src/app/auth/callback/route.ts` stays where the provider expects it.
 
 If a new file would violate this rule, move it before merging — don't bend the rule to fit a special case.
 
 ## Dev notes
 
-- **Read the privacy contract before adding fields**: every new column on an ingest table must be justified against ADR-0083. If it's a prompt, a file path, an email, or a raw payload, it does not belong here — stop and push back.
+- **Read the privacy contract before adding fields**: every new column on an ingest table must be justified against the privacy contract. If it's a prompt, a file path, an email, or a raw payload, it does not belong here — stop and push back.
 - **The cloud is optional**: users can run budi forever without it. Do not design features that silently require cloud sync.
 - **Idempotency matters**: all ingest handlers must be safe to retry. Deterministic keys, UPSERT, no side effects outside the transaction.
 - **Admin client vs RLS**: the dashboard reads via the service-role admin client and gates manager/member visibility in `src/lib/dal.ts` (see `getVisibleDeviceIds` and the `user.role === "manager"` branches). RLS is enabled on the ingest tables as defense in depth, but the dashboard does not rely on it — add the same JS-side scoping whenever you add a new query.
@@ -143,11 +146,11 @@ If a new file would violate this rule, move it before merging — don't bend the
 - **Lockfile**: commit `package-lock.json`. Deploys must be reproducible.
 - **Run formatter and linter before every commit and push**: CI runs both `npm run format:check` (prettier) and `npm run lint` (eslint) and fails the PR on any drift. Before committing, run `npm run format` (or `npx prettier --write <files>`) and `npm run lint` to catch issues locally. Re-stage after formatting. If you've already committed, add a follow-up `style:` commit rather than amending.
 - **Deployment**: Vercel for the app; GitHub Actions for the database. Production environment variables are set in the Vercel dashboard; local uses `.env.local`. Never commit real Supabase service-role keys.
-- **Migrations ship via CI, not by hand**: `.github/workflows/db-push.yml` runs `supabase db push --include-all` against the linked production project on every push to `main` that touches `supabase/migrations/**`. PRs that add a migration are dry-run twice: against a fresh Postgres in `.github/workflows/ci.yml` (catches syntax/dependency errors) and against the live prod schema in `.github/workflows/db-shadow.yml` (catches prod-specific drift — see the 2026-05-15 incident, where migration 003 was recorded as applied on prod but its DDL never ran, and that latent drift broke migration 025 on merge). Do **not** apply migrations through the Supabase SQL editor — that re-introduces drift of the same shape (#92/#94). If you must hand-apply (incident recovery), run `supabase migration repair` afterwards so `supabase migration list` shows `Local == Remote` again. Required GitHub Actions secrets: `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `SUPABASE_PROJECT_REF`.
+- **Migrations ship via CI, not by hand**: `.github/workflows/db-push.yml` runs `supabase db push --include-all` against the linked production project on every push to `main` that touches `supabase/migrations/**`. PRs that add a migration are dry-run twice: against a fresh Postgres in `.github/workflows/ci.yml` (catches syntax/dependency errors) and against the live prod schema in `.github/workflows/db-shadow.yml` (catches prod-specific drift — latent drift where a migration is recorded as applied but its DDL never ran breaks future migrations on merge). Do **not** apply migrations through the Supabase SQL editor — that re-introduces drift of the same shape. If you must hand-apply (incident recovery), run `supabase migration repair` afterwards so `supabase migration list` shows `Local == Remote` again. Required GitHub Actions secrets: `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `SUPABASE_PROJECT_REF`.
 
-- **Schema and code renames ship in separate PRs, schema first**: a column rename in one commit alongside code that already reads the new name leaves prod broken for the gap between Vercel deploy and `db-push` completion. Always: (PR 1) additive migration that exposes the new name _and_ keeps the old name working (view, generated column, or compat shim); (PR 2) code switches to the new name; (PR 3) drop the old name. The 2026-05-15 incident hit because `db-push` failed mid-rename and Vercel deployed the renamed-code half anyway — every authenticated request hit a column that no longer existed on prod.
-- **PK rebuilds rebuild on an empty table** (incident: 2026-05-22): `db-shadow.yml` is `--schema-only`, so any migration whose correctness depends on data shape can pass the dry-run and still fail in prod. The recurring shape is dropping a discriminator column from a composite PK: after the column is gone, real rows that previously differed only by that column collide on the new key. Pattern: aggregate into a temp table, `DROP CONSTRAINT pkey`, `TRUNCATE`, drop the column, `ADD CONSTRAINT pkey` (against the now-empty table), then backfill from the temp. **`ADD CONSTRAINT pkey` must come _after_ `TRUNCATE`** — the 2026-05-22 incident hit because the order was reversed, migration 040 died on a duplicate key in prod, and that blocked 041–043 (the `effort` column for #346), causing every `/v1/ingest` POST to 500 with `PGRST204` until the migration was repaired.
-- **New `public.*` tables must bake in explicit GRANTs** (#306): Supabase is flipping the Data API default on **2026-10-30** — after that, any new table in the `public` schema is invisible to `supabase-js`, PostgREST (`/rest/v1/`) and GraphQL (`/graphql/v1/`) until grants are issued (PostgREST returns `42501`). Existing tables keep their current grants — this is forward-only. Every new `CREATE TABLE public.<table>` migration must include the boilerplate below (drop the verbs the table doesn't need), plus `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` and policies if the table is reachable from end users:
+- **Schema and code renames ship in separate PRs, schema first**: a column rename in one commit alongside code that already reads the new name leaves prod broken for the gap between Vercel deploy and `db-push` completion. Always: (PR 1) additive migration that exposes the new name _and_ keeps the old name working (view, generated column, or compat shim); (PR 2) code switches to the new name; (PR 3) drop the old name. If `db-push` fails mid-rename and Vercel deploys the renamed-code half, every authenticated request hits a column that no longer exists on prod.
+- **PK rebuilds rebuild on an empty table**: `db-shadow.yml` is `--schema-only`, so any migration whose correctness depends on data shape can pass the dry-run and still fail in prod. The recurring shape is dropping a discriminator column from a composite PK: after the column is gone, real rows that previously differed only by that column collide on the new key. Pattern: aggregate into a temp table, `DROP CONSTRAINT pkey`, `TRUNCATE`, drop the column, `ADD CONSTRAINT pkey` (against the now-empty table), then backfill from the temp. **`ADD CONSTRAINT pkey` must come _after_ `TRUNCATE`** — reversing the order causes the migration to die on a duplicate key in prod, blocking all subsequent migrations and causing every `/v1/ingest` POST to 500 with `PGRST204` until the migration is repaired.
+- **New `public.*` tables must bake in explicit GRANTs**: Supabase is flipping the Data API default on **2026-10-30** — after that, any new table in the `public` schema is invisible to `supabase-js`, PostgREST (`/rest/v1/`) and GraphQL (`/graphql/v1/`) until grants are issued (PostgREST returns `42501`). Existing tables keep their current grants — this is forward-only. Every new `CREATE TABLE public.<table>` migration must include the boilerplate below (drop the verbs the table doesn't need), plus `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` and policies if the table is reachable from end users:
 
   ```sql
   grant select on public.<table> to anon;

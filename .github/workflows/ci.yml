@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   # Each lint/format/type/test gate is its own job so branch protection can
-  # require them independently (#290). `fail-fast: false` means a single
+  # require them independently. `fail-fast: false` means a single
   # failure doesn't cancel the others — reviewers see every problem at once.
   checks:
     name: ${{ matrix.name }}
@@ -50,7 +50,7 @@ jobs:
         run: npm ci
 
       - name: Run ${{ matrix.name }}
-        # Coverage baseline established in #281. The summary is printed for
+        # The summary is printed for
         # visibility; coverage is not yet a hard fail-gate beyond the floor
         # configured in vitest.config.ts.
         run: npm run ${{ matrix.command }}
@@ -105,7 +105,7 @@ jobs:
         # Real Supabase projects ship with the `auth` schema and `auth.uid()`
         # provided by GoTrue. The migrations reference both, so stub them here
         # so we can dry-run the SQL on a vanilla Postgres and catch syntax /
-        # dependency errors before they reach prod (#94).
+        # dependency errors before they reach prod.
         run: |
           psql -v ON_ERROR_STOP=1 <<'SQL'
           CREATE SCHEMA IF NOT EXISTS auth;
@@ -121,8 +121,30 @@ jobs:
             psql -v ON_ERROR_STOP=1 -f "$f"
           done
 
-      - name: Check public.* tables include GRANTs (#306)
+      - name: Check public.* tables include GRANTs
         # Supabase flips the Data API default on 2026-10-30; new public-schema
         # tables become invisible to supabase-js/PostgREST/GraphQL without
         # explicit grants. See SOUL.md and supabase/check-grants.sh.
         run: bash supabase/check-grants.sh
+
+  no-ticket-refs:
+    name: no ticket/ADR refs in source
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Lint for issue-number and ADR-section references
+        run: |
+          matches=$(grep -rnE '(#[0-9]{2,4}|ADR-[0-9]+ §)' \
+            --include='*.ts' --include='*.tsx' --include='*.sh' \
+            --include='*.yml' --include='*.mjs' \
+            src/ .github/ supabase/ vitest.config.ts next.config.ts \
+            | grep -viE '"#[0-9a-fA-F]{3,8}"' \
+            || true)
+
+          if [ -n "$matches" ]; then
+            echo "::error::Found issue-number or ADR-section references in source:"
+            echo "$matches"
+            exit 1
+          fi

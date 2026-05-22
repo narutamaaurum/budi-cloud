@@ -11,7 +11,7 @@ import {
 } from "@/lib/cost-lens";
 
 /**
- * Effective | List toggle for the Overview cost chart (#235). Mirrors the
+ * Effective | List toggle for the Overview cost chart. Mirrors the
  * URL+localStorage pattern used by `UnitsSelector` and `PeriodSelector` so
  * the choice round-trips through links, bookmarks, and the back/forward
  * stack while still surviving a bare-URL reload via localStorage hydration.

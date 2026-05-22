@@ -7,7 +7,7 @@ import {
   rateLimitResponse,
 } from "@/lib/rate-limit";
 
-// #179: status endpoint runs three Supabase queries per call and echoes
+// Status endpoint runs three Supabase queries per call and echoes
 // `last_seen` / record counts, so cap polling well below the ingest rate.
 const RATE_LIMIT = { limit: 30, windowSeconds: 60 } as const;
 
@@ -16,12 +16,12 @@ const RATE_LIMIT = { limit: 30, windowSeconds: 60 } as const;
  *
  * Returns current watermark and sync health for the authenticated device.
  * Auth: Authorization: Bearer budi_<key>
- * Per ADR-0083 §7.
+ * Part of the daemon sync contract.
  */
 export async function GET(request: NextRequest) {
   const supabase = createAdminClient();
 
-  // --- Pre-auth IP rate limit (#179) ---
+  // --- Pre-auth IP rate limit ---
   const ipLimit = await rateLimit(
     `ingest_status:ip:${clientIp(request.headers)}`,
     RATE_LIMIT
@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // --- Per-key rate limit (#179) ---
+  // --- Per-key rate limit ---
   const keyLimit = await rateLimit(
     `ingest_status:key:${hashKey(apiKey)}`,
     RATE_LIMIT
@@ -56,7 +56,7 @@ export async function GET(request: NextRequest) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // #274: defense-in-depth — a stale `users` row pointing at a deleted org
+  // Defense-in-depth — a stale `users` row pointing at a deleted org
   // must not keep authenticating status polls. `deleteWorkspace` already
   // wipes the user row, but a partial cascade shouldn't leak a "ready" badge
   // from a dead org.

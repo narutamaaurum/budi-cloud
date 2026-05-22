@@ -1,5 +1,5 @@
 /**
- * Content-Security-Policy builder used by the proxy (#180).
+ * Content-Security-Policy builder used by the proxy.
  *
  * Strategy: nonce + 'strict-dynamic' for scripts. Per-request nonce means CSP
  * has to be set in the proxy (not in `next.config.ts`). Next.js automatically
@@ -63,8 +63,8 @@ export function buildCsp(nonce: string): string {
 }
 
 export function isReportOnly(): boolean {
-  // Default to report-only (issue #180 recommends one release in
-  // report-only before flipping to enforcing).
+  // Default to report-only (recommended to run one release in report-only
+  // before flipping to enforcing).
   const v = process.env.CSP_REPORT_ONLY;
   if (v === undefined) return true;
   return !["0", "false", "no", "off"].includes(v.toLowerCase());

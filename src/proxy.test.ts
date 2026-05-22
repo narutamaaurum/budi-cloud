@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
 
 /**
- * #180: end-to-end smoke test for the per-request CSP. Confirms the proxy
+ * End-to-end smoke test for the per-request CSP. Confirms the proxy
  * stamps a CSP header (with nonce, frame-ancestors, no 'unsafe-eval') on
  * `/dashboard` and `/login` responses — the two surfaces called out in the
  * issue. Supabase auth is mocked: the proxy's only job here is the
@@ -32,7 +32,7 @@ async function callProxy(url: string) {
   return proxy(req);
 }
 
-describe("proxy — CSP wiring (#180)", () => {
+describe("proxy — CSP wiring", () => {
   it("stamps CSP-Report-Only with a nonce on /login by default", async () => {
     const res = await callProxy("http://localhost:3000/login");
 

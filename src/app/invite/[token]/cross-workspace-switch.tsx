@@ -5,7 +5,7 @@ import { clsx } from "clsx";
 import { switchWorkspace } from "@/app/actions/workspace";
 
 /**
- * Cross-workspace switch panel for `/invite/[token]` (#72).
+ * Cross-workspace switch panel for `/invite/[token]`.
  *
  * Shown when an authenticated user clicks an invite for a workspace other
  * than the one they currently belong to. Replaces the old dead-end

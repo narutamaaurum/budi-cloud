@@ -11,11 +11,11 @@ const DEFAULT_WORKSPACE_NAME = "Your workspace";
  * Create a default workspace ("Your workspace") and link the user to it as
  * manager. The workspace has no special flags — it's identical to one the
  * user would create themselves through settings, so rename/delete/invite all
- * work the same (issue #314).
+ * work the same.
  *
  * Callers must ensure the user is not arriving via an invite link; in that
  * case the invite page assigns the workspace instead and short-circuiting here
- * would silently break the invite (issue #62).
+ * would silently break the invite.
  */
 async function createDefaultWorkspace(
   admin: SupabaseClient,
@@ -40,7 +40,7 @@ async function createDefaultWorkspace(
  * by `buildAuthCallbackUrl` on the login page. When `next` points at an
  * invite link, this handler must NOT auto-provision a workspace: the invite
  * page is responsible for joining the user to the inviter's workspace. Creating
- * one here first would silently break the invite (issue #62).
+ * one here first would silently break the invite.
  */
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
@@ -108,7 +108,7 @@ export async function GET(request: Request) {
     }
 
     // Auto-provision a default workspace so first-time users skip the
-    // workspace-creation step entirely (issue #314).
+    // workspace-creation step entirely.
     const { error: workspaceError } = await createDefaultWorkspace(
       admin,
       user.id
@@ -140,7 +140,7 @@ export async function GET(request: Request) {
 
   // If user has no workspace, send them to the invite page when they came via
   // one — otherwise auto-provision a default workspace so they never end up
-  // stranded on a setup screen (issue #314).
+  // stranded on a setup screen.
   if (!existingUser.workspace_id) {
     if (cameFromInvite) {
       return NextResponse.redirect(`${origin}${next}`);

@@ -123,7 +123,7 @@ export async function deleteWorkspace(
   // The cascade runs server-side in a single transaction
   // (`delete_workspace_cascade` in migration 025). Doing it in SQL avoids the
   // original bug where six independent `supabase.from(...).delete()` calls
-  // swallowed FK violations and left the workspace half-deleted (#276):
+  // swallowed FK violations and left the workspace half-deleted:
   // supabase-js returns `{ data, error }` instead of throwing, so any
   // unchecked statement is a silent failure. Surface the RPC error to the UI
   // rather than redirecting on it.
@@ -179,7 +179,7 @@ export async function leaveWorkspace(): Promise<{ error: string } | void> {
 
   // Per-table deletes here (rather than an RPC) because the surface is small
   // and bounded to the caller's own devices — but we still have to check
-  // `{ error }` on every statement. The original implementation in #276
+  // `{ error }` on every statement. The original implementation
   // didn't, and that's what let `deleteWorkspace` look successful while
   // FK-violating against the price-list tables. Apply the same discipline
   // here so a future column referencing `users(id)` doesn't repeat the bug
@@ -225,7 +225,7 @@ export async function leaveWorkspace(): Promise<{ error: string } | void> {
 /**
  * Member-only: switch the caller from their current workspace to the one an
  * invite token belongs to. The opt-in alternative to the dead-end "Already
- * in a Workspace" screen on `/invite/[token]` (#72).
+ * in a Workspace" screen on `/invite/[token]`.
  *
  * Devices, daily rollups, and session summaries are keyed off `user_id`
  * (transitively through `devices`), so flipping `users.workspace_id` is

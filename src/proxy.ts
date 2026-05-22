@@ -12,7 +12,7 @@ import {
  *
  * Refreshes the Supabase auth session on every navigation, protects
  * /dashboard/* routes from unauthenticated users, and stamps a per-request
- * Content-Security-Policy with a nonce (#180).
+ * Content-Security-Policy with a nonce.
  */
 export async function proxy(request: NextRequest) {
   // CSP nonce is generated per request so 'strict-dynamic' can pin script

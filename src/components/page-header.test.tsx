@@ -3,7 +3,7 @@ import { PageHeader } from "@/components/page-header";
 import { collectClassNames } from "@/test-utils/page-tree";
 
 describe("PageHeader", () => {
-  it("stacks below sm: and switches to a horizontal layout at sm — keeps the title + toolbar from sharing one ~470px row on a 375px phone (#117, #260)", () => {
+  it("stacks below sm: and switches to a horizontal layout at sm — keeps the title + toolbar from sharing one ~470px row on a 375px phone", () => {
     const node = PageHeader({ title: "Overview", children: null });
     const classes = collectClassNames(node);
     const stacked = classes.find(

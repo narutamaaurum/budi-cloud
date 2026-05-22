@@ -24,7 +24,7 @@ const COLUMNS: ResponsiveColumn<Row>[] = [
 ];
 
 describe("ResponsiveTable", () => {
-  it("owns the desktop/mobile split — emits a sm: table and a sm:hidden card list so a 390px viewport gets the stacked layout (#270 gap 2)", () => {
+  it("owns the desktop/mobile split — emits a sm: table and a sm:hidden card list so a 390px viewport gets the stacked layout", () => {
     const tree = ResponsiveTable({
       columns: COLUMNS,
       rows: ROWS,
@@ -38,7 +38,7 @@ describe("ResponsiveTable", () => {
     expect(classes).toContain("divide-y divide-border-dim text-sm sm:hidden");
   });
 
-  it("defaults the outer wrapper to `min-w-0 sm:overflow-x-auto` so the next call site can't reintroduce the desktop overflow from #257 (#270 gap 3)", () => {
+  it("defaults the outer wrapper to `min-w-0 sm:overflow-x-auto` so the next call site can't reintroduce the desktop overflow", () => {
     const tree = ResponsiveTable({
       columns: COLUMNS,
       rows: ROWS,

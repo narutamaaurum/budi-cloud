@@ -1,8 +1,8 @@
 /**
  * Shared time-window contract across the cloud dashboard.
  *
- * Aligned with the local-developer `1d` / `7d` / `30d` windows used by
- * `budi stats` and the Claude Code statusline, per ADR-0088 §7. Keeping the
+ * Matching the local Budi time-window presets: the `1d` / `7d` / `30d` windows
+ * used by `budi stats` and the Claude Code statusline. Keeping the
  * periods, their order, and the default in one module means the dashboard,
  * tests, and any future server-side code all tell the same story.
  *

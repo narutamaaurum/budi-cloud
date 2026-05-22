@@ -7,7 +7,7 @@ import {
   rateLimitResponse,
 } from "@/lib/rate-limit";
 
-// #234: daemon polls this endpoint to mirror the team's negotiated pricing so
+// Daemon polls this endpoint to mirror the team's negotiated pricing so
 // the local recalc keeps matching cloud math. 60/min/key tracks the ingest cap
 // — a healthy daemon polls every few minutes, retries on top.
 const RATE_LIMIT = { limit: 60, windowSeconds: 60 } as const;
@@ -81,10 +81,10 @@ function parseSinceVersion(request: NextRequest): number | null {
  * Response (401): { error: "Unauthorized" } — daemon pauses pricing polling
  * Response (429): rate-limited
  *
- * Issue: siropkin/budi-cloud#234. Design: ADR-0094 §6.
+ * Ingested cost is immutable; effective cost is rewritten by the team price list.
  */
 export async function GET(request: NextRequest) {
-  // --- Pre-auth IP rate limit (#179 pattern) ---
+  // --- Pre-auth IP rate limit ---
   const ipLimit = await rateLimit(
     `pricing-active:ip:${clientIp(request.headers)}`,
     RATE_LIMIT

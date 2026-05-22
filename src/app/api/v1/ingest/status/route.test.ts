@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 /**
- * #182: `/v1/ingest/status` must not leak whether a device_id exists
+ * `/v1/ingest/status` must not leak whether a device_id exists
  * in another workspace. Both "no such device anywhere" and "device belongs
  * to another workspace" must return identical responses (status + body).
  */
@@ -20,7 +20,7 @@ class FakeSupabase {
     return new FakeQuery(this.tables.get(table)!);
   }
 
-  // #179: route handler hits `rate_limit_check` before/after auth. Return
+  // Route handler hits `rate_limit_check` before/after auth. Return
   // permissive results — these tests cover the 401-vs-404 distinction, not
   // the limiter, which is exercised in src/lib/rate-limit.test.ts.
   async rpc(_name: string, _args: unknown) {
@@ -134,7 +134,7 @@ async function callStatus(deviceId: string | null, key = callerKey) {
   return GET(req as unknown as Parameters<typeof GET>[0]);
 }
 
-describe("GET /v1/ingest/status (#182)", () => {
+describe("GET /v1/ingest/status", () => {
   it("returns 401 without a Bearer token", async () => {
     const { GET } = await import("./route");
     const req = new Request("http://localhost/v1/ingest/status");
@@ -184,7 +184,7 @@ describe("GET /v1/ingest/status (#182)", () => {
   });
 
   it("returns identical 404 for unknown device and foreign-workspace device", async () => {
-    // Regression for #182: distinguishing these two cases lets a holder
+    // Regression: distinguishing these two cases lets a holder
     // of any valid API key probe the global devices table for existence.
     seedCaller();
     fake.seed("users", [
@@ -210,7 +210,7 @@ describe("GET /v1/ingest/status (#182)", () => {
     expect(unknownBody).toEqual(foreignBody);
   });
 
-  it("returns 401 when the caller's org was deleted (#274)", async () => {
+  it("returns 401 when the caller's org was deleted", async () => {
     // Defense-in-depth for the orphan-key case: a stale users row pointing
     // at a vanished org must not keep the `status` endpoint reporting a
     // happy watermark. The local daemon needs an unambiguous 401 to flip

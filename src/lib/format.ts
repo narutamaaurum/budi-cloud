@@ -12,7 +12,7 @@ export function fmtCost(cents: number): string {
 }
 
 /**
- * Detail-table cost-cell tooltip text (#733). Returns `undefined` when
+ * Detail-table cost-cell tooltip text. Returns `undefined` when
  * effective equals ingested (no team pricing applied to this row) so the
  * caller can drop the `title` attribute entirely — a `title=""` would render
  * an empty hover bubble in some browsers. We tolerate tiny rounding drift:
@@ -42,7 +42,7 @@ export function fmtNum(n: number): string {
  * Format a session duration. Falls back to `ended_at - started_at` when
  * `duration_ms` is null because the daemon doesn't populate that column for
  * `claude_code` / `codex` sessions — without the fallback, every row in the
- * dashboard renders "-" despite both timestamps being reliable post-#14 (#88).
+ * dashboard renders "-" despite both timestamps being reliable.
  */
 export function formatDuration(
   durationMs: number | null | undefined,
@@ -83,7 +83,7 @@ export function repoName(repoId: string | null): string {
   // For URL-like git remotes ("host.tld/owner/repo[/...]") drop the host so
   // the discriminating "owner/repo" survives the chart's narrow label column;
   // a length-based slice would otherwise keep "github.com/o..." for every
-  // row and erase what differentiates them (#121).
+  // row and erase what differentiates them.
   const hostOwnerRepo = repoId.match(/^[^/\s]+\.[a-z]{2,}\/(.+)$/i);
   if (hostOwnerRepo) return hostOwnerRepo[1];
   if (repoId.length > 16) return repoId.slice(0, 12) + "...";
@@ -94,7 +94,7 @@ export function repoName(repoId: string | null): string {
  * Format a model name for display. When a `displayMap` (wire-pattern →
  * human-readable name) from the `model_aliases` table is provided, the
  * function resolves through the alias first — unifying the display with the
- * pricing engine's model normalization (#360). Falls back to stripping the
+ * pricing engine's model normalization. Falls back to stripping the
  * `-YYYYMMDD` date suffix when no alias matches.
  */
 export function formatModelName(
@@ -110,7 +110,7 @@ export function formatModelName(
 }
 
 /**
- * Display label for a `provider` value (#168).
+ * Display label for a `provider` value.
  *
  * The cloud schema treats `provider` as an opaque string so new providers can
  * land on the dashboard without a migration, but the daemon ships them as
@@ -178,7 +178,7 @@ export function formatEffort(effort: string | null | undefined): string {
 }
 
 /**
- * Period-over-period delta for the Overview headline cards (#150).
+ * Period-over-period delta for the Overview headline cards.
  *
  * Returns the percentage change of `current` vs `previous` along with a
  * pre-formatted label. We can't render `+Inf%` when the previous window had

@@ -2,18 +2,18 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { extractText } from "@/test-utils/page-tree";
 
 /**
- * Page-level coverage for `/dashboard/sessions/[id]` (#99 + #112).
+ * Page-level coverage for `/dashboard/sessions/[id]`.
  *
  * Locks in:
  *   1. Smoke — populated `getSessionDetail` renders the back link and
- *      summary fields. The Session Vitals card was removed in #141 because
+ *      summary fields. The Session Vitals card was removed because
  *      the daemon never emitted vitals to the cloud; this test no longer
  *      asserts that surface.
  *   2. Empty — a missing `device` query param 404s rather than silently
  *      guessing (the composite PK requires both halves).
  *   3. Loading — there's no Suspense on this page; instead we pin the
  *      back-link round-trip contract that survives the loading→detail→back
- *      navigation (#101).
+ *      navigation.
  *   4. Error — DAL faults propagate so the framework error boundary fires.
  */
 
@@ -150,14 +150,14 @@ function findSessionsBackHref(node: unknown): string | null {
 }
 
 describe("dashboard/sessions/[id] /page", () => {
-  it("smoke: renders the back link and the two-section detail (Context + Activity), Session Health hidden when all vitals NULL (#369)", async () => {
+  it("smoke: renders the back link and the two-section detail (Context + Activity), Session Health hidden when all vitals NULL", async () => {
     const node = await render();
     expect(node).toBeTruthy();
     const text = extractText(node);
     expect(text).toContain("← Sessions");
     expect(text).toContain("Context");
     expect(text).toContain("Activity");
-    // When all vital_* states are NULL (pre-#887 daemon data), the Session
+    // When all vital_* states are NULL (pre-vitals daemon data), the Session
     // Health card is hidden entirely.
     expect(text).not.toContain("Session Health");
     for (const label of [
@@ -183,7 +183,7 @@ describe("dashboard/sessions/[id] /page", () => {
     expect(text).not.toContain("claude-opus-4-7-20260101");
   });
 
-  it("hides the Member field for non-manager (member) viewers (#138)", async () => {
+  it("hides the Member field for non-manager (member) viewers", async () => {
     // Members only see their own sessions, so attribution would be a constant
     // restating their own name. Suppress it to keep the card focused.
     dal.getCurrentUser.mockResolvedValue(MEMBER);
@@ -196,7 +196,7 @@ describe("dashboard/sessions/[id] /page", () => {
     expect(text).toContain("Activity");
   });
 
-  it("renders a dash for the Model field when the daemon didn't send one (#140)", async () => {
+  it("renders a dash for the Model field when the daemon didn't send one", async () => {
     // Older daemons (< 8.3.16) never emit `primary_model`, so `main_model`
     // lands NULL. The detail page must render a placeholder rather than
     // collapse the field — pair the field's null-handling with the list.
@@ -207,7 +207,7 @@ describe("dashboard/sessions/[id] /page", () => {
     expect(text).not.toContain("claude-opus-4-7");
   });
 
-  it("groups detail fields so each section's pair on a row reads as a phrase (#137, #140, #203 follow-up)", async () => {
+  it("groups detail fields so each section's pair on a row reads as a phrase", async () => {
     // The page splits into two sections; each is a 2-col grid that renders
     // fields in document order. Pin the order so the pair groupings a
     // viewer reads as a single phrase don't silently drift:
@@ -245,7 +245,7 @@ describe("dashboard/sessions/[id] /page", () => {
     }
   });
 
-  it("renders the session via session_id-only lookup when `?device=` is missing (#202 deep-link)", async () => {
+  it("renders the session via session_id-only lookup when `?device=` is missing", async () => {
     // Deep-linked session URLs pasted from chat / a ticket typically lack
     // the `?device=` half of the composite PK. The page must still resolve
     // the row by walking the viewer's visible devices, so a manager
@@ -263,17 +263,17 @@ describe("dashboard/sessions/[id] /page", () => {
     expect(dal.getSessionDetail).not.toHaveBeenCalled();
   });
 
-  it("404s on deep-link when the session_id resolves to nothing in the viewer's scope (#202)", async () => {
+  it("404s on deep-link when the session_id resolves to nothing in the viewer's scope", async () => {
     // A session that doesn't exist OR isn't visible to the viewer collapses
     // into the same not-found shape so the URL parameter can't be used to
-    // probe foreign-workspace session existence (ADR-0083 §6).
+    // probe foreign-workspace session existence (managers see the full workspace; members see only their own data).
     dal.getSessionDetailBySessionId.mockResolvedValue(null);
     await expect(render("sess_v", {})).rejects.toThrow("__NOT_FOUND__");
     expect(notFoundMock).toHaveBeenCalled();
   });
 
   it("empty: 404s for a session not visible to the viewer (DAL returns null)", async () => {
-    // Per ADR-0083 §6: a foreign-workspace session collapses with not-found rather
+    // Managers see the full workspace; members see only their own data. A foreign-workspace session collapses with not-found rather
     // than leaking existence. The page-level contract for that is `notFound()`.
     dal.getSessionDetail.mockResolvedValue(null);
     await expect(render()).rejects.toThrow("__NOT_FOUND__");
@@ -282,7 +282,7 @@ describe("dashboard/sessions/[id] /page", () => {
 
   it("loading: round-trips list-page filters onto the back link so loading→detail→back preserves state", async () => {
     // The page has no Suspense of its own — instead, the load-aware contract
-    // is that filters survive the round-trip (#101). Pin it here since this
+    // is that filters survive the round-trip. Pin it here since this
     // is the loading-state behavior users actually see.
     const node = await render("sess_v", {
       device: "dev_ivan",
@@ -310,8 +310,8 @@ describe("dashboard/sessions/[id] /page", () => {
     expect(node).toBeNull();
   });
 
-  it("renders the canonical provider key as a display label so users never see the snake_case wire value (#168)", async () => {
-    // Copilot Chat lands on the dashboard via 8.4 (siropkin/budi#665) without a
+  it("renders the canonical provider key as a display label so users never see the snake_case wire value", async () => {
+    // Copilot Chat lands on the dashboard via daemon 8.4 without a
     // schema change — the polish ticket is making the raw `copilot_chat`
     // render as "Copilot Chat" wherever the field is read.
     dal.getSessionDetail.mockResolvedValue({
@@ -324,8 +324,8 @@ describe("dashboard/sessions/[id] /page", () => {
     expect(text).not.toContain("copilot_chat");
   });
 
-  it("renders the session title as the primary handle when present (#256)", async () => {
-    // v8.5.0+ daemons (siropkin/budi#779) populate session_summaries.title
+  it("renders the session title as the primary handle when present", async () => {
+    // v8.5.0+ daemons populate session_summaries.title
     // from the parser's session_title tag. For jetbrains rows that's the
     // IntelliJ project name (`Verkada-Web`); for unresolved fallback rows
     // it's the session-type label (`chat-agent`). The detail page promotes
@@ -341,7 +341,7 @@ describe("dashboard/sessions/[id] /page", () => {
     expect(text).toContain("sess_v");
   });
 
-  it("falls back to the session hash as the header when title is null (#256)", async () => {
+  it("falls back to the session hash as the header when title is null", async () => {
     // Pre-8.5.0 sessions (and Cursor / Claude Code rows that don't emit a
     // title) keep the legacy `Session <hash>` header. Pin it so a refactor
     // that drops the null branch doesn't blank the header.
@@ -351,7 +351,7 @@ describe("dashboard/sessions/[id] /page", () => {
     expect(text).toContain("sess_v");
   });
 
-  it("annotates output-only sessions so a `0` input-token count reads as a known May-2026+ Copilot Chat state, not missing data (#168)", async () => {
+  it("annotates output-only sessions so a `0` input-token count reads as a known May-2026+ Copilot Chat state, not missing data", async () => {
     dal.getSessionDetail.mockResolvedValue({
       ...SESSION,
       provider: "copilot_chat",
@@ -363,7 +363,7 @@ describe("dashboard/sessions/[id] /page", () => {
     expect(text).toContain("output-only");
   });
 
-  it("renders end_reason and composer_mode when populated (#361)", async () => {
+  it("renders end_reason and composer_mode when populated", async () => {
     dal.getSessionDetail.mockResolvedValue({
       ...SESSION,
       end_reason: "context_exhausted",
@@ -377,14 +377,14 @@ describe("dashboard/sessions/[id] /page", () => {
     expect(text).toContain("Agent");
   });
 
-  it("renders a dash for end_reason and composer_mode when null (#361)", async () => {
+  it("renders a dash for end_reason and composer_mode when null", async () => {
     const node = await render();
     const text = extractText(node);
     expect(text).toContain("End Reason");
     expect(text).toContain("Composer");
   });
 
-  it("renders agent_version when populated (#356)", async () => {
+  it("renders agent_version when populated", async () => {
     dal.getSessionDetail.mockResolvedValue({
       ...SESSION,
       agent_version: "1.0.31",
@@ -395,13 +395,13 @@ describe("dashboard/sessions/[id] /page", () => {
     expect(text).toContain("1.0.31");
   });
 
-  it("renders a dash for agent_version when null (#356)", async () => {
+  it("renders a dash for agent_version when null", async () => {
     const node = await render();
     const text = extractText(node);
     expect(text).toContain("Agent Version");
   });
 
-  it("renders the Session Health card when at least one vital state is populated (#369)", async () => {
+  it("renders the Session Health card when at least one vital state is populated", async () => {
     dal.getSessionDetail.mockResolvedValue({
       ...SESSION,
       vital_context_drag_state: "green",
@@ -427,7 +427,7 @@ describe("dashboard/sessions/[id] /page", () => {
     expect(text).toContain("0.98x");
   });
 
-  it("shows N/A for individual vitals that are null while others are populated (#369)", async () => {
+  it("shows N/A for individual vitals that are null while others are populated", async () => {
     dal.getSessionDetail.mockResolvedValue({
       ...SESSION,
       vital_context_drag_state: "green",

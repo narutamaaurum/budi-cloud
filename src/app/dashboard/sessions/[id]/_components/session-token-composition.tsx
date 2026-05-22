@@ -1,19 +1,19 @@
 import { fmtNum } from "@/lib/format";
 
 /**
- * Per-session input-vs-output token bar (#215). Renders inside the Activity
+ * Per-session input-vs-output token bar. Renders inside the Activity
  * card on `/dashboard/sessions/<id>` so a viewer answers "was this session
  * read-heavy or generation-heavy?" without doing the math themselves.
  *
  * Output-only sessions (input = 0, output > 0) — the May-2026+ VS Code
- * Copilot Chat shape per ADR-0092 §2.3 v3 — collapse to a single full-width
+ * Copilot Chat shape (input_tokens = 0, output_tokens > 0) — collapse to a single full-width
  * Output segment annotated with the same `(output-only)` label the Tokens
  * field already uses, so the breakdown and the tabular row agree.
  *
  * Empty sessions (both 0) return null rather than rendering a 0-width bar
  * that reads as a broken element. Cache tokens are intentionally absent —
  * the column lives on `daily_rollups` but not on `session_summaries`
- * (see #215 "Out of scope").
+ * (out of scope for session-level breakdowns).
  */
 export function SessionTokenComposition({
   inputTokens,

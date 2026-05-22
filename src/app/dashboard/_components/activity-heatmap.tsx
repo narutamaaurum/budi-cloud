@@ -29,11 +29,11 @@ const DAY_ROW_TO_PG_DOW = [1, 2, 3, 4, 5, 6, 0];
 const WEEK_STARTS_ON = 1;
 
 // Match the Daily Activity chart's `ResponsiveContainer height={300}` so the
-// two cards on the Overview line up vertically (#150).
+// two cards on the Overview line up vertically.
 const HEATMAP_HEIGHT = 300;
 
 // Calendar cells are fixed squares (GitHub-style) rather than flexing to fill
-// the card, so 30d / All windows don't stretch into wide rectangles (#170).
+// the card, so 30d / All windows don't stretch into wide rectangles.
 // Sized to fit 7 rows + gaps + header + legend within HEATMAP_HEIGHT.
 const CALENDAR_CELL_SIZE = "1.75rem";
 
@@ -72,7 +72,7 @@ function HourlyHeatmap({ data, unit }: { data: HourlyDatum[]; unit: Unit }) {
     d ? (unit === "tokens" ? d.session_count : d.cost_cents) : 0;
 
   // Default-scroll narrow viewports to the busiest hour so users on phones
-  // don't see only midnight–noon by accident (#173). Computed across the full
+  // don't see only midnight–noon by accident. Computed across the full
   // 7×24 grid so a quiet evening doesn't pull focus away from a loud morning.
   const busiestHour = (() => {
     const totals = new Array<number>(24).fill(0);
@@ -188,7 +188,7 @@ function HourlyHeatmap({ data, unit }: { data: HourlyDatum[]; unit: Unit }) {
         </div>
       </div>
       {/* Right-edge fade hints at horizontal scroll on narrow viewports
-          (#173). Only shown below the grid's 600px minWidth — at wider
+         . Only shown below the grid's 600px minWidth — at wider
           viewports the chart fits and the fade would be misleading. */}
       <div
         aria-hidden="true"
@@ -267,7 +267,7 @@ function CalendarHeatmap({
   const fmt = isTokens ? fmtNum : fmtCost;
 
   // Fixed-square cells with a static column width — 1fr would stretch each
-  // day into a wide rectangle when the period spans only a few weeks (#170).
+  // day into a wide rectangle when the period spans only a few weeks.
   // The day-label column stays auto so it shrinks to its text width.
   const gridTemplate = `auto repeat(${weekCount}, ${CALENDAR_CELL_SIZE})`;
 

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 /**
- * #133: `GET /api/freshness` — cheap read-only watermark probe used by the
+ * `GET /api/freshness` — cheap read-only watermark probe used by the
  * dashboard header to detect a newer daemon upload than what was SSR'd
  * with the page, then trigger `router.refresh()`.
  *
@@ -16,7 +16,7 @@ const dal = vi.hoisted(() => ({
 
 vi.mock("@/lib/dal", () => dal);
 
-// #179: route now consults the limiter — bypass it in this suite, which
+// Route now consults the limiter — bypass it in this suite, which
 // tests the auth/freshness contract, not rate-limit behavior (covered in
 // src/lib/rate-limit.test.ts).
 vi.mock("@/lib/rate-limit", () => ({
@@ -35,7 +35,7 @@ beforeEach(() => {
   dal.getSyncFreshness.mockReset();
 });
 
-describe("GET /api/freshness (#133)", () => {
+describe("GET /api/freshness", () => {
   it("returns the freshness snapshot for the current user", async () => {
     dal.getCurrentUser.mockResolvedValue({
       id: "usr_a",

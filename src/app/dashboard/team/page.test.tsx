@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { containsSuspense, extractText } from "@/test-utils/page-tree";
 
 /**
- * Page-level coverage for `/dashboard/team` (#112, #131).
+ * Page-level coverage for `/dashboard/team`.
  *
  * Defense-in-depth ladder is the moving part to lock down here:
  *   1. Smoke — manager view renders Team headline, the merged cost-by-member
@@ -11,7 +11,7 @@ import { containsSuspense, extractText } from "@/test-utils/page-tree";
  *   2. Empty — empty `getCostByUser` still renders the chart-empty fallback.
  *   3. Loading — `<Suspense>` wraps the period selector.
  *   4. Error — DAL faults propagate so the framework error boundary fires.
- *   5. Members are redirected to /dashboard (ADR-0083 §6).
+ *   5. Members are redirected to /dashboard (managers see the full workspace; members see only their own data).
  */
 
 vi.mock("server-only", () => ({}));
@@ -101,7 +101,7 @@ describe("dashboard/team /page", () => {
     expect(text).toContain("Cost by Team Member");
     expect(text).toContain("Ivan");
     expect(text).toContain("Jane");
-    // Headline tiles on the time-series cards (#131, #135). The values are
+    // Headline tiles on the time-series cards. The values are
     // sourced from `getCostByUser` so they match Overview totals: 2 distinct
     // identifiable members, $4,000 total cost ⇒ $2,000 avg per person.
     expect(text).toContain("Active members");
@@ -119,7 +119,7 @@ describe("dashboard/team /page", () => {
     expect(text).toContain("500.0K");
   });
 
-  it("excludes the synthetic Unassigned bucket from the per-person math (#135)", async () => {
+  it("excludes the synthetic Unassigned bucket from the per-person math", async () => {
     dal.getCostByUser.mockResolvedValue([
       {
         id: "usr_ivan",
@@ -167,7 +167,7 @@ describe("dashboard/team /page", () => {
     await expect(render()).rejects.toThrow("__DAL_BOOM__");
   });
 
-  it("redirects members to /dashboard (ADR-0083 §6 — page is self-only for non-managers)", async () => {
+  it("redirects members to /dashboard (managers see the full workspace; members see only their own data — page is self-only for non-managers)", async () => {
     dal.getCurrentUser.mockResolvedValue({ ...MANAGER, role: "member" });
     await expect(render()).rejects.toThrow("__REDIRECT__:/dashboard");
     expect(redirectMock).toHaveBeenCalledWith("/dashboard");

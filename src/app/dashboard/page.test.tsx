@@ -8,9 +8,9 @@ import {
 /**
  * Find an element with a given displayName / function name anywhere in the
  * tree. Lighter than rendering — Server Component bodies aren't invoked, so
- * the walker just sees component nodes by their type. Used by the #235
- * tests to assert the cost-lens toggle is or isn't mounted without peeking
- * inside its function body.
+ * the walker just sees component nodes by their type. Used by the
+ * cost-lens-toggle tests to assert the toggle is or isn't mounted without
+ * peeking inside its function body.
  */
 function containsElementType(node: unknown, name: string): boolean {
   const seen = new WeakSet<object>();
@@ -43,7 +43,7 @@ function containsElementType(node: unknown, name: string): boolean {
  * Page-level coverage for `/dashboard` (the Overview page).
  *
  * Locks in four contracts the recent dashboard PRs have shipped without
- * page-level integration tests (#112):
+ * page-level integration tests:
  *   1. Smoke — the page renders against a populated DAL response.
  *   2. Empty — empty totals + empty activity series render the page chrome
  *      instead of crashing on a missing field.
@@ -157,7 +157,7 @@ beforeEach(() => {
   dal.getActivityHeatmap.mockResolvedValue([
     { dow: 2, hour: 14, session_count: 3, cost_cents: 50_000 },
   ]);
-  // #187 surface dimension. Default fixture: a multi-surface workspace so the
+  // Surface dimension. Default fixture: a multi-surface workspace so the
   // chip renders and the "Spend by Surface" card has non-zero data;
   // single-surface coverage is in the dedicated test.
   dal.getKnownSurfaces.mockResolvedValue(["cursor", "vscode"]);
@@ -189,7 +189,7 @@ describe("dashboard /page (Overview)", () => {
     expect(node).toBeTruthy();
     const text = extractText(node);
     expect(text).toContain("Overview");
-    // Default unit is dollars (#128), so the activity card carries the Cost
+    // Default unit is dollars, so the activity card carries the Cost
     // suffix and the spend card is `Total Cost` — `Total Tokens` only
     // appears when the toggle is flipped to tokens.
     expect(text).toContain("Daily Activity (Cost)");
@@ -199,7 +199,7 @@ describe("dashboard /page (Overview)", () => {
     expect(text).not.toContain("Total Tokens");
   });
 
-  it("units toggle: ?units=tokens swaps Total Cost for Total Tokens and re-titles the activity card (#128)", async () => {
+  it("units toggle: ?units=tokens swaps Total Cost for Total Tokens and re-titles the activity card", async () => {
     const node = await render({ units: "tokens" });
     const text = extractText(node);
     expect(text).toContain("Daily Activity (Tokens)");
@@ -207,7 +207,7 @@ describe("dashboard /page (Overview)", () => {
     expect(text).not.toContain("Total Cost");
   });
 
-  it("empty: renders the focused setup banner (not stat cards) when the workspace has no devices yet (#417)", async () => {
+  it("empty: renders the focused setup banner (not stat cards) when the workspace has no devices yet", async () => {
     dal.getOverviewStats.mockResolvedValue({
       totalCostCents: 0,
       totalCostCentsIngested: 0,
@@ -231,7 +231,7 @@ describe("dashboard /page (Overview)", () => {
     const text = extractText(node);
     expect(text).toContain("Overview");
     // The focused empty state shows the LinkDaemonBanner, hiding stat
-    // cards and charts so the user sees a single clear action (#417).
+    // cards and charts so the user sees a single clear action.
     expect(containsElementType(node, "LinkDaemonBanner")).toBe(true);
     expect(text).not.toContain("Total Cost");
     expect(text).not.toContain("Daily Activity");
@@ -247,7 +247,7 @@ describe("dashboard /page (Overview)", () => {
     await expect(render()).rejects.toThrow("__DAL_BOOM__");
   });
 
-  it("mobile: header stacks below sm: and the filter cluster wraps so the time-range buttons cannot be clipped (#117, #270)", async () => {
+  it("mobile: header stacks below sm: and the filter cluster wraps so the time-range buttons cannot be clipped", async () => {
     const node = await render();
     // The page mounts the shared <PageHeader>, which owns the
     // `flex-col … sm:flex-row sm:justify-between` stacking. The classes
@@ -269,7 +269,7 @@ describe("dashboard /page (Overview)", () => {
     expect(node).toBeNull();
   });
 
-  it("top-breakdowns: manager sees Top model / Top contributor / Top repo cards once data has synced (#150)", async () => {
+  it("top-breakdowns: manager sees Top model / Top contributor / Top repo cards once data has synced", async () => {
     const node = await render();
     const text = extractText(node);
     expect(text).toContain("Top model");
@@ -309,7 +309,7 @@ describe("dashboard /page (Overview)", () => {
     expect(text).not.toContain("Top contributor");
   });
 
-  it("surface filter: ?surface=vscode threads through to every breakdown DAL call so every chart on the page narrows to one surface (#187)", async () => {
+  it("surface filter: ?surface=vscode threads through to every breakdown DAL call so every chart on the page narrows to one surface", async () => {
     await render({ surface: "vscode" });
     // Every breakdown helper that takes scope should see the surface
     // narrowed to ["vscode"]. The chip carries the URL into the DAL via
@@ -333,7 +333,7 @@ describe("dashboard /page (Overview)", () => {
     }
   });
 
-  it("surface filter: CSV `?surface=vscode,cursor` is parsed into a multi-value scope (#187 acceptance)", async () => {
+  it("surface filter: CSV `?surface=vscode,cursor` is parsed into a multi-value scope", async () => {
     await render({ surface: "vscode,cursor" });
     const overviewCall = dal.getOverviewStats.mock.calls.at(-1);
     expect(overviewCall).toBeTruthy();
@@ -341,7 +341,7 @@ describe("dashboard /page (Overview)", () => {
     expect(scope).toMatchObject({ surfaces: ["vscode", "cursor"] });
   });
 
-  it("surface chart: renders the 'Spend by Surface' card and pulls per-surface costs from the DAL (#187)", async () => {
+  it("surface chart: renders the 'Spend by Surface' card and pulls per-surface costs from the DAL", async () => {
     const node = await render();
     const text = extractText(node);
     expect(text).toContain("Spend by Surface");
@@ -352,7 +352,7 @@ describe("dashboard /page (Overview)", () => {
     // pipeline upstream of the chart.
   });
 
-  it("surface chart: single-surface workspace renders an empty-state copy that names the next-state condition (#187)", async () => {
+  it("surface chart: single-surface workspace renders an empty-state copy that names the next-state condition", async () => {
     dal.getKnownSurfaces.mockResolvedValue(["vscode"]);
     dal.getCostBySurface.mockResolvedValue([
       {
@@ -368,7 +368,7 @@ describe("dashboard /page (Overview)", () => {
     expect(text).toContain("Single-surface workspace");
   });
 
-  it("surface chart: all-unknown period falls back to the empty-state with the daemon-version unlock copy, not a single self-tautological bar (#210)", async () => {
+  it("surface chart: all-unknown period falls back to the empty-state with the daemon-version unlock copy, not a single self-tautological bar", async () => {
     dal.getKnownSurfaces.mockResolvedValue(["unknown"]);
     dal.getCostBySurface.mockResolvedValue([
       {
@@ -411,7 +411,7 @@ describe("dashboard /page (Overview)", () => {
     expect(text).not.toContain("negotiated rates");
   });
 
-  it("cost-lens toggle: hidden when ingested == effective for every visible point (#235 acceptance)", async () => {
+  it("cost-lens toggle: hidden when ingested == effective for every visible point", async () => {
     dal.getWorkspaceHasActivePriceList.mockResolvedValue(true);
     // Every row has equal ingested/effective — the toggle would be a no-op,
     // so it must collapse to keep the chrome quiet.
@@ -429,7 +429,7 @@ describe("dashboard /page (Overview)", () => {
     expect(containsElementType(node, "CostLensToggle")).toBe(false);
   });
 
-  it("cost-lens toggle: hidden when no active price list exists, even if mocked data carries a delta (#235)", async () => {
+  it("cost-lens toggle: hidden when no active price list exists, even if mocked data carries a delta", async () => {
     dal.getWorkspaceHasActivePriceList.mockResolvedValue(false);
     dal.getDailyActivity.mockResolvedValue([
       {
@@ -445,7 +445,7 @@ describe("dashboard /page (Overview)", () => {
     expect(containsElementType(node, "CostLensToggle")).toBe(false);
   });
 
-  it("cost-lens toggle: visible when any point has list ≠ effective and a price list is active (#235)", async () => {
+  it("cost-lens toggle: visible when any point has list ≠ effective and a price list is active", async () => {
     dal.getWorkspaceHasActivePriceList.mockResolvedValue(true);
     dal.getDailyActivity.mockResolvedValue([
       {
@@ -461,7 +461,7 @@ describe("dashboard /page (Overview)", () => {
     expect(containsElementType(node, "CostLensToggle")).toBe(true);
   });
 
-  it("cost-lens toggle: hidden under ?units=tokens (the toggle only configures the dollar lens) (#235)", async () => {
+  it("cost-lens toggle: hidden under ?units=tokens (the toggle only configures the dollar lens)", async () => {
     dal.getWorkspaceHasActivePriceList.mockResolvedValue(true);
     dal.getDailyActivity.mockResolvedValue([
       {
@@ -477,7 +477,7 @@ describe("dashboard /page (Overview)", () => {
     expect(containsElementType(node, "CostLensToggle")).toBe(false);
   });
 
-  it("cache hit rate: renders the card with percentage and token breakdown when cache data exists (#357)", async () => {
+  it("cache hit rate: renders the card with percentage and token breakdown when cache data exists", async () => {
     const node = await render();
     const text = extractText(node);
     expect(text).toContain("Cache Hit Rate");
@@ -486,7 +486,7 @@ describe("dashboard /page (Overview)", () => {
     expect(text).toContain("created");
   });
 
-  it("cache hit rate: renders dash when no cache data exists (#357)", async () => {
+  it("cache hit rate: renders dash when no cache data exists", async () => {
     dal.getOverviewStats.mockResolvedValue({
       totalCostCents: 1_234_56,
       totalCostCentsIngested: 1_234_56,
@@ -506,7 +506,7 @@ describe("dashboard /page (Overview)", () => {
     expect(text).not.toContain("created");
   });
 
-  it("surface chart: mixed window with a small unknown slice keeps the unknown bar visible alongside named surfaces (#210)", async () => {
+  it("surface chart: mixed window with a small unknown slice keeps the unknown bar visible alongside named surfaces", async () => {
     dal.getKnownSurfaces.mockResolvedValue(["vscode", "unknown"]);
     dal.getCostBySurface.mockResolvedValue([
       {

@@ -33,8 +33,8 @@ export default async function TeamPage({
   const user = await getCurrentUser();
   if (!user?.workspace_id) return null;
   // Defense-in-depth alongside the sidebar gating in `components/layout/sidebar.tsx`:
-  // the page is scoped to the viewer's own devices (ADR-0083 §6), so for a
-  // member it can only ever show themselves — send them back to Overview (#64).
+  // the page is scoped to the viewer's own devices (managers see the full workspace; members see only their own data), so for a
+  // member it can only ever show themselves — send them back to Overview.
   if (user.role !== "manager") redirect("/dashboard");
 
   const unit = parseUnit(params.units);
@@ -58,7 +58,7 @@ export default async function TeamPage({
   const fmtValue = (cost_cents: number, tokens: number) =>
     isTokens ? fmtNum(tokens) : fmtCost(cost_cents);
 
-  // Headline stats for the time-series cards (#131, #135). Both reduce to the
+  // Headline stats for the time-series cards. Both reduce to the
   // period-level "per identifiable person" reading, sourced from `userCosts`
   // which already aggregates each visible team member across the range and
   // matches the Overview totals (see `getCostByUser` reconciliation note).

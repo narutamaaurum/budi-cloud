@@ -13,7 +13,7 @@ export interface DateRange {
    * so the SQL filter captures every UTC bucket overlapping the local-TZ
    * window — including the previous UTC day for users west of UTC, where
    * yesterday-evening-local activity lands in "today's" UTC bucket. See
-   * siropkin/budi-cloud#78.
+   * the TZ-aware bucket-range fix in this repo.
    */
   bucketFrom: string;
   /** UTC `bucket_day` upper bound; mirror of `bucketFrom`. */
@@ -42,8 +42,8 @@ export interface BudiUser {
  * Optional scoping options for the dashboard breakdown queries.
  *
  * `scopedUserId` narrows the visible-device set to a single teammate's devices
- * — the manager-only header filter introduced in #80. It is silently ignored
- * for member viewers (their visibility is already self-only per ADR-0083 §6)
+ * — the manager-only header filter. It is silently ignored
+ * for member viewers (their visibility is already self-only — members see only their own data)
  * and silently falls back to the workspace-wide set when the id is unknown
  * or belongs to another workspace, mirroring the existing role branch in
  * `getVisibleDeviceIds`. We deliberately do not surface a 4xx so an attacker
@@ -52,7 +52,7 @@ export interface BudiUser {
 export interface ScopeOptions {
   scopedUserId?: string | null;
   /**
-   * Narrow every aggregation to one or more surfaces (#187), e.g. `['vscode']`
+   * Narrow every aggregation to one or more surfaces, e.g. `['vscode']`
    * for the JetBrains-vs-VS Code rollout question. `null`, `undefined`, or an
    * empty array all mean "no filter" — the dashboard's `<SurfaceFilter>` chip
    * collapses an all-deselected state back to the default rather than zeroing
@@ -94,18 +94,18 @@ export function postgrestQuoteLiteral(value: string): string {
 
 /**
  * Get device IDs visible to the current user.
- * Per ADR-0083 §6:
+ * Managers see the full workspace; members see only their own data:
  *   - Manager: sees all devices in the workspace
  *   - Member: sees only their own devices
  *
- * `options.scopedUserId` (manager-only, #80) narrows the result further to a
+ * `options.scopedUserId` (manager-only) narrows the result further to a
  * single teammate's devices. If the id is missing, unknown, or belongs to
  * another workspace we silently fall back to the workspace-wide set rather
  * than 4xxing, so the URL parameter cannot be used to probe other
  * workspaces' user ids. Members already collapse to themselves and ignore
  * the option entirely.
  *
- * Wrapped in React `cache()` (#365) so concurrent calls within the same
+ * Wrapped in React `cache()` so concurrent calls within the same
  * server render (e.g. the 8+ DAL functions fired in `Promise.all` on the
  * Overview page) share a single DB round-trip instead of each independently
  * querying users + devices.

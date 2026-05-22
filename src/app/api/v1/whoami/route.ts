@@ -7,7 +7,7 @@ import {
   rateLimitResponse,
 } from "@/lib/rate-limit";
 
-// #179: whoami is the auto-bootstrap endpoint for `budi cloud init` — one
+// Whoami is the auto-bootstrap endpoint for `budi cloud init` — one
 // hit per CLI invocation. 20/min/key is well above any legitimate usage and
 // chokes off a brute-force scan against the api_key column.
 const RATE_LIMIT = { limit: 20, windowSeconds: 60 } as const;
@@ -18,7 +18,7 @@ const RATE_LIMIT = { limit: 20, windowSeconds: 60 } as const;
  * `/v1/ingest/route.ts::authenticateApiKey`; intentionally duplicated so
  * each endpoint stays grep-able on its own.
  *
- * #274: when `workspace_id` is set we double-check that the workspace still
+ * When `workspace_id` is set we double-check that the workspace still
  * exists. `deleteWorkspace` cascades through the `users` table, so in the
  * normal path the api_key lookup above already fails. The workspace-
  * existence guard is defense-in-depth: a partial cascade, future schema
@@ -59,15 +59,15 @@ async function authenticateApiKey(
  *
  * Identifies the bearer of an API key so the CLI can auto-seed
  * `~/.config/budi/cloud.toml` with `workspace_id` without sending the user
- * to the dashboard to hand-copy it. Paired with siropkin/budi#541 on
- * the CLI side.
+ * to the dashboard to hand-copy it. Paired with the matching daemon-side
+ * CLI change.
  *
  * Auth: Authorization: Bearer budi_<key>
  * Response (200): { "workspace_id": string }
  * Response (401): { "error": "Unauthorized" }
  */
 export async function GET(request: NextRequest) {
-  // --- Pre-auth IP rate limit (#179) ---
+  // --- Pre-auth IP rate limit ---
   const ipLimit = await rateLimit(
     `whoami:ip:${clientIp(request.headers)}`,
     RATE_LIMIT
@@ -81,7 +81,7 @@ export async function GET(request: NextRequest) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // --- Per-key rate limit (#179) ---
+  // --- Per-key rate limit ---
   const keyLimit = await rateLimit(
     `whoami:key:${hashKey(authHeader!.slice(7))}`,
     RATE_LIMIT

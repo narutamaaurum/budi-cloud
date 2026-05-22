@@ -8,7 +8,7 @@ export type ModelDisplayMap = Map<string, string>;
  * Reverse lookup from wire-model patterns to human-readable display names,
  * built from the `model_aliases` table. Wrapped in React `cache()` so
  * concurrent server-component calls within a single render share one DB
- * round-trip — same pattern as `getVisibleDeviceIds` (#365).
+ * round-trip — same pattern as `getVisibleDeviceIds`.
  */
 export const getModelDisplayMap = cache(
   async function getModelDisplayMap(): Promise<ModelDisplayMap> {

@@ -4,7 +4,7 @@
  * The actual delete is executed server-side by the Postgres function
  * `delete_workspace_cascade` (migration `025_rename_org_to_workspace.sql`,
  * simplified in `036_unify_fk_cascade.sql`) so the whole thing runs as one
- * transaction — see #276 for the bug where six independent
+ * transaction — the original bug was that six independent
  * `supabase.from(...).delete()` statements silently swallowed FK violations
  * and left the workspace half-deleted.
  *

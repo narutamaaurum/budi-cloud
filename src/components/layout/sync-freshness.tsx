@@ -18,7 +18,7 @@ const STALLED_AFTER_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Maximum gap between the latest rollup and the latest session before we
- * call the session ingest stream "stalled" relative to rollups (#84).
+ * call the session ingest stream "stalled" relative to rollups.
  * Rollups and sessions ride in the same envelope, so on a healthy daemon
  * their watermarks track within minutes; a multi-hour drift means the
  * envelope is landing partial and the Sessions page would silently empty.
@@ -47,7 +47,7 @@ export function SyncFreshness({
   /**
    * The `lastRollupAt` the page was SSR'd with. Snapshotted on the server
    * and passed down so the client poll can detect when a newer upload has
-   * landed and trigger `router.refresh()` (#133).
+   * landed and trigger `router.refresh()`.
    */
   renderedRollupAt?: string | null;
 }) {
@@ -131,7 +131,7 @@ function LinkedSyncFreshness({
 
   // Stalled mirrors the `not_linked` CTA pattern: make it actionable so the
   // user can self-serve. The popover names the two CLI commands and the
-  // config file that are almost always the answer (#53).
+  // config file that are almost always the answer.
   if (state === "stalled") {
     return <StalledBadge effective={effective} now={now} />;
   }
@@ -359,14 +359,9 @@ function SessionsStalledBadge({
               usually means a daemon-side regression.
             </li>
           </ol>
-          <a
-            className="text-label underline decoration-dotted underline-offset-2 hover:text-heading"
-            href="https://github.com/siropkin/budi-cloud/issues/84"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Tracking issue #84
-          </a>
+          <span className="text-label">
+            Known issue — session ingest diverging from rollups.
+          </span>
         </div>
       )}
     </div>
@@ -431,7 +426,7 @@ function useNow(intervalMs: number): number {
  * re-render when the daemon has uploaded something newer than what the
  * page was SSR'd with. Returns `true` for the brief window between
  * "we noticed new data" and "the new SSR has flowed back" so the badge
- * can show a transient `refreshing…` state (#133).
+ * can show a transient `refreshing…` state.
  *
  * Visibility-aware so backgrounded tabs don't burn one request/min, and
  * `router.refresh()` is deferred to the next tick to avoid yanking chart

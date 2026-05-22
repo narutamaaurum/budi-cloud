@@ -68,7 +68,7 @@ function walk(node: Node, parts: string[], seen: WeakSet<object>): void {
 
   // Drill into pure sync function components. Without this, any text rendered
   // by a component's body (rather than passed through children/TEXT_PROPS) is
-  // invisible to the haystack — e.g. ResponsiveTable (#270), whose row content
+  // invisible to the haystack — e.g. ResponsiveTable, whose row content
   // is produced by a `render(row)` callback inside the component's body.
   // Components that use client-only hooks throw on bare invocation; the
   // try/catch falls back to the regular children walk so existing coverage is
@@ -138,7 +138,7 @@ function findSuspense(node: Node, seen: WeakSet<object>): boolean {
 
 /**
  * Collect every `className` string reachable from `node` in tree order. Used
- * by mobile-layout regression tests (#117) to assert the page header opts
+ * by mobile-layout regression tests to assert the page header opts
  * into responsive stacking (`flex-col … sm:flex-row`) and that the inner
  * filter cluster wraps (`flex-wrap`) instead of overflowing the viewport.
  */

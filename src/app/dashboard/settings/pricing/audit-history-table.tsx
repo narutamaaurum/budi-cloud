@@ -7,13 +7,13 @@ import {
 } from "@/components/responsive-table";
 
 /**
- * Settings → Pricing → Audit history (#733). Renders the workspace's
+ * Settings → Pricing → Audit history. Renders the workspace's
  * `recalculation_runs` audit trail with status filter + offset pagination
  * (50 rows/page). Server component: filter / page state lives in the URL
  * (`?recalc_status=`, `?recalc_page=`) so a deep-link to "show every failed
  * run on page 3" is shareable without client-side state.
  *
- * Rows are immutable audit records (#728), so no row-level actions are
+ * Rows are immutable audit records, so no row-level actions are
  * exposed — only inspection. The expandable detail pane is a native
  * `<details>` element rather than a client component because the data is
  * read-once and we don't pay React hydration for a static disclosure.
@@ -21,7 +21,7 @@ import {
 export const PAGE_SIZE = 50;
 
 /** Status values worth offering in the filter chip. Includes the two values
- * the recalc engine actually writes (#728 — `running` while in-flight,
+ * the recalc engine actually writes (`running` while in-flight,
  * `succeeded` on commit) plus `failed` as a forward-looking option so a
  * future change to the engine doesn't require revisiting this UI. */
 const STATUS_FILTER_OPTIONS = [
@@ -377,6 +377,6 @@ function buildHref({
   if (status !== "all") params.set("recalc_status", status);
   if (page > 1) params.set("recalc_page", String(page));
   const qs = params.toString();
-  // Land on the audit-history card with the deep-link anchor (#733).
+  // Land on the audit-history card with the deep-link anchor.
   return `/dashboard/settings/pricing${qs ? `?${qs}` : ""}#audit-history`;
 }

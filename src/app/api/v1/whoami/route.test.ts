@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 /**
- * #541: `/v1/whoami` — identifies the bearer of an API key so the CLI
+ * `/v1/whoami` — identifies the bearer of an API key so the CLI
  * can auto-seed `workspace_id` in `~/.config/budi/cloud.toml`.
  *
  * Tests hit the real route handler against a minimal Supabase fake
@@ -17,7 +17,7 @@ class FakeSupabase {
   seed(rowsOrTable: Row[] | string, maybeRows?: Row[]) {
     // Overloaded for backward compatibility with the original single-table
     // form (`seed(rows)` seeded `users`). New form `seed("workspaces", rows)` is
-    // used by the #274 org-existence guard tests, which need both tables.
+    // used by the org-existence guard tests, which need both tables.
     if (typeof rowsOrTable === "string") {
       this.tables.set(rowsOrTable, [...(maybeRows ?? [])]);
     } else {
@@ -30,7 +30,7 @@ class FakeSupabase {
     return new FakeQuery(this.tables.get(table)!);
   }
 
-  // #179: route handler now consults `rate_limit_check` before/after auth.
+  // Route handler now consults `rate_limit_check` before/after auth.
   // Tests don't exercise the limiter — return "allowed" so the rest of the
   // handler can run.
   async rpc(_name: string, _args: unknown) {
@@ -83,7 +83,7 @@ function seedUserWithOrg(user: Row, org: Row) {
   fake.seed("workspaces", [org]);
 }
 
-describe("GET /v1/whoami (#541)", () => {
+describe("GET /v1/whoami", () => {
   it("returns the workspace_id for a valid budi_* key", async () => {
     seedUserWithOrg(
       { id: "usr_test", workspace_id: "org_xEvtA", api_key: "budi_testkey" },
@@ -144,7 +144,7 @@ describe("GET /v1/whoami (#541)", () => {
     expect((await res.json()).error).toBe("Unauthorized");
   });
 
-  it("401s when the user's org no longer exists (#274)", async () => {
+  it("401s when the user's org no longer exists", async () => {
     // Regression: after delete-org, a stale `users` row pointing at a
     // vanished org must not keep authenticating ingest. Even if the cascade
     // somehow left the row behind, the workspace-existence guard returns 401 so

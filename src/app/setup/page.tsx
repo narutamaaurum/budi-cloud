@@ -20,7 +20,7 @@ export default async function SetupPage({
 
   // If the user landed here while in the middle of accepting an invite,
   // forward to the invite page so they join the inviter's workspace instead of
-  // creating their own (issue #62).
+  // creating their own.
   const { next } = await searchParams;
   if (isInvitePath(next)) redirect(next);
 

@@ -1,5 +1,5 @@
 /**
- * Display-unit toggle shared across the dashboard (#128).
+ * Display-unit toggle shared across the dashboard.
  *
  * The dashboard mixes two natural lenses on the same data:
  *   - dollars  — what finance/managers care about

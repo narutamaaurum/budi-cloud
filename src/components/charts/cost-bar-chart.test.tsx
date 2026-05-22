@@ -41,7 +41,7 @@ describe("CostBarChart", () => {
   });
 
   it("configures Bar + LabelList so mixed-scale rows stay visible and labeled", () => {
-    // Mirrors the repro from #41: one dominant row alongside sub-dollar rows.
+    // Mirrors the repro for the mixed-scale bug: one dominant row alongside sub-dollar rows.
     // Without minPointSize the non-leading bars shrink to <1px; without
     // isAnimationActive={false} LabelList silently stays empty on first paint.
     const mixedScale = [
@@ -78,7 +78,7 @@ describe("CostBarChart", () => {
       content: (props: Record<string, unknown>) => ReactElement;
     };
     // Both axes are now keyed off the unit-projected `value` field so the
-    // toggle doesn't have to re-key the bar element on switch (#128).
+    // toggle doesn't have to re-key the bar element on switch.
     expect(labelListProps.dataKey).toBe("value");
 
     // Default unit is dollars, so the content renderer must produce a <text>
@@ -98,7 +98,7 @@ describe("CostBarChart", () => {
     expect((outside.props as { textAnchor: string }).textAnchor).toBe("start");
   });
 
-  it("always renders value labels outside the bar (#330)", () => {
+  it("always renders value labels outside the bar", () => {
     const saturating = [
       { label: "leader", cost_cents: 1000, tokens: 0 },
       { label: "tiny", cost_cents: 10, tokens: 0 },
@@ -121,7 +121,7 @@ describe("CostBarChart", () => {
     expect((tiny.props as { fill: string }).fill).toBe("var(--muted)");
   });
 
-  it("renders token totals when unit='tokens' (#128)", () => {
+  it("renders token totals when unit='tokens'", () => {
     const data = [
       { label: "alpha", cost_cents: 1000, tokens: 5_000_000 },
       { label: "beta", cost_cents: 200, tokens: 3_500_000 },
@@ -155,7 +155,7 @@ describe("CostBarChart", () => {
     expect(rows.map((r) => r.value)).toEqual([5_000_000, 3_500_000]);
   });
 
-  it("strips the shared label prefix on compact widths so rows are visibly distinct (#121)", () => {
+  it("strips the shared label prefix on compact widths so rows are visibly distinct", () => {
     isCompact = true;
     try {
       const collidingPrefix = [
@@ -192,7 +192,7 @@ describe("CostBarChart", () => {
     }
   });
 
-  it("omits the redundant <title> when the visible label already shows the full name (#205)", () => {
+  it("omits the redundant <title> when the visible label already shows the full name", () => {
     // The y-axis tick used to always render <title>{original} alongside the
     // visible label. When original === visible, accessibility-tree / page-text
     // scrapes concatenated both and produced duplicates like "UnknownUnknown".

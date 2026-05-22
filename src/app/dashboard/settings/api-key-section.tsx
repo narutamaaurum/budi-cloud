@@ -31,7 +31,7 @@ export function ApiKeySection({ apiKey }: { apiKey: string }) {
         {/*
           Below sm: stack the action buttons under the code block so the
           masked command + two 100px buttons can't push past the card's
-          right edge and force a page-level horizontal scrollbar (#122).
+          right edge and force a page-level horizontal scrollbar.
           From sm: keep the original single-row layout.
         */}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">

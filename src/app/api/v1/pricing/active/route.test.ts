@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 /**
- * #234: `GET /v1/pricing/active` — hands the daemon the workspace's active price
+ * `GET /v1/pricing/active` — hands the daemon the workspace's active price
  * list so local recalc stays in lockstep with cloud math.
  *
  * Tests drive the real route handler against a per-table fake Supabase that
@@ -133,7 +133,7 @@ async function call(opts: { since?: string; ifNoneMatch?: string } = {}) {
   return GET(req as unknown as Parameters<typeof GET>[0]);
 }
 
-describe("GET /v1/pricing/active (#234)", () => {
+describe("GET /v1/pricing/active", () => {
   it("401s when the Authorization header is missing", async () => {
     const { GET } = await import("./route");
     const req = new Request("http://localhost/v1/pricing/active");

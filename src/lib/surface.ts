@@ -2,8 +2,8 @@
  * Pure helpers for the surface dimension. Lives outside the
  * `"use client"` chip in `components/filters/surface-filter.tsx` so server
  * components can call these without Next.js treating them as client
- * references (which threw `Attempted to call …() from the server but
- * … is on the client` after #187 shipped).
+ * references (which threw `Attempted to call ...() from the server but
+ * ... is on the client` after the surface filter shipped).
  */
 
 /**
@@ -23,7 +23,7 @@ export function parseSurfaceParam(raw: string | null | undefined): string[] {
  * i.e. nothing in the period was tagged by a daemon that emits `surface`.
  * Used by the Overview / Models "Spend by Surface" cards to fall back to
  * an empty-state explanation rather than a single self-tautological
- * `Unknown — $TOTAL` bar that just duplicates the headline total (#210).
+ * `Unknown — $TOTAL` bar that just duplicates the headline total.
  *
  * `[]` is *not* all-unknown — that case is "no data at all" and is owned
  * by the existing single-surface / no-activity copy.

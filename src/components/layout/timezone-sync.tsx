@@ -12,8 +12,8 @@ const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 /**
  * Persists the viewer's IANA timezone (`Intl.DateTimeFormat...timeZone`)
  * into a cookie so server components can scope `?days=N` ranges to the
- * viewer's local "today" rather than server-UTC. See siropkin/budi-cloud#78
- * for the original gap (a US/Pacific user lost yesterday-evening activity
+ * viewer's local "today" rather than server-UTC. The original gap was that
+ * a US/Pacific user lost yesterday-evening activity
  * because the daemon's `bucket_day` is UTC and the cloud filtered against
  * server-UTC `now()`).
  *

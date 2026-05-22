@@ -24,17 +24,17 @@ import {
 import { formatSurface } from "@/lib/surface";
 
 /**
- * Session detail page (#99). The id segment is the daemon-emitted
+ * Session detail page. The id segment is the daemon-emitted
  * `session_id`; we also need the `device_id` to resolve a row, since
  * `(device_id, session_id)` is the composite PK on `session_summaries`.
  *
  * Privacy: no prompt / response / file path content is read, written, or
- * rendered here — see ADR-0083 §1. The page shows numeric metrics only.
+ * rendered here — no PII beyond org membership. The page shows numeric metrics only.
  *
- * The Session Health card (#369) renders four per-session vitals
+ * The Session Health card renders four per-session vitals
  * (Prompt Growth, Cache Reuse, Retry Loops, Cost Acceleration) plus an
  * overall state badge. Hidden entirely when all vital states are NULL
- * (pre-#887 daemon data).
+ * (pre-vitals daemon data).
  */
 export default async function SessionDetailPage({
   params,
@@ -56,7 +56,7 @@ export default async function SessionDetailPage({
   const { id: sessionId } = await params;
   const sp = await searchParams;
   const { device: deviceId } = sp;
-  // Deep-link entry (#202): a session URL pasted from chat / a ticket
+  // Deep-link entry: a session URL pasted from chat / a ticket
   // typically lacks `?device=`. In that case fall back to a session_id-only
   // lookup scoped to the viewer's visible devices. The composite PK is
   // `(device_id, session_id)`, so this can be ambiguous in principle — the
@@ -73,7 +73,7 @@ export default async function SessionDetailPage({
   const inputTokens = Number(session.total_input_tokens);
   const outputTokens = Number(session.total_output_tokens);
   const totalTokens = inputTokens + outputTokens;
-  // Output-only rows (#168): May-2026+ VS Code Copilot Chat builds drop
+  // Output-only rows: May-2026+ VS Code Copilot Chat builds drop
   // prompt-token counts on disk, so the daemon ships rows with
   // `input_tokens = 0` and a non-zero `output_tokens`. A bare "0" in the
   // Tokens row would read as missing data; tag the breakdown so a viewer
@@ -91,7 +91,7 @@ export default async function SessionDetailPage({
         {/* Session id is a long opaque string; truncate so the header stays
             scannable on narrow widths and surface the full id via the title
             attribute for copy-paste. When the daemon resolves a session title
-            (#256), surface it as the primary handle and demote the hash to a
+           , surface it as the primary handle and demote the hash to a
             subtitle — the title (e.g. `Verkada-Web`, `chat-agent`) is the most
             human-readable thing on the page. */}
         {session.title ? (
@@ -123,7 +123,7 @@ export default async function SessionDetailPage({
       </div>
 
       {/*
-        Two-section row (#203 follow-up). The original single-card Summary
+        Two-section row. The original single-card Summary
         crammed identity (who / what / where) and activity (when / how
         much) into one undifferentiated dl-grid, which left a viewer
         pivoting between unrelated rows. Splitting into a Context card +
@@ -222,7 +222,7 @@ export default async function SessionDetailPage({
               />
             </dl>
             {/*
-              Token composition bar (#215). Sits beneath the Activity dl so
+              Token composition bar. Sits beneath the Activity dl so
               the input-vs-output split reads alongside the Tokens / Cost
               pair instead of duplicating that field above. Hidden entirely
               when both halves are 0 — a 0-width bar would read as a broken
@@ -276,7 +276,7 @@ function Field({
   value: string | number;
   /** Override the default value-as-title tooltip — used by the cost field to
    * show "List: $X / Effective: $Y" when team pricing changed the number
-   * (#733). When omitted, falls back to the rendered value. */
+   *. When omitted, falls back to the rendered value. */
   title?: string;
 }) {
   return (
@@ -292,7 +292,7 @@ function Field({
   );
 }
 
-// Round-trip the list-page filter/page params (#85) onto the back link so a
+// Round-trip the list-page filter/page params onto the back link so a
 // viewer arriving from `/dashboard/sessions?days=…&user=…&cursor=…&p=…`
 // returns to the same filtered, paged view. Direct-link visits with no
 // referrer params produce a bare `/dashboard/sessions` href.

@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { containsSuspense, extractText } from "@/test-utils/page-tree";
 
 /**
- * Page-level coverage for `/dashboard/settings` (#112).
+ * Page-level coverage for `/dashboard/settings`.
  *
  * The settings page is the only dashboard page that bypasses the DAL for
  * one of its reads (`createAdminClient().from("workspaces").select(...)`), so the
@@ -118,7 +118,7 @@ describe("dashboard/settings /page", () => {
     // so the page can stream while filters resolve. Settings has no
     // searchParams-driven UI, so it intentionally skips that boundary.
     // Pin the absence so a future change adds it deliberately rather than
-    // by accident — and so the test grid stays parallel with #112's spec.
+    // by accident — and so the test grid stays parallel with the page-test spec.
     const node = await render();
     expect(node).toBeTruthy();
     expect(containsSuspense(node)).toBe(false);

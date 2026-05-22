@@ -4,9 +4,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 /**
  * Whether the workspace has at least one `active` price list. Powers the
  * conditional rendering of the savings strip and the Effective/List toggle
- * on the Overview (#235): when no list is active, the daemon-uploaded cost
+ * on the Overview: when no list is active, the daemon-uploaded cost
  * is the only number that exists, so there is nothing to compare against
- * and the UI stays clean. Until the upload UI ships (#232) this returns
+ * and the UI stays clean. Until the upload UI ships this returns
  * `false` for every workspace — and the Overview keeps rendering exactly as
  * it does today, which is the acceptance criterion for migration 019.
  */
@@ -27,7 +27,7 @@ export async function getWorkspaceHasActivePriceList(
 
 /**
  * Page of `recalculation_runs` rows for the Settings → Pricing audit-history
- * tab (#733). Each row is one invocation of the recalc engine (#728); the
+ * tab. Each row is one invocation of the recalc engine; the
  * rows are immutable. We support a simple offset window because the table is
  * small (one row per admin click) and the surface paginates 50 at a time.
  *

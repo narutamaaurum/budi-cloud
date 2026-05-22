@@ -8,9 +8,9 @@ import type { SessionsCursor } from "@/lib/dal";
  * as base64url JSON keeps the cursor opaque to the browser/router and avoids
  * any delimiter collision the daemon could trip on. A malformed cursor decodes
  * to `null` so a hand-edited URL silently falls back to "first page" rather
- * than 500ing — same defensive posture as the user filter in #80.
+ * than 500ing — same defensive posture as the user filter.
  *
- * History: prior to #340 this encoded `startedAt`. Old cursors decode to `null`
+ * History: this previously encoded `startedAt`. Old cursors decode to `null`
  * (missing `lastActiveAt` field) and silently reset to page 1.
  */
 export function encodeSessionsCursor(cursor: SessionsCursor): string {
@@ -25,9 +25,9 @@ export function encodeSessionsCursor(cursor: SessionsCursor): string {
  * PostgREST returns `timestamptz` columns in the `+00:00` offset form
  * (e.g. `2026-05-08T02:02:02.469+00:00`), but `Date.prototype.toISOString()`
  * only ever emits the `Z` form. The decoder validates `startedAt` by
- * round-tripping through `toISOString()` (#176), so without normalization
+ * round-tripping through `toISOString()`, so without normalization
  * here every real cursor produced from `tail.started_at` failed to round-trip
- * and the page silently fell back to "first page" (#195). We normalize once
+ * and the page silently fell back to "first page". We normalize once
  * at encode time so the encoded cursor is always in the canonical `Z` shape
  * the decoder expects, regardless of what the daemon / PostgREST emits.
  *
@@ -41,7 +41,7 @@ function normalizeIsoInstant(value: string): string {
 }
 
 /**
- * Defense-in-depth caps for #176. The cursor value flows into a PostgREST
+ * Defense-in-depth caps for cursor injection prevention. The cursor value flows into a PostgREST
  * `.or()` filter that historically built the expression via string
  * interpolation (`getSessions`). Even though the DAL now quotes/escapes
  * cursor values before interpolation, decoding still validates here so a

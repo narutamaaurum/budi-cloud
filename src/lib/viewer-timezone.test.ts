@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 /**
- * #282: lock in the viewer-timezone cookie contract. The dashboard pages
- * call `getViewerTimeZone()` before composing the date-range filter, so a
+ * Lock in the viewer-timezone cookie contract. The dashboard pages call
+ * `getViewerTimeZone()` before composing the date-range filter, so a
  * regression that silently treats an invalid cookie as "trusted" would
- * reintroduce the #78 bucket-drift across the entire dashboard.
+ * reintroduce the bucket-drift across the entire dashboard.
  *
  * `next/headers` is server-only, so we mock the cookies adapter and import
  * the module lazily inside each test (matches the csp.test.ts pattern).

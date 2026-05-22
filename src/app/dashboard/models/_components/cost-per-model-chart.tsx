@@ -40,7 +40,7 @@ export function CostPerModelChart({
   const seriesLabel = isTokens ? "Tokens / model" : "Cost / model";
 
   // Days with no active models render as gaps rather than NaN/Infinity bars
-  // — same divide-by-zero guard as `CostPerDeviceChart` (#145).
+  // — same divide-by-zero guard as `CostPerDeviceChart`.
   const series = data.map((d) => {
     if (d.active_models <= 0) {
       return { bucket_day: d.bucket_day, value: null as number | null };

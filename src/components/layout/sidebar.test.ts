@@ -10,7 +10,7 @@ describe("buildPreservedSearch", () => {
     expect(buildPreservedSearch(reader({}))).toBe("");
   });
 
-  it("preserves the period switcher across navigations (#172)", () => {
+  it("preserves the period switcher across navigations", () => {
     expect(buildPreservedSearch(reader({ days: "30" }))).toBe("?days=30");
     expect(buildPreservedSearch(reader({ days: "all" }))).toBe("?days=all");
   });

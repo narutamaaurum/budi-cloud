@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { containsSuspense, extractText } from "@/test-utils/page-tree";
 
 /**
- * Page-level coverage for `/dashboard/devices` (#284).
+ * Page-level coverage for `/dashboard/devices`.
  *
  * Mirrors the ladder used by the other surfaces:
  *   1. Smoke — manager view renders the Devices headline, the bar/table card

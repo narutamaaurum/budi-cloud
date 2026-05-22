@@ -10,15 +10,15 @@ import {
 
 /**
  * Get overview stats visible to the current user.
- * Manager sees full org; member sees own devices only (ADR-0083 §6).
+ * Managers see the full workspace; members see only their own data.
  * `options.scopedUserId` further narrows a manager view to a single teammate.
  *
- * Aggregation runs server-side via `dashboard_overview_stats` (#92) so the
+ * Aggregation runs server-side via `dashboard_overview_stats` so the
  * sums are independent of any PostgREST row cap — `getOverviewStats` and
  * every breakdown query agree on the same row set regardless of org size.
  *
  * The session count is filtered by the same `bucket_day` calendar range as
- * the rollup totals (#155). Pre-#155 the count used a precise TIMESTAMPTZ
+ * the rollup totals. Before the bucket-day alignment fix the count used a precise TIMESTAMPTZ
  * window over `started_at`, which excluded sessions with NULL `started_at`
  * and was narrower than the rollup window — on `?days=1` that asymmetry
  * was enough to collapse the previous-period count to zero while every
@@ -65,7 +65,7 @@ export async function getOverviewStats(
   if (error) throw error;
 
   const row = (data?.[0] ?? null) as OverviewRow | null;
-  // Pre-#235 the RPC didn't surface `_ingested`; default to the effective
+  // Before the ingested-cost RPC column the RPC didn't surface `_ingested`; default to the effective
   // total so a deployment that ships the dashboard ahead of migration 020
   // simply reports zero savings rather than crashing on `undefined`.
   const effective: number = Number(row?.total_cost_cents ?? 0);
@@ -95,11 +95,11 @@ interface OverviewRow {
 
 /**
  * Get daily cost activity for charts.
- * Manager sees full org; member sees own devices only (ADR-0083 §6).
+ * Managers see the full workspace; members see only their own data.
  * `options.scopedUserId` further narrows a manager view to a single teammate.
  *
- * Aggregation runs server-side via `dashboard_daily_activity` (#92). Prior to
- * #92 this client-side reduce silently dropped the *oldest* days at the left
+ * Aggregation runs server-side via `dashboard_daily_activity`. Prior to
+ * the server-side aggregation migration this client-side reduce silently dropped the *oldest* days at the left
  * edge of the chart once the predicate matched > 100,000 rollup rows.
  */
 export async function getDailyActivity(
@@ -127,7 +127,7 @@ export async function getDailyActivity(
         input_tokens: Number(r.input_tokens),
         output_tokens: Number(r.output_tokens),
         cost_cents: effective,
-        // Pre-#235 RPC has no `_ingested` column — collapse to effective so
+        // Older RPC has no `_ingested` column — collapse to effective so
         // the toggle's "hide when ingested == effective everywhere" check
         // stays correct and we never paint a fake savings delta.
         cost_cents_ingested: Number(r.cost_cents_ingested ?? effective),
@@ -147,8 +147,8 @@ interface DailyActivityRow {
 }
 
 /**
- * Day-of-week × hour-of-day session counts for the Overview heatmap (#150).
- * Manager sees full org; member sees own devices only (ADR-0083 §6).
+ * Day-of-week × hour-of-day session counts for the Overview heatmap.
+ * Managers see the full workspace; members see only their own data.
  * `options.scopedUserId` further narrows a manager view to a single teammate.
  *
  * Buckets are computed in the **viewer's IANA timezone** (server-side via
@@ -235,7 +235,7 @@ export const UNASSIGNED_USER_ID = "__unassigned__";
 
 /**
  * Get cost breakdown by user/device.
- * Manager sees all users; member sees only their own cost (ADR-0083 §6).
+ * Managers see the full workspace; members see only their own data.
  *
  * Rollups that resolve to a visible user are grouped by that user. Any cost
  * left over (devices whose owner isn't in the viewer's visible set, or
@@ -246,7 +246,7 @@ export const UNASSIGNED_USER_ID = "__unassigned__";
  *     getOverviewStats.totalCostCents === sum(getCostByUser[...].cost_cents)
  *
  * for the same (user, range), fixing the Overview/Team reconciliation gap
- * described in #15.
+ * described in the Overview/Team reconciliation bug.
  */
 export async function getCostByUser(
   user: BudiUser,
@@ -260,7 +260,7 @@ export async function getCostByUser(
   const deviceIds = await getVisibleDeviceIds(user);
   if (deviceIds.length === 0) return [];
 
-  // Aggregate rollups server-side (#92). The owner mapping lives in the small,
+  // Aggregate rollups server-side. The owner mapping lives in the small,
   // bounded `devices` + `users` tables, so the secondary join still happens in
   // JS without risk of row-cap truncation.
   const { data: rows, error } = await admin.rpc("dashboard_cost_by_device", {

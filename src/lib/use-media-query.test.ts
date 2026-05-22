@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 /**
- * #282: smoke test the `useMediaQuery` wiring without pulling in a DOM
+ * Smoke test the `useMediaQuery` wiring without pulling in a DOM
  * environment. The hook is small enough that mocking React's `useState` /
  * `useEffect` exercises the contract that matters:
  *

@@ -5,7 +5,6 @@
  * The risk we are guarding against is the invite flow (`/invite/<token>`):
  * if `?next=` is dropped during the round-trip, a brand-new user gets
  * silently provisioned into a fresh personal workspace and the invite no-ops.
- * See issue #62 for the original report.
  */
 
 const ALLOWED_NEXT_PREFIXES = ["/invite/", "/dashboard"] as const;

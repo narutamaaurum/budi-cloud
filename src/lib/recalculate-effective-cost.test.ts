@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 /**
- * #233: wrapper tests for `recalculateEffectiveCost`. The math is exercised
+ * Wrapper tests for `recalculateEffectiveCost`. The math is exercised
  * by the migration (021) on CI's Postgres dry-run; here we verify the JS
  * adapter:
  *   - forwards the camelCase inputs onto the snake_case RPC args
@@ -9,8 +9,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
  *     a plain JS object the dashboard server actions can consume
  *   - tolerates the two shapes supabase-js can return composite types in
  *   - propagates RPC errors instead of swallowing them silently — a failed
- *     recalc is a load-bearing event for the audit trail in #235 and must
- *     not be lost
+ *     recalc is a load-bearing event for the audit trail and must not be
+ *     lost
  */
 
 type RpcArgs = {

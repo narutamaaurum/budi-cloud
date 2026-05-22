@@ -1,12 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 /**
- * #179: rate-limit unit tests. The Postgres counter itself is exercised in
+ * Rate-limit unit tests. The Postgres counter itself is exercised in
  * the migration (017), so here we verify the JS wrapper:
  *   - delegates atomically to the `rate_limit_check` RPC
  *   - propagates the `allowed` flag and `retry_after_seconds` value
  *   - fails open when the RPC errors (so a limiter outage doesn't pause the
- *     fleet via 429 → ADR-0083 §7 daemon backoff)
+ *     fleet via 429 → daemon backoff)
  *   - never lands a raw API key in the bucket id
  */
 

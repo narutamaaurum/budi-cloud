@@ -55,7 +55,7 @@ function commonPrefix(values: string[]): string {
  * otherwise collapse rows onto each other — e.g. four rows of
  * `claude_code / claude-…` lose the differentiating model id at mobile
  * widths. Only kicks in when the truncated forms actually collide and the
- * stripped forms are non-empty (#121).
+ * stripped forms are non-empty.
  */
 function stripSharedPrefix(labels: string[], maxLen: number): string[] {
   const truncated = labels.map((l) => truncateLabel(l, maxLen));
@@ -78,14 +78,14 @@ export function CostBarChart({
 }) {
   // At 390px the 180px label column plus 56px right padding claims ~60% of
   // the chart, leaving bars with no room. Shrink both below `sm` and leave
-  // the desktop look untouched above it (#43).
+  // the desktop look untouched above it.
   const isCompact = useMediaQuery("(max-width: 639px)");
   const yAxisWidth = isCompact ? 110 : 180;
   const rightMargin = isCompact ? 24 : 56;
   const leftMargin = isCompact ? 4 : 20;
   // On compact, 18 chars at fontSize 12 can exceed the 110px label column,
   // pushing right-anchored text into negative X so leading characters get
-  // clipped (#120). 14 chars fits comfortably.
+  // clipped. 14 chars fits comfortably.
   const labelMaxLen = isCompact ? 14 : 28;
 
   // The bar dataKey is the same name across both modes so recharts doesn't
@@ -111,7 +111,7 @@ export function CostBarChart({
 
   // Strip the common prefix so e.g. `claude_code / claude-sonnet-4-5` and
   // `claude_code / claude-haiku-4-5` don't both truncate to
-  // `claude_code / cla…` at mobile widths (#121). Keep the original on each
+  // `claude_code / cla…` at mobile widths. Keep the original on each
   // row for the SVG <title> so the full label is still discoverable.
   const displayLabels = stripSharedPrefix(
     sorted.map((d) => d.label),
@@ -145,7 +145,7 @@ export function CostBarChart({
             // Only attach a <title> when it carries info beyond the visible
             // label — otherwise SVG accessibility-tree readers concatenate
             // the two and labels render duplicated (e.g. "UnknownUnknown") in
-            // page-text scrapes (#205).
+            // page-text scrapes.
             const needsTitle = visible !== original;
             return (
               <g transform={`translate(${x},${y})`}>
@@ -191,7 +191,7 @@ export function CostBarChart({
           // Sub-dollar (or sub-K-token) rows otherwise render at <1px next
           // to a double-digit leader. Floor the rendered width so every >0
           // row is still a recognizable sliver; the right-side label is
-          // the authoritative magnitude signal (#41).
+          // the authoritative magnitude signal.
           minPointSize={4}
           // recharts v3 gates LabelList on animation completion; if the Bar
           // ever fails to emit `onAnimationEnd` (e.g. under strict mode or

@@ -14,7 +14,7 @@ import {
 } from "./audit-history-table";
 
 /**
- * #232: Settings → Pricing. Admin-only surface for managing the team's
+ * Settings → Pricing. Admin-only surface for managing the team's
  * negotiated price lists.
  *
  * Three blocks on the page:
@@ -25,7 +25,7 @@ import {
  *      `src/app/actions/pricing.ts`).
  *
  * Non-managers get a 404 (same response the rest of the dashboard uses for
- * manager-only sections — see #110).
+ * manager-only sections).
  */
 export default async function PricingSettingsPage({
   searchParams,

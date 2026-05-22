@@ -11,7 +11,7 @@ import {
 import { recalculateEffectiveCost } from "@/lib/recalculate-effective-cost";
 
 /**
- * #232: Server actions backing the Settings → Pricing page.
+ * Server actions backing the Settings → Pricing page.
  *
  * Every action that mutates workspace state re-verifies the caller's role on the
  * server — the page itself already gates rendering to managers, but a crafted
@@ -88,7 +88,7 @@ export async function savePricingDefaults(
 
 /**
  * Build the alias dictionary used to map CSV rows. The "known models" hint
- * (issue #244) is sourced from the workspace's own `daily_rollups.model` set so the
+ * is sourced from the workspace's own `daily_rollups.model` set so the
  * vendor-display-name normalizer can confirm its guesses match real ingested
  * data — and so a freshly pasted daemon id still maps when `model_aliases` is
  * empty.
@@ -416,7 +416,7 @@ export async function activatePricingList(
   } catch (err) {
     console.error("Recalc failed after activation:", err);
     // The list is active either way — surface the error so the manager can
-    // re-run from the audit UI (#233) without flipping the list back to draft.
+    // re-run from the audit UI without flipping the list back to draft.
     revalidatePath("/dashboard/settings/pricing");
     return { error: "Activated, but recalc failed" };
   }

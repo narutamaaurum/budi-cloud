@@ -9,10 +9,10 @@ import {
 } from "./timezone";
 
 /**
- * #282: cover the bucket-bound math that the cloud dashboard relies on to
- * keep `?days=1` in sync with the user's wall-clock day. Regressing any of
- * these helpers reintroduces the `bucket_day` drift fixed in #78 — silently
- * dropping evening-local activity from the lifetime view.
+ * Cover the bucket-bound math that the cloud dashboard relies on to keep
+ * `?days=1` in sync with the user's wall-clock day. Regressing any of these
+ * helpers reintroduces the `bucket_day` drift — silently dropping
+ * evening-local activity from the lifetime view.
  */
 
 describe("isValidTimeZone", () => {
@@ -88,7 +88,7 @@ describe("utcBucketDayForLocalEnd", () => {
     expect(utcBucketDayForLocalEnd("2024-01-15", "UTC")).toBe("2024-01-15");
   });
 
-  it("rolls forward a day for west-of-UTC zones — the #78 case", () => {
+  it("rolls forward a day for west-of-UTC zones", () => {
     // LA 2024-01-15 23:59:59.999 PST = 2024-01-16 07:59:59.999 UTC. Without
     // this widening, the daemon's UTC-bucketed evening activity would fall
     // outside `?days=1` for everyone west of UTC.

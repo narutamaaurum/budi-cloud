@@ -2,7 +2,7 @@
  * Pure row-mapping helpers for `POST /v1/ingest`.
  *
  * Extracted so the normalization logic (in particular the `started_at`
- * fallback that fixes #14) can be unit-tested without spinning up the full
+ * fallback for missing `started_at`) can be unit-tested without spinning up the full
  * Next.js route handler.
  */
 
@@ -20,52 +20,22 @@ export interface IngestDailyRollup {
   cache_creation_tokens: number;
   cache_read_tokens: number;
   reasoning_tokens?: number;
-  // v1 envelopes ship `cost_cents`; v2 envelopes (post siropkin/budi#741)
-  // split it into `cost_cents_ingested` (LiteLLM-priced at ingest, immutable)
-  // and `cost_cents_effective` (what every read surface displays, rewritten
-  // by the team-pricing recompute). Mark all three optional on the wire so
-  // both shapes parse; `rollupIngestedCents` / `rollupEffectiveCents` below
-  // resolve which value to use per row.
-  cost_cents?: number;
-  cost_cents_ingested?: number;
-  cost_cents_effective?: number;
-  // Surface dimension (#187): which IDE / CLI drove the daemon for this
+  cost_cents_ingested: number;
+  cost_cents_effective: number;
+  // Surface dimension: which IDE / CLI drove the daemon for this
   // rollup — `vscode`, `cursor`, `jetbrains`, `terminal`, … Optional because
-  // older daemons (pre siropkin/budi#701) don't emit it; missing values land
+  // older daemons (before the surface dimension was added) don't emit it; missing values land
   // as the literal `'unknown'` so all-surface aggregations still see them
   // and the dashboard can render them in the unfiltered "where is the team
   // working?" chart on Overview.
   surface?: string | null;
-  // Thinking effort level (#346): `none`, `low`, `medium`, `high`. Optional
+  // Thinking effort level: `none`, `low`, `medium`, `high`. Optional
   // because older daemons don't emit it; missing values land as `'unknown'`.
   effort?: string | null;
 }
 
 /**
- * Pick the canonical "what was Budi's cost at ingest" value from either
- * envelope shape. v2 envelopes (siropkin/budi#741 onward) split the legacy
- * `cost_cents` column into a dual `_ingested` / `_effective` pair; this
- * helper hides the rename from the rest of the route. Returns `undefined`
- * when neither field is present so the validator surfaces the missing-field
- * 422 the same way it did before.
- */
-function rollupIngestedCents(r: IngestDailyRollup): number | undefined {
-  if (r.cost_cents_ingested !== undefined) return r.cost_cents_ingested;
-  return r.cost_cents;
-}
-
-/**
- * Pick the "what every surface displays" value. v2 envelopes carry it
- * explicitly; v1 envelopes only know about `cost_cents`, which by ADR-0094
- * §1 is identical to `_ingested` until a team price list rewrites it.
- */
-function rollupEffectiveCents(r: IngestDailyRollup): number | undefined {
-  if (r.cost_cents_effective !== undefined) return r.cost_cents_effective;
-  return rollupIngestedCents(r);
-}
-
-/**
- * Allowed values for the per-vital traffic-light score (#99). Mirrors the
+ * Allowed values for the per-vital traffic-light score. Mirrors the
  * `Score::{Green,Yellow,Red}` enum on `VitalScore` in budi-core. The cloud
  * mirrors the column-level CHECK in `006_session_vitals.sql`, but we also
  * filter at the ingest layer so a malformed envelope never reaches the
@@ -93,7 +63,7 @@ function normalizeVitalMetric(raw: unknown): number | null {
 }
 
 /**
- * Per-field upper bounds for the headline metric columns (#178).
+ * Per-field upper bounds for the headline metric columns.
  *
  * Token columns are BIGINT (`001_ingest_schema.sql`) but a single rollup row
  * representing more than 10 billion tokens is almost certainly a bug — real
@@ -104,7 +74,7 @@ function normalizeVitalMetric(raw: unknown): number | null {
  * 422 so the daemon backs off instead of looping.
  *
  * `cost_cents` is `NUMERIC(12,4)` (max ≈ 1e8 before overflow), so its cap is
- * tighter than the suggested 1e9 in #178 — a single rollup row at $1M of cost
+ * tighter than a naive 1e9 — a single rollup row at $1M of cost
  * is already well past the bug horizon.
  */
 export const METRIC_CAPS = {
@@ -124,9 +94,9 @@ export const METRIC_CAPS = {
 
 /**
  * Returns true iff `raw` is a finite, non-negative `number`. Used to gate
- * the headline metric columns at the envelope-validation layer (#178) so a
+ * the headline metric columns at the envelope-validation layer so a
  * NaN/-Infinity/negative value triggers a 422 — that's the daemon-pause
- * signal documented in ADR-0083 §7 — rather than landing as a silent zero.
+ * signal (422 triggers daemon backoff) — rather than landing as a silent zero.
  */
 function isValidNonNegativeNumber(raw: unknown): raw is number {
   return typeof raw === "number" && Number.isFinite(raw) && raw >= 0;
@@ -171,10 +141,10 @@ const WINDOW_METRIC_FIELDS = [
  * Walks the envelope's rollups and session summaries, returning a 422-style
  * error message on the first non-finite or negative numeric metric.
  *
- * Per #178: cost and token counts drive every dashboard card and are summed
+ * cost and token counts drive every dashboard card and are summed
  * across the 90-day retention window. A single bad row (NaN, -1, Infinity)
  * silently corrupts every aggregate that touches it. Reject loudly so the
- * daemon pauses (ADR-0083 §7) instead of spraying garbage on retry.
+ * daemon pauses (422 triggers backoff) instead of spraying garbage on retry.
  */
 export function validateIngestMetrics(
   rollups: IngestDailyRollup[],
@@ -189,17 +159,10 @@ export function validateIngestMetrics(
         return `daily_rollups[${i}].${f} must be a finite, non-negative number`;
       }
     }
-    // Cost lives under different field names depending on envelope shape
-    // (`cost_cents` for v1, `cost_cents_ingested` / `cost_cents_effective`
-    // for v2). Resolve through the helper so neither shape regresses; the
-    // legacy error message keeps the old field name for backward parity.
-    if (!isValidNonNegativeNumber(rollupIngestedCents(r))) {
-      return `daily_rollups[${i}].cost_cents must be a finite, non-negative number`;
+    if (!isValidNonNegativeNumber(r.cost_cents_ingested)) {
+      return `daily_rollups[${i}].cost_cents_ingested must be a finite, non-negative number`;
     }
-    if (
-      r.cost_cents_effective !== undefined &&
-      !isValidNonNegativeNumber(r.cost_cents_effective)
-    ) {
+    if (!isValidNonNegativeNumber(r.cost_cents_effective)) {
       return `daily_rollups[${i}].cost_cents_effective must be a finite, non-negative number`;
     }
     if (
@@ -274,7 +237,7 @@ function normalizeEffort(raw: unknown): string {
 
 /**
  * Per-field upper bounds for the user-controlled string columns ingest writes
- * (#177). The label cap on `devices.label` (128) lives in `route.ts` and
+ *. The label cap on `devices.label` (128) lives in `route.ts` and
  * documents the same intent: a malformed or compromised envelope must not
  * land hundreds of KiB on a single column, slowing every dashboard query
  * for the 90-day retention window and overflowing the rendered table cells.
@@ -294,7 +257,7 @@ export const STRING_CAPS = {
   git_branch: 256,
   ticket: 64,
   ticket_source: 32,
-  // #255: session.title carries the daemon's `session_title` tag — typically a
+  // session.title carries the daemon's `session_title` tag — typically a
   // project name (`Verkada-Web`) or session-type label (`chat-agent`), but the
   // parser allows free-form values, so we cap generously.
   title: 256,
@@ -330,7 +293,7 @@ function normalizeSurface(raw: unknown): string {
 }
 
 /**
- * Diagnostic for #204. The receiving cloud knows exactly what `surface` /
+ * Diagnostic for the surface-dimension rollout. The receiving cloud knows exactly what `surface` /
  * `provider` values it persisted for this envelope; echoing the sorted-unique
  * sets back in the ingest response lets `budi cloud sync` (or `curl`) show
  * the operator whether named surfaces are arriving at all, without having to
@@ -386,16 +349,16 @@ export interface IngestSessionSummary {
   total_input_tokens: number;
   total_output_tokens: number;
   total_cost_cents: number;
-  // Per-session "main" model (#140). The model that consumed the largest
+  // Per-session "main" model. The model that consumed the largest
   // share of total (input + output) tokens for the session — see the
   // 009_session_main_model.sql migration for the full definition. Optional
   // because older daemons (< 8.3.16) don't emit it, and the daemon
   // legitimately omits it for sessions with zero scored messages.
   primary_model?: string | null;
-  // Session title (#255). Optional — older daemons (≤ 8.4.8) don't emit it;
+  // Session title. Optional — older daemons (≤ 8.4.8) don't emit it;
   // some surfaces (Cursor, Claude Code) may legitimately have no title.
   title?: string | null;
-  // Vitals (#99). Optional — older daemons (< 8.3.15) omit these, and budi-core
+  // Vitals. Optional — older daemons (< 8.3.15) omit these, and budi-core
   // legitimately skips emission for sessions with too few assistant messages.
   vital_context_drag_state?: string | null;
   vital_context_drag_metric?: number | null;
@@ -406,20 +369,20 @@ export interface IngestSessionSummary {
   vital_cost_acceleration_state?: string | null;
   vital_cost_acceleration_metric?: number | null;
   vital_overall_state?: string | null;
-  // Surface dimension (#187). Same shape and rationale as the rollup field —
+  // Surface dimension. Same shape and rationale as the rollup field —
   // missing values fall through to the literal `'unknown'` so the Sessions
   // table never has a null hole in the column.
   surface?: string | null;
-  // How the session ended (#361). Optional — older daemons (pre budi#885)
-  // don't emit it.
+  // How the session ended. Optional — older daemons (before end-reason
+  // support) don't emit it.
   end_reason?: string | null;
-  // Normal chat vs agent mode (#361). Optional — same backward-compat
+  // Normal chat vs agent mode. Optional — same backward-compat
   // rationale as end_reason.
   composer_mode?: string | null;
-  // Agent version (#356). Optional — older daemons (pre budi#854) don't
-  // emit it.
+  // Agent version. Optional — older daemons (before agent-version
+  // support) don't emit it.
   agent_version?: string | null;
-  // Primary effort level (#346). The most frequently used thinking effort
+  // Primary effort level. The most frequently used thinking effort
   // level in the session. Optional — older daemons don't emit it.
   primary_effort?: string | null;
 }
@@ -432,7 +395,7 @@ export function buildRollupRows(
   return rollups.map((r) => ({
     device_id: deviceId,
     bucket_day: r.bucket_day,
-    // #177: cap every user-controlled string column so a malformed daemon
+    // Cap every user-controlled string column so a malformed daemon
     // (or a leaked API key) can't land hundreds of KiB on a single field.
     provider: capString(r.provider, STRING_CAPS.provider),
     model: capString(r.model, STRING_CAPS.model),
@@ -443,7 +406,7 @@ export function buildRollupRows(
       r.ticket_source ?? null,
       STRING_CAPS.ticket_source
     ),
-    // #178: every numeric metric is coerced to a finite, non-negative value
+    // Every numeric metric is coerced to a finite, non-negative value
     // capped per `METRIC_CAPS` before storage. The route's
     // `validateIngestMetrics` already rejects bad inputs with 422; the
     // coercion here is defense-in-depth so a future ingest path that forgets
@@ -472,19 +435,12 @@ export function buildRollupRows(
       r.reasoning_tokens ?? 0,
       METRIC_CAPS.reasoning_tokens
     ),
-    // #231: write both cost columns. v1 envelopes ship `cost_cents` only —
-    // both columns are populated from that single field per ADR-0094 §1
-    // (`_effective` defaults to `_ingested` until the recalculation engine
-    // rewrites it). v2 envelopes (siropkin/budi#741) carry the columns
-    // separately, so the daemon's locally-recomputed `_effective` survives
-    // the round-trip and the cloud's audit history reflects the same number
-    // the user sees in `budi stats`.
     cost_cents_ingested: safeNonNegativeNumber(
-      rollupIngestedCents(r),
+      r.cost_cents_ingested,
       METRIC_CAPS.cost_cents
     ),
     cost_cents_effective: safeNonNegativeNumber(
-      rollupEffectiveCents(r),
+      r.cost_cents_effective,
       METRIC_CAPS.cost_cents
     ),
     surface: normalizeSurface(r.surface),
@@ -496,7 +452,7 @@ export function buildRollupRows(
 /**
  * Build `session_summaries` rows to upsert.
  *
- * Fix for #14: some providers (e.g. `claude_code`) create local session rows
+ * Some providers (e.g. `claude_code`) create local session rows
  * without ever setting `started_at`, so the daemon legitimately ships session
  * summaries with no `started_at`. `session_summaries.started_at` is a nullable
  * TIMESTAMPTZ in the ingest schema, but the dashboard Sessions page filters
@@ -513,7 +469,7 @@ export function buildSessionRows(
 ) {
   return sessions.map((s) => ({
     device_id: deviceId,
-    // #177: matches `buildRollupRows` — every user-controlled string is
+    // Matches `buildRollupRows` — every user-controlled string is
     // length-capped before storage. See STRING_CAPS for the per-field bounds.
     session_id: capString(s.session_id, STRING_CAPS.session_id),
     provider: capString(s.provider, STRING_CAPS.provider),
@@ -527,7 +483,7 @@ export function buildSessionRows(
       s.ticket_source ?? null,
       STRING_CAPS.ticket_source
     ),
-    // #178: see the matching note in `buildRollupRows` — coerce + cap the
+    // See the matching note in `buildRollupRows` — coerce + cap the
     // headline session metrics so a malformed value can't poison the
     // dashboard's session-level aggregates.
     message_count: safeNonNegativeNumber(
@@ -542,9 +498,9 @@ export function buildSessionRows(
       s.total_output_tokens,
       METRIC_CAPS.total_output_tokens
     ),
-    // #231: see the matching note in `buildRollupRows` — every freshly
+    // See the matching note in `buildRollupRows` — every freshly
     // ingested session lands with `_effective == _ingested`; the recalc
-    // engine (#233) is the only path that can ever decouple them.
+    // engine is the only path that can ever decouple them.
     total_cost_cents_ingested: safeNonNegativeNumber(
       s.total_cost_cents,
       METRIC_CAPS.total_cost_cents
@@ -555,7 +511,7 @@ export function buildSessionRows(
     ),
     main_model: capString(s.primary_model ?? null, STRING_CAPS.model),
     title: capString(s.title ?? null, STRING_CAPS.title),
-    // Vitals (#99). Each field is normalized independently so a daemon that
+    // Vitals. Each field is normalized independently so a daemon that
     // emits e.g. only the overall state (or only some vitals) still lands the
     // partial signal — the dashboard already renders missing slots as a
     // dash.

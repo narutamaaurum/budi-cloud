@@ -9,11 +9,11 @@ import {
 } from "./audit-history-table";
 
 /**
- * Tests for the Settings → Pricing → Audit history surface (#733).
+ * Tests for the Settings → Pricing → Audit history surface.
  *
  * The component is a Server Component — these tests inspect the returned
  * React tree via `extractText` rather than rendering, matching the rest of
- * the dashboard's page-level coverage pattern (#112).
+ * the dashboard's page-level coverage pattern.
  */
 
 describe("parseStatusFilter", () => {

@@ -304,7 +304,7 @@ export default async function SessionsPage({
   const hasFirst = page > 1;
 
   // Preserve the period, unit, and user-filter params across page boundaries
-  // (#85 acceptance: "Period selector + user filter both preserved across
+  // (acceptance: "Period selector + user filter both preserved across
   // page boundaries"). Build link params off the *current* search params so
   // any future filter we add is automatically carried.
   const baseParams = new URLSearchParams();
@@ -315,9 +315,9 @@ export default async function SessionsPage({
 
   const firstParams = new URLSearchParams(baseParams);
   // "First" jumps back to page 1 — drops cursor and `p`. The forward-only
-  // cursor scheme (#85) can't cheaply step back one page, so we expose only
+  // cursor scheme can't cheaply step back one page, so we expose only
   // the affordances that actually work: « First and Next ›. The absence of
-  // a per-page Prev is signalled by the labels themselves (#197) — earlier
+  // a per-page Prev is signalled by the labels themselves — earlier
   // copy ("← Newest") read as "previous page" and surprised users who had
   // paged forward several times. Browser back still walks one page at a
   // time for users who need it.
@@ -374,7 +374,7 @@ export default async function SessionsPage({
                   : fmtCost(Number(s.total_cost_cents_effective));
                 // < sm: stacked card — primary fields only (Member · Started,
                 // Model · Repo, Duration · Messages · Cost) to stay legible at
-                // 390px (#259). The desktop table above stays canonical.
+                // 390px. The desktop table above stays canonical.
                 return (
                   <Link
                     href={hrefForSession(s)}

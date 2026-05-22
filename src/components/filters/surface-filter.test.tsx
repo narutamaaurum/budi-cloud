@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 
 /**
- * Unit tests for the Surface filter chip's empty-state guards (#227).
+ * Unit tests for the Surface filter chip's empty-state guards.
  *
  * The chip is a `"use client"` component that pulls the URL via
  * `useRouter` / `useSearchParams`. The hooks fire before the visibility
@@ -18,9 +18,9 @@ vi.mock("next/navigation", () => ({
 
 import { SurfaceFilter } from "@/components/filters/surface-filter";
 
-describe("SurfaceFilter empty-state guards (#227)", () => {
+describe("SurfaceFilter empty-state guards", () => {
   it("renders nothing when `surfaces` is empty (no rollups visible to viewer)", () => {
-    // Pre-existing contract from #187: an empty surface list means the workspace
+    // Pre-existing contract: an empty surface list means the workspace
     // hasn't shipped any usage yet, so the dropdown has no signal to offer.
     expect(SurfaceFilter({ surfaces: [] })).toBeNull();
   });

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 /**
- * Regression coverage for issue #62 — invite-link round-trip.
+ * Regression coverage for the invite-link round-trip.
  *
  * The bug: the Supabase auth callback redirected every brand-new (or
  * workspaceless) user to `/setup`, ignoring the `?next=/invite/<token>` query
@@ -147,7 +147,7 @@ async function runCallback(query: string): Promise<string> {
   return res.headers.get("location") ?? "";
 }
 
-describe("/auth/callback — invite-link round-trip (#62)", () => {
+describe("/auth/callback — invite-link round-trip", () => {
   it("forwards a new user with ?next=/invite/<token> straight to the invite page", async () => {
     // No row in `users` yet — first sign-in. Without the fix, this would
     // redirect to /setup and the invitee would create their own workspace before
@@ -175,7 +175,7 @@ describe("/auth/callback — invite-link round-trip (#62)", () => {
     expect(location).toBe(`${ORIGIN}/invite/tok_xyz`);
   });
 
-  it("auto-creates a default workspace for a brand-new user with no next (#314)", async () => {
+  it("auto-creates a default workspace for a brand-new user with no next", async () => {
     const location = await runCallback("?code=abc");
     expect(location).toBe(`${ORIGIN}/dashboard`);
 
@@ -191,7 +191,7 @@ describe("/auth/callback — invite-link round-trip (#62)", () => {
     expect(orgs[0].id).toBe(admin.rows[0].workspace_id);
   });
 
-  it("auto-creates a default workspace for an existing workspaceless user with no next (#314)", async () => {
+  it("auto-creates a default workspace for an existing workspaceless user with no next", async () => {
     admin.seed([{ id: "user_abc", workspace_id: null, display_name: "Bon" }]);
 
     const location = await runCallback("?code=abc");

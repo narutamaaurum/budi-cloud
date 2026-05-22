@@ -3,13 +3,13 @@ import type { ReactElement } from "react";
 import { SessionTokenComposition } from "@/app/dashboard/sessions/[id]/_components/session-token-composition";
 
 /**
- * Unit tests for the per-session input-vs-output bar (#215). Pins the three
+ * Unit tests for the per-session input-vs-output bar. Pins the three
  * acceptance behaviors:
  *   1. Normal session — both segments render with widths proportional to the
  *      input/output split.
  *   2. Output-only session — the bar collapses to a single full-width Output
  *      segment annotated `(output-only)` (matches the May-2026+ Copilot Chat
- *      shape from ADR-0092 §2.3 v3).
+ *      shape: input_tokens = 0, output_tokens > 0).
  *   3. Empty session — both halves zero → the component returns null rather
  *      than emitting a 0-width bar that reads as a broken UI element.
  */
@@ -71,7 +71,7 @@ function textOf(node: unknown): string {
   return parts.join("");
 }
 
-describe("SessionTokenComposition (#215)", () => {
+describe("SessionTokenComposition", () => {
   it("renders both segments for a normal mixed-token session with proportional widths and per-segment tooltips", () => {
     // 75% input / 25% output — values picked so rounding is unambiguous and
     // the percent labels in the tooltips read 75% / 25% exactly.

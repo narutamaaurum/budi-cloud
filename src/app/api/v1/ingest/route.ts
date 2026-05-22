@@ -19,22 +19,16 @@ import {
   type IngestTagRollup,
 } from "@/app/api/v1/ingest/rows";
 
-// ADR-0083 §7: Max body size 1 MiB
+// Max body size 1 MiB (daemon sync contract)
 const MAX_BODY_BYTES = 1024 * 1024;
 
-// #179: per-key/per-IP rate limit. Daemon ships hourly by default
-// (ADR-0083 §7) plus retries, so 60/min comfortably covers a healthy fleet
+// Per-key/per-IP rate limit.
+// Daemon ships hourly by default plus retries, so 60/min comfortably covers a healthy fleet
 // while still catching a runaway loop. Bumping this requires re-checking
 // the daily_rollups insert pressure, not just a one-line edit.
 const RATE_LIMIT = { limit: 60, windowSeconds: 60 } as const;
 
-// Accept v1 (pre-#741 daemons), v2 (v8.4.3+ daemons that added `surface`),
-// v3 (v8.5.0+ daemons that added session `title` per siropkin/budi#779),
-// v4 (v8.5.4+ daemons that added `window_summaries` per #339), and
-// v5 (post budi#888 daemons that added `tag_rollups` per #370). Each bump is a
-// strict superset of the previous one: every new field is optional in the row
-// builders, so older payloads remain valid.
-const SUPPORTED_SCHEMA_VERSIONS = new Set([1, 2, 3, 4, 5]);
+const SUPPORTED_SCHEMA_VERSIONS = new Set([5]);
 
 // Cap the stored label so a malformed envelope can't flood the devices table.
 // 128 chars is comfortably above any sane hostname or user-chosen nickname.
@@ -42,13 +36,13 @@ const MAX_LABEL_LENGTH = 128;
 
 // Per-workspace cap on auto-registered devices. The daemon ships one device
 // row per machine, and even prolific workspaces sit comfortably under this.
-// The cap exists to make device-id squatting (#181) economically
+// The cap exists to make device-id squatting economically
 // uninteresting: an attacker with a valid key can't pre-register an
 // unbounded list of guessed ids.
 const MAX_DEVICES_PER_WORKSPACE = 50;
 
 // Accept any RFC-9562 UUID (versions 1–8, including v4/v7 the daemon ships).
-// Rejecting non-UUID ids closes the squatting vector from #181: a caller can
+// Rejecting non-UUID ids closes the device-id squatting vector: a caller can
 // no longer auto-register an arbitrary, predictable string under their
 // workspace.
 const UUID_RE =
@@ -62,7 +56,7 @@ interface SyncEnvelope {
   // User-controlled display name for this device. Daemon default is the OS
   // hostname, but the user can override (or blank) via `cloud.toml` — so this
   // is treated as an opaque string, not PII the cloud mandates. See the
-  // privacy note in ADR-0083 §1 and the paired daemon ticket on siropkin/budi.
+  // privacy contract (no PII beyond org membership) and the paired daemon ticket.
   label?: string | null;
   payload: {
     daily_rollups: IngestDailyRollup[];
@@ -74,7 +68,6 @@ interface SyncEnvelope {
 
 /**
  * Interpret the envelope's `label` field:
- *   - key absent (undefined): don't touch the stored value — old daemon compat.
  *   - present but non-string / null: explicit clear → store `null`.
  *   - empty / whitespace-only: explicit clear → store `null`.
  *   - non-empty string: trim + cap at MAX_LABEL_LENGTH, store that.
@@ -95,7 +88,7 @@ function normalizeLabel(raw: unknown): string | null | undefined {
  * Authenticate the request via Bearer token.
  * Returns the user row or null if auth fails.
  *
- * #274: when `workspace_id` is set we double-check that the workspace still
+ * When `workspace_id` is set we double-check that the workspace still
  * exists. `deleteWorkspace` cascades through the `users` table, so in the
  * normal path the api_key lookup above already fails. The workspace-
  * existence guard is defense-in-depth: a partial cascade or stale user row
@@ -170,8 +163,8 @@ function validateEnvelope(body: SyncEnvelope): string | null {
   ) {
     return "payload.tag_rollups must be an array";
   }
-  // #178: reject the whole envelope on non-finite or negative numeric metrics
-  // so a misbehaving daemon pauses (ADR-0083 §7) instead of silently
+  // Reject the whole envelope on non-finite or negative numeric metrics
+  // so a misbehaving daemon pauses (422 triggers backoff) instead of silently
   // poisoning every aggregate that touches the row for the 90-day window.
   const metricError = validateIngestMetrics(
     body.payload.daily_rollups,
@@ -186,10 +179,10 @@ function validateEnvelope(body: SyncEnvelope): string | null {
 /**
  * POST /v1/ingest
  *
- * Receives sync payload from daemon per ADR-0083 §7.
+ * Receives sync payload from daemon (the daemon sync contract).
  * Auth: Authorization: Bearer budi_<key>
- * Body: sync envelope (ADR-0083 §2)
- * UPSERT semantics per ADR-0083 §5.
+ * Body: sync envelope (schema_version + device_id + workspace_id + payload)
+ * UPSERT with deterministic keys.
  */
 export async function POST(request: NextRequest) {
   // --- Body size check ---
@@ -201,7 +194,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // --- Pre-auth IP rate limit (#179) ---
+  // --- Pre-auth IP rate limit ---
   // Apply before the API-key lookup so a brute-force scan against `users.api_key`
   // can't spend our DB budget. A legitimate daemon hits this from a single IP
   // and stays well under the cap.
@@ -219,7 +212,7 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // --- Per-key rate limit (#179) ---
+  // --- Per-key rate limit ---
   // Authoritative limit for the authenticated path. Bucketed on a hash of the
   // key so the raw secret never lands in `rate_limits` rows.
   const keyLimit = await rateLimit(
@@ -270,10 +263,10 @@ export async function POST(request: NextRequest) {
   let deviceMigratedFrom: string | null = null;
 
   if (deviceError || !device) {
-    // #181: cap auto-registration per workspace so a single compromised key
+    // Cap auto-registration per workspace so a single compromised key
     // can't bulk-squat device ids. Counting via a join through `users` keeps
     // the limit at the workspace level — multiple users in the same
-    // workspace share the cap. Migrated devices (#351) are excluded so a
+    // workspace share the cap. Migrated devices are excluded so a
     // chain of reinstalls doesn't exhaust the cap.
     const { data: workspaceUserIds } = await supabase
       .from("users")
@@ -294,11 +287,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // #351: Before auto-registering, check if this user already has a
+    // Before auto-registering, check if this user already has a
     // non-migrated device with the same label. If so, treat this as a
     // device migration: reassign all historical data from the old device to
     // the new one so upserts target existing rows instead of creating
-    // duplicates (#349, #874).
+    // duplicates.
     const resolvedLabel = labelUpdate ?? null;
     if (resolvedLabel) {
       const { data: sameLabelDevices } = await supabase
@@ -400,11 +393,11 @@ export async function POST(request: NextRequest) {
     await supabase.from("devices").update(patch).eq("id", body.device_id);
   }
 
-  // --- UPSERT daily rollups (ADR-0083 §5) ---
+  // --- UPSERT daily rollups (UPSERT with deterministic keys) ---
   let dailyRollupsUpserted = 0;
   let sessionSummariesUpserted = 0;
 
-  // Build both row sets up front so the response-shape diagnostic (#204) can
+  // Build both row sets up front so the response-shape diagnostic can
   // echo the exact `surface` / `provider` values the cloud actually persisted
   // — see `summarizeEnvelope` for why this matters.
   const rollupRows =
@@ -459,8 +452,8 @@ export async function POST(request: NextRequest) {
     dailyRollupsUpserted = count ?? rollupRows.length;
   }
 
-  // --- UPSERT session summaries (ADR-0083 §5) ---
-  // See `buildSessionRows` for the `started_at` coalescing that fixes #14.
+  // --- UPSERT session summaries (UPSERT with deterministic keys) ---
+  // See `buildSessionRows` for the `started_at` coalescing that fixes missing timestamps.
   if (sessionRows.length > 0) {
     const { error: sessionError, count } = await supabase
       .from("session_summaries")
@@ -479,7 +472,7 @@ export async function POST(request: NextRequest) {
     sessionSummariesUpserted = count ?? sessionRows.length;
   }
 
-  // --- UPSERT window summaries (#339) ---
+  // --- UPSERT window summaries ---
   let windowSummariesUpserted = 0;
   if (windowRows.length > 0) {
     const { error: windowError, count } = await supabase
@@ -499,7 +492,7 @@ export async function POST(request: NextRequest) {
     windowSummariesUpserted = count ?? windowRows.length;
   }
 
-  // --- UPSERT tag rollups (#370) ---
+  // --- UPSERT tag rollups ---
   let tagRollupsUpserted = 0;
   if (tagRollupRows.length > 0) {
     const { error: tagError, count } = await supabase
@@ -530,12 +523,6 @@ export async function POST(request: NextRequest) {
 
   const watermark = watermarkRow?.bucket_day ?? null;
 
-  // --- ADR-0083 §5: Success response ---
-  // `records_upserted` stays for backward compatibility with existing daemon
-  // builds; the per-table counts make session regressions obvious (#14).
-  // `surfaces_seen` / `providers_seen` echo the exact axis values the cloud
-  // persisted for this envelope — the diagnostic that closes the #204 audit
-  // loop ("did the daemon actually send named surfaces?").
   const { surfaces_seen, providers_seen } = summarizeEnvelope(
     rollupRows,
     sessionRows,
@@ -544,11 +531,6 @@ export async function POST(request: NextRequest) {
   return Response.json({
     accepted: true,
     watermark,
-    records_upserted:
-      dailyRollupsUpserted +
-      sessionSummariesUpserted +
-      windowSummariesUpserted +
-      tagRollupsUpserted,
     daily_rollups_upserted: dailyRollupsUpserted,
     session_summaries_upserted: sessionSummariesUpserted,
     window_summaries_upserted: windowSummariesUpserted,

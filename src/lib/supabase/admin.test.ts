@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 /**
- * #282: pin the service-role client contract. The ingest path + admin
+ * Pin the service-role client contract. The ingest path + admin
  * actions go through this factory, and a regression that silently keeps
  * the auth-refresh timer alive would leak handles in every serverless
  * invocation. We mock `@supabase/supabase-js` so the test never spins up a

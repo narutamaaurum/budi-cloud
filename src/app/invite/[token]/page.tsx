@@ -17,7 +17,7 @@ export default async function InvitePage({
 }) {
   const { token } = await params;
 
-  // #367: IP-based rate limit — 10 req/min is generous for a human clicking a
+  // IP-based rate limit — 10 req/min is generous for a human clicking a
   // link but blocks automated token scanning.
   const headersList = await headers();
   const ipLimit = await rateLimit(
@@ -101,7 +101,7 @@ export default async function InvitePage({
       redirect("/dashboard");
     }
 
-    // Cross-workspace click: surface an explicit switch path (#72). A manager
+    // Cross-workspace click: surface an explicit switch path. A manager
     // switching out would orphan their current workspace, so they get a
     // refusal instead of a switch button.
     const [{ data: currentWorkspace }, { data: targetWorkspace }] =

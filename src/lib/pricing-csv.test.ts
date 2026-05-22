@@ -72,7 +72,7 @@ describe("parsePricingCsv", () => {
     expect(result.rows).toHaveLength(4);
 
     // Vendor display "Claude Sonnet 4.5" is normalized to its canonical wire
-    // id even without an alias dictionary (#244).
+    // id even without an alias dictionary.
     expect(result.rows[0]).toMatchObject({
       platform: "bedrock",
       model: "claude-sonnet-4-5",
@@ -145,7 +145,7 @@ describe("parsePricingCsv", () => {
     expect(result.rows[0]?.saleUsdPerMtok).toBe(0.1);
   });
 
-  it("maps vendor display names to canonical wire ids (#244)", () => {
+  it("maps vendor display names to canonical wire ids", () => {
     // model_aliases is empty — the vendor-display normalizer is the only
     // thing that should make these map.
     const aliases = buildAliasDict([]);
@@ -171,7 +171,7 @@ describe("parsePricingCsv", () => {
     ]);
   });
 
-  it("maps daemon-emitted wire ids when known to the workspace (#244 regression)", () => {
+  it("maps daemon-emitted wire ids when known to the workspace", () => {
     // model_aliases empty, but the workspace has uploaded "claude-sonnet-4-5"
     // rollups before — the known-models hint should still map the row.
     const aliases = buildAliasDict([], ["claude-sonnet-4-5"]);

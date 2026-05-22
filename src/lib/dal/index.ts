@@ -4,7 +4,7 @@
  * The DAL is split by surface — overview / team / devices / models / repos /
  * surfaces / sessions / sync / pricing / user — under `src/lib/dal/`. This
  * file re-exports everything so existing `@/lib/dal` imports keep working
- * after the #278 split. Prefer importing through the barrel from page-level
+ * after the DAL split. Prefer importing through the barrel from page-level
  * callers; internal DAL files should import from their sibling modules
  * directly (or from `./types` for shared scoping helpers).
  */

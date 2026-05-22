@@ -17,9 +17,9 @@ export interface TeamActivityDay {
 }
 
 /**
- * Daily series of distinct active members + total cost for the Team page (#127).
+ * Daily series of distinct active members + total cost for the Team page.
  * Active = any device the user owns wrote a rollup row for that bucket.
- * Manager sees the full org; member sees own devices only (ADR-0083 §6) — i.e.
+ * Managers see the full workspace; members see only their own data — i.e.
  * a member's chart will read 0 or 1 every day, which is the same self-only
  * answer the rest of the page already gives them.
  *

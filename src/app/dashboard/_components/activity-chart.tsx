@@ -20,7 +20,7 @@ interface ActivityData {
   output_tokens: number;
   cost_cents: number;
   /**
-   * Daemon-uploaded cost prior to any team-pricing recalc (#235). Optional
+   * Daemon-uploaded cost prior to any team-pricing recalc. Optional
    * because the consumers that don't surface a lens toggle (sparkline math
    * on `page.tsx`, the calendar heatmap) keep passing the legacy shape.
    * Defaults to `cost_cents` when omitted so rebucket math stays consistent.
@@ -80,7 +80,7 @@ export function ActivityChart({
    * Which cost column to plot when `unit === "dollars"`. `"effective"` reads
    * `cost_cents` (the post-recalc value); `"list"` reads `cost_cents_ingested`
    * (what the daemon shipped). Ignored when `unit === "tokens"`. Default
-   * "effective" keeps every existing caller on today's behavior (#235).
+   * "effective" keeps every existing caller on today's behavior.
    */
   costLens?: CostLens;
 }) {

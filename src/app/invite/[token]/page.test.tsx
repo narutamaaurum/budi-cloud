@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 /**
- * Coverage for issue #68 — invite tokens are multi-use.
+ * Coverage for the multi-use invite token contract.
  *
  * The handler used to single-use the token by writing back `used_by` /
  * `used_at` and short-circuiting every subsequent visitor with "Already
@@ -205,7 +205,7 @@ async function visit(token = "tok_xyz") {
   return InvitePage({ params: Promise.resolve({ token }) });
 }
 
-describe("invite/[token] page — multi-use redemption (#68)", () => {
+describe("invite/[token] page — multi-use redemption", () => {
   it("lets two distinct authenticated users redeem the same token", async () => {
     seedInvite();
     fake.seed("users", [
@@ -265,7 +265,7 @@ describe("invite/[token] page — multi-use redemption (#68)", () => {
     expect(fake.rows("invite_redemptions")).toHaveLength(1);
   });
 
-  it("renders the cross-workspace switch panel for a member already in another workspace (#72)", async () => {
+  it("renders the cross-workspace switch panel for a member already in another workspace", async () => {
     seedInvite();
     fake.seed("workspaces", [
       { id: "org_acme", name: "Acme" },
@@ -367,7 +367,7 @@ describe("invite/[token] page — multi-use redemption (#68)", () => {
     expect(fake.rows("invite_redemptions")).toHaveLength(0);
   });
 
-  it("renders Too Many Requests when IP rate limit is exceeded (#367)", async () => {
+  it("renders Too Many Requests when IP rate limit is exceeded", async () => {
     seedInvite();
     authUser = {
       id: "usr_alice",

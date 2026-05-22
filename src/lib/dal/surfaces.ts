@@ -17,8 +17,8 @@ export interface SurfaceCost {
 
 /**
  * Cost share by surface for the "Spend by Surface" card on the dashboard
- * (#187 part 2). Manager sees full org; member sees own devices only
- * (ADR-0083 §6). `options.scopedUserId` further narrows a manager view to a
+ * for the surface-dimension feature. Manager sees full org; member sees own devices only
+ * (managers see the full workspace; members see only their own data). `options.scopedUserId` further narrows a manager view to a
  * single teammate; `options.surfaces` (from the chip) further narrows the
  * surfaces aggregated over — useful for the "show only `vscode` and
  * `cursor`" comparison.
@@ -66,7 +66,7 @@ interface SurfaceCostRow {
 
 /**
  * Distinct surfaces with at least one rollup row visible to the viewer.
- * Powers the `<SurfaceFilter>` chip's options (#187 part 1) — drawn from
+ * Powers the `<SurfaceFilter>` chip's options — drawn from
  * data so the day a JetBrains daemon first syncs the chip picks up
  * `jetbrains` automatically; no hardcoded enum to keep in sync with core.
  *

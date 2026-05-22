@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { containsSuspense, extractText } from "@/test-utils/page-tree";
 
 /**
- * Page-level coverage for `/dashboard/repos` (#112).
+ * Page-level coverage for `/dashboard/repos`.
  */
 
 vi.mock("server-only", () => ({}));

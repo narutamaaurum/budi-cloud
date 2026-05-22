@@ -7,7 +7,7 @@ import {
 } from "./cost-lens";
 
 /**
- * #282: lock in the `?lens=` parser contract. The Overview cost chart reads
+ * Lock in the `?lens=` parser contract. The Overview cost chart reads
  * this on every render, and a regression that flips the fallback from
  * `effective` → `list` (or vice-versa) would silently change which column
  * the chart draws for every viewer who lands without a query string.

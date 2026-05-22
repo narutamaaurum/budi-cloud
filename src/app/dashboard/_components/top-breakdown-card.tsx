@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Card } from "@/components/ui/card";
 
 /**
- * Mini "leader card" for the Overview top-breakdowns row (#150 slice 2).
+ * Mini "leader card" for the Overview top-breakdowns row.
  *
  * Each card answers a single "who/what dominates this period?" question — top
  * model, top contributor, top repo — and links to the page where the full

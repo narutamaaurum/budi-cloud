@@ -10,7 +10,7 @@ import type { BudiUser } from "./types";
  * *stalled*. Always scoped to the **viewer's own devices**, regardless of
  * role — the badge answers "is *my* daemon healthy" and a manager whose own
  * daemon has been silent for hours should see a stale badge even if a
- * teammate's daemon synced 3 minutes ago (#74). The org-wide "who's stale?"
+ * teammate's daemon synced 3 minutes ago. The org-wide "who's stale?"
  * view lives on `/dashboard/devices`, which is the right surface for a
  * manager chasing down a teammate's broken daemon.
  *
@@ -33,7 +33,7 @@ import type { BudiUser } from "./types";
  *   so a daemon-side regression can drop sessions while still landing
  *   rollups. The header badge cross-checks the two watermarks so the
  *   divergence surfaces in the badge instead of silently emptying the
- *   Sessions page (#84).
+ *   Sessions page.
  */
 export async function getSyncFreshness(user: BudiUser): Promise<{
   deviceCount: number;
@@ -68,7 +68,7 @@ export async function getSyncFreshness(user: BudiUser): Promise<{
   // legitimately returns zero rows (covered by `FirstSyncInProgressBanner`).
   // `.single()` would emit a PGRST116 / HTTP 406 row in production logs on
   // every freshly-linked-no-data render even though the call site already
-  // tolerates `data: null` (see #22).
+  // tolerates `data: null`.
   const { data: lastRollupRow } = await admin
     .from("daily_rollups")
     .select("synced_at")

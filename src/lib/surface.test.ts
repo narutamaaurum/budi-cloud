@@ -42,7 +42,7 @@ describe("formatSurface", () => {
   });
 });
 
-describe("isAllUnknownSurface (#210)", () => {
+describe("isAllUnknownSurface", () => {
   it("returns false for an empty list — that's 'no data', not 'all unknown'", () => {
     expect(isAllUnknownSurface([])).toBe(false);
   });

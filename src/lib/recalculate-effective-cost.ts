@@ -1,8 +1,8 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
- * #233: TypeScript wrapper around the Postgres `recalculate_effective_cost`
- * function (migration 021). The math lives in SQL — see ADR-0094 §7 and the
+ * TypeScript wrapper around the Postgres `recalculate_effective_cost`
+ * function (migration 021). The math lives in SQL — ingested cost is immutable; effective cost is rewritten by the team price list. See the
  * migration's header for the resolution + idempotency contracts. This wrapper
  * only translates between camelCase callers (server actions, the nightly
  * pg_cron shim, the "Recompute from <date>" admin button) and the Postgres

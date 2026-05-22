@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 /**
- * Coverage for the destructive org-lifecycle actions added in #39.
+ * Coverage for the destructive org-lifecycle actions.
  *
  * The server re-validates role + confirmation independently of the UI, so
  * the test focuses on the gating and the cascade order rather than on the
@@ -358,7 +358,7 @@ describe("deleteWorkspace", () => {
     expect(redirectMock).toHaveBeenCalledWith("/login");
   });
 
-  it("also clears the workspace's pricing tables (#276 regression — the manager-uploaded-a-price-list path)", async () => {
+  it("also clears the workspace's pricing tables", async () => {
     seedSoloManagerWithData();
     fake.seed("workspace_price_lists", [
       {
@@ -405,7 +405,7 @@ describe("deleteWorkspace", () => {
     );
 
     // All four pricing surfaces must be wiped — these are exactly the rows
-    // that the original implementation left behind (#276) because the
+    // that the original implementation left behind because the
     // `DELETE FROM users` raised an FK violation against `updated_by` /
     // `uploaded_by` / `triggered_by` and supabase-js never threw.
     expect(fake.rows("workspace_price_list_rows")).toHaveLength(0);

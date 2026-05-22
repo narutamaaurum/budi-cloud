@@ -1,9 +1,9 @@
 /**
- * "Effective vs list price" lens toggle for the Overview cost chart (#235).
+ * "Effective vs list price" lens toggle for the Overview cost chart.
  *
- * Each daily-rollup row carries two cost numbers since #231:
+ * Each daily-rollup row carries two cost numbers:
  *   - `cost_cents_effective` — what the recalculation engine landed on
- *     (defaults to ingested until #233 ships and a price list is active)
+ *     (defaults to ingested until a price list is active)
  *   - `cost_cents_ingested`  — what the daemon shipped, before any recalc
  *
  * The lens decides which column the chart series reads. Keep the values,

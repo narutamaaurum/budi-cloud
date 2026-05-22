@@ -10,7 +10,7 @@ import {
 
 /**
  * Get cost breakdown by repo.
- * Manager sees full org; member sees own devices only (ADR-0083 §6).
+ * Managers see the full workspace; members see only their own data.
  * `options.scopedUserId` further narrows a manager view to a single teammate.
  */
 export async function getCostByRepo(
@@ -55,7 +55,7 @@ interface RepoCostRow {
 
 /**
  * Get cost breakdown by branch.
- * Manager sees full org; member sees own devices only (ADR-0083 §6).
+ * Managers see the full workspace; members see only their own data.
  * `options.scopedUserId` further narrows a manager view to a single teammate.
  */
 export async function getCostByBranch(
@@ -102,7 +102,7 @@ interface BranchCostRow {
 
 /**
  * Get cost breakdown by ticket.
- * Manager sees full org; member sees own devices only (ADR-0083 §6).
+ * Managers see the full workspace; members see only their own data.
  * `options.scopedUserId` further narrows a manager view to a single teammate.
  */
 export async function getCostByTicket(

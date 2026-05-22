@@ -165,7 +165,8 @@ const baseRollup: IngestDailyRollup = {
   output_tokens: 50,
   cache_creation_tokens: 0,
   cache_read_tokens: 0,
-  cost_cents: 12,
+  cost_cents_ingested: 12,
+  cost_cents_effective: 12,
 };
 
 const baseSession: IngestSessionSummary = {

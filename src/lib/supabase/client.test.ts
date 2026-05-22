@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 /**
- * #282: pin the browser-side factory contract. Every "use client" component
+ * Pin the browser-side factory contract. Every "use client" component
  * that needs a fresh, RLS-respecting client goes through this — a regression
  * that silently swallowed the missing-env guard would surface as a confusing
  * runtime error inside an event handler instead of at boot.

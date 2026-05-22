@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 /**
- * #282: pin the server-side factory contract — including the cookie-bridge
+ * Pin the server-side factory contract — including the cookie-bridge
  * wiring that `@supabase/ssr` uses to refresh sessions on the proxy. A
  * regression here would either drop refreshed cookies on the floor (silent
  * sign-out) or throw inside Server Components where `cookies().set()` isn't

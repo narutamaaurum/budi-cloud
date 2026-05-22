@@ -6,7 +6,7 @@ import { containsSuspense, extractText } from "@/test-utils/page-tree";
  *
  * The sessions surface has been the busiest area of the codebase recently
  * (5 of the last 5 merged PRs touched it), and shipped without page-level
- * coverage. This pins the four contracts called out in #112:
+ * coverage. This pins the four page-level contracts:
  *   1. Smoke — populated session rows render the table headers + filter cluster.
  *   2. Empty — empty `rows` renders the "No sessions found" copy without
  *      throwing on the missing pagination range.
@@ -139,9 +139,9 @@ describe("dashboard/sessions /page", () => {
     expect(text).toContain("Sessions");
     expect(text).toContain("Recent Sessions");
     // Lock down the column contract so a regression that drops one shows up.
-    // The trailing "Cost" column is unit-aware (#128): under the default
+    // The trailing "Cost" column is unit-aware: under the default
     // dollars view it reads `Cost`; with `?units=tokens` it flips to
-    // `Tokens`. The standalone Tokens column was retired in #128 because
+    // `Tokens`. The standalone Tokens column was retired because
     // the unit toggle on the cost column conveys the same signal.
     for (const col of [
       "Member",
@@ -159,21 +159,21 @@ describe("dashboard/sessions /page", () => {
       expect(text).toContain(col);
     }
     // New-daemon row renders the model; old-daemon row's NULL can't drop the
-    // row from the page (#140). The full id including the date suffix is
+    // row from the page. The full id including the date suffix is
     // also exposed via the cell's `title` so a hover tooltip surfaces it
     // when the truncated label hides the suffix — that's why we don't pin
     // the suffix's absence here.
     expect(text).toContain("claude-opus-4-7");
-    // Manager attribution (#138): each row reads as "<member> ran <provider>".
+    // Manager attribution: each row reads as "<member> ran <provider>".
     expect(text).toContain("Ivan");
     expect(text).toContain("Jane");
-    // Session title (#256): the populated row shows its title; the row
+    // Session title: the populated row shows its title; the row
     // without a title renders an em-dash placeholder.
     expect(text).toContain("Verkada-Web");
     expect(text).toContain("—");
   });
 
-  it("hides the Member column for non-manager (member) viewers (#138)", async () => {
+  it("hides the Member column for non-manager (member) viewers", async () => {
     // Members only ever see their own rows, so the column would just repeat
     // their own name on every line. Suppress it to keep the table tight.
     dal.getCurrentUser.mockResolvedValue(MEMBER);
@@ -185,7 +185,7 @@ describe("dashboard/sessions /page", () => {
     expect(text).toContain("Last Active");
   });
 
-  it("units toggle: ?units=tokens flips the Cost column header to Tokens (#128)", async () => {
+  it("units toggle: ?units=tokens flips the Cost column header to Tokens", async () => {
     const node = await render({ units: "tokens" });
     const text = extractText(node);
     // Header now reads `Tokens`; the per-row dollar value is replaced with
@@ -206,9 +206,9 @@ describe("dashboard/sessions /page", () => {
     expect(text).not.toContain("Next");
   });
 
-  it("pagination labels: forward-only cursor scheme exposes only « First and Next › (#197)", async () => {
+  it("pagination labels: forward-only cursor scheme exposes only « First and Next ›", async () => {
     // Page 1 with more pages available: only Next renders. The earlier copy
-    // ("← Newest") read as a back-by-one button and confused users (#197).
+    // ("← Newest") read as a back-by-one button and confused users.
     dal.getSessions.mockResolvedValueOnce({
       rows: [
         {
@@ -290,7 +290,7 @@ describe("dashboard/sessions /page", () => {
     expect(node).toBeNull();
   });
 
-  it("surface filter: ?surface=vscode threads the search-param into getSessions so the table narrows to one surface (#187)", async () => {
+  it("surface filter: ?surface=vscode threads the search-param into getSessions so the table narrows to one surface", async () => {
     await render({ surface: "vscode" });
     const lastCall = dal.getSessions.mock.calls.at(-1);
     expect(lastCall).toBeTruthy();
@@ -298,7 +298,7 @@ describe("dashboard/sessions /page", () => {
     expect(lastCall![2]).toMatchObject({ surfaces: ["vscode"] });
   });
 
-  it("multi-provider: lists rows for every provider the daemon ships, not only claude_code (#202)", async () => {
+  it("multi-provider: lists rows for every provider the daemon ships, not only claude_code", async () => {
     // The daemon's 8.4.2 release surfaced sessions for `copilot_chat`,
     // `cursor`, `codex`, and `copilot_cli` alongside `claude_code`. The
     // Sessions list contract is provider-agnostic — pin that the table
