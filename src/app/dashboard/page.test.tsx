@@ -207,7 +207,7 @@ describe("dashboard /page (Overview)", () => {
     expect(text).not.toContain("Total Cost");
   });
 
-  it("empty: renders headline + zero-value stat cards (not a crash) when the workspace has no devices yet", async () => {
+  it("empty: renders the focused setup banner (not stat cards) when the workspace has no devices yet (#417)", async () => {
     dal.getOverviewStats.mockResolvedValue({
       totalCostCents: 0,
       totalCostCentsIngested: 0,
@@ -229,11 +229,12 @@ describe("dashboard /page (Overview)", () => {
     const node = await render();
     expect(node).toBeTruthy();
     const text = extractText(node);
-    // Page deliberately distinguishes "no devices" from "no data" — the
-    // empty-workspace case must still render the headline + stat cards (zero
-    // values), not throw.
     expect(text).toContain("Overview");
-    expect(text).toContain("Total Cost");
+    // The focused empty state shows the LinkDaemonBanner, hiding stat
+    // cards and charts so the user sees a single clear action (#417).
+    expect(containsElementType(node, "LinkDaemonBanner")).toBe(true);
+    expect(text).not.toContain("Total Cost");
+    expect(text).not.toContain("Daily Activity");
   });
 
   it("loading: composes a Suspense boundary around the filter cluster so the page can stream", async () => {

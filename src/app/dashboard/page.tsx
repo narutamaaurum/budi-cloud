@@ -212,184 +212,196 @@ export default async function OverviewPage({
   return (
     <div className="space-y-6">
       <PageHeader title="Overview">
-        <Suspense>
-          <div className="flex flex-wrap items-center gap-3">
-            <UserFilter members={members} role={user.role} />
-            <SurfaceFilter surfaces={knownSurfaces} />
-            <UnitsSelector />
-            <PeriodSelector />
-          </div>
-        </Suspense>
+        {!showLinkBanner && (
+          <Suspense>
+            <div className="flex flex-wrap items-center gap-3">
+              <UserFilter members={members} role={user.role} />
+              <SurfaceFilter surfaces={knownSurfaces} />
+              <UnitsSelector />
+              <PeriodSelector />
+            </div>
+          </Suspense>
+        )}
       </PageHeader>
 
       {showLinkBanner && <LinkDaemonBanner apiKey={user.api_key} />}
-      {showFirstSyncBanner && <FirstSyncInProgressBanner />}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {unit === "tokens" ? (
-          <StatCard
-            title="Total Tokens"
-            value={fmtNum(totalTokens)}
-            subtitle={`${fmtNum(stats.totalInputTokens)} in / ${fmtNum(stats.totalOutputTokens)} out`}
-            delta={
-              previousStats
-                ? fmtDelta(totalTokens, previousTotalTokens)
-                : undefined
-            }
-            deltaCaption={previousStats ? deltaCaption : undefined}
-          />
-        ) : (
-          <StatCard
-            title="Total Cost"
-            value={fmtCost(stats.totalCostCents)}
-            delta={
-              previousStats
-                ? fmtDelta(stats.totalCostCents, previousStats.totalCostCents)
-                : undefined
-            }
-            deltaCaption={previousStats ? deltaCaption : undefined}
-          />
-        )}
-        <StatCard
-          title="Messages"
-          value={fmtNum(stats.totalMessages)}
-          delta={
-            previousStats
-              ? fmtDelta(stats.totalMessages, previousStats.totalMessages)
-              : undefined
-          }
-          deltaCaption={previousStats ? deltaCaption : undefined}
-        />
-        <StatCard
-          title="Sessions"
-          value={fmtNum(stats.totalSessions)}
-          delta={
-            previousStats
-              ? fmtDelta(stats.totalSessions, previousStats.totalSessions)
-              : undefined
-          }
-          deltaCaption={previousStats ? deltaCaption : undefined}
-        />
-        <StatCard
-          title="Cache Hit Rate"
-          value={cacheHitRate !== null ? fmtPct(cacheHitRate) : "—"}
-          subtitle={
-            cacheTotal > 0
-              ? `${fmtNum(stats.totalCacheReadTokens)} read / ${fmtNum(stats.totalCacheCreationTokens)} created`
-              : undefined
-          }
-          delta={
-            previousStats &&
-            cacheHitRate !== null &&
-            previousCacheHitRate !== null
-              ? fmtDelta(cacheHitRate, previousCacheHitRate)
-              : undefined
-          }
-          deltaCaption={previousStats ? deltaCaption : undefined}
-        />
-      </div>
+      {!showLinkBanner && (
+        <>
+          {showFirstSyncBanner && <FirstSyncInProgressBanner />}
 
-      {hasSynced && (
-        <div
-          className={`grid gap-4 sm:grid-cols-2 ${showTopContributor ? "lg:grid-cols-3" : "lg:grid-cols-2"}`}
-        >
-          <TopBreakdownCard
-            title="Top model"
-            name={
-              topModelLeader
-                ? formatModelName(topModelLeader.model, modelDisplayMap)
-                : null
-            }
-            sharePct={
-              topModelLeader ? sharePct(topModelLeader.cost_cents) : null
-            }
-            sparkline={sparkline}
-            href={`/dashboard/models${deepLinkSuffix}`}
-          />
-          {showTopContributor && (
-            <TopBreakdownCard
-              title="Top contributor"
-              name={topUserLeader ? topUserLeader.name : null}
-              sharePct={
-                topUserLeader ? sharePct(topUserLeader.cost_cents) : null
-              }
-              sparkline={sparkline}
-              href={`/dashboard/team${deepLinkSuffix}`}
-            />
-          )}
-          <TopBreakdownCard
-            title="Top repo"
-            name={topRepoLeader ? repoName(topRepoLeader.repo_id) : null}
-            sharePct={topRepoLeader ? sharePct(topRepoLeader.cost_cents) : null}
-            sparkline={sparkline}
-            href={`/dashboard/repos${deepLinkSuffix}`}
-          />
-        </div>
-      )}
-
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between gap-3">
-            <CardTitle>{`Daily Activity (${unit === "tokens" ? "Tokens" : "Cost"})`}</CardTitle>
-            {unit === "dollars" && showCostLensToggle && (
-              <Suspense>
-                <CostLensToggle />
-              </Suspense>
-            )}
-          </div>
-        </CardHeader>
-        <CardContent>
-          <ActivityChart data={activity} unit={unit} costLens={costLens} />
-        </CardContent>
-      </Card>
-
-      {hasSynced && (
-        <Card>
-          <CardHeader>
-            <CardTitle>{`Spend by Surface (${unit === "tokens" ? "Tokens" : "Cost"})`}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <CostBarChart
-              data={
-                isAllUnknownSurface(surfaceShare)
-                  ? []
-                  : surfaceShare.map((s) => ({
-                      label: formatSurface(s.surface),
-                      cost_cents: s.cost_cents,
-                      tokens: s.input_tokens + s.output_tokens,
-                    }))
-              }
-              emptyLabel={
-                isAllUnknownSurface(surfaceShare)
-                  ? "Per-surface breakdown not available — every row in this window is tagged Unknown. Update local Budi to v8.4.2+ to start emitting surface tags."
-                  : knownSurfaces.length <= 1
-                    ? "Single-surface workspace — break out per-surface spend after a second IDE / CLI starts syncing."
-                    : "No surface activity for this period"
-              }
-              unit={unit}
-            />
-          </CardContent>
-        </Card>
-      )}
-
-      {hasSynced && (
-        <Card>
-          <CardHeader>
-            <CardTitle>{heatmapTitle(heatmapMode, unit)}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {heatmapMode === "hourly" ? (
-              <ActivityHeatmap mode="hourly" data={heatmap} unit={unit} />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {unit === "tokens" ? (
+              <StatCard
+                title="Total Tokens"
+                value={fmtNum(totalTokens)}
+                subtitle={`${fmtNum(stats.totalInputTokens)} in / ${fmtNum(stats.totalOutputTokens)} out`}
+                delta={
+                  previousStats
+                    ? fmtDelta(totalTokens, previousTotalTokens)
+                    : undefined
+                }
+                deltaCaption={previousStats ? deltaCaption : undefined}
+              />
             ) : (
-              <ActivityHeatmap
-                mode="calendar"
-                data={activity}
-                range={{ from: range.from, to: range.to }}
-                unit={unit}
+              <StatCard
+                title="Total Cost"
+                value={fmtCost(stats.totalCostCents)}
+                delta={
+                  previousStats
+                    ? fmtDelta(
+                        stats.totalCostCents,
+                        previousStats.totalCostCents
+                      )
+                    : undefined
+                }
+                deltaCaption={previousStats ? deltaCaption : undefined}
               />
             )}
-          </CardContent>
-        </Card>
+            <StatCard
+              title="Messages"
+              value={fmtNum(stats.totalMessages)}
+              delta={
+                previousStats
+                  ? fmtDelta(stats.totalMessages, previousStats.totalMessages)
+                  : undefined
+              }
+              deltaCaption={previousStats ? deltaCaption : undefined}
+            />
+            <StatCard
+              title="Sessions"
+              value={fmtNum(stats.totalSessions)}
+              delta={
+                previousStats
+                  ? fmtDelta(stats.totalSessions, previousStats.totalSessions)
+                  : undefined
+              }
+              deltaCaption={previousStats ? deltaCaption : undefined}
+            />
+            <StatCard
+              title="Cache Hit Rate"
+              value={cacheHitRate !== null ? fmtPct(cacheHitRate) : "—"}
+              subtitle={
+                cacheTotal > 0
+                  ? `${fmtNum(stats.totalCacheReadTokens)} read / ${fmtNum(stats.totalCacheCreationTokens)} created`
+                  : undefined
+              }
+              delta={
+                previousStats &&
+                cacheHitRate !== null &&
+                previousCacheHitRate !== null
+                  ? fmtDelta(cacheHitRate, previousCacheHitRate)
+                  : undefined
+              }
+              deltaCaption={previousStats ? deltaCaption : undefined}
+            />
+          </div>
+
+          {hasSynced && (
+            <div
+              className={`grid gap-4 sm:grid-cols-2 ${showTopContributor ? "lg:grid-cols-3" : "lg:grid-cols-2"}`}
+            >
+              <TopBreakdownCard
+                title="Top model"
+                name={
+                  topModelLeader
+                    ? formatModelName(topModelLeader.model, modelDisplayMap)
+                    : null
+                }
+                sharePct={
+                  topModelLeader ? sharePct(topModelLeader.cost_cents) : null
+                }
+                sparkline={sparkline}
+                href={`/dashboard/models${deepLinkSuffix}`}
+              />
+              {showTopContributor && (
+                <TopBreakdownCard
+                  title="Top contributor"
+                  name={topUserLeader ? topUserLeader.name : null}
+                  sharePct={
+                    topUserLeader ? sharePct(topUserLeader.cost_cents) : null
+                  }
+                  sparkline={sparkline}
+                  href={`/dashboard/team${deepLinkSuffix}`}
+                />
+              )}
+              <TopBreakdownCard
+                title="Top repo"
+                name={topRepoLeader ? repoName(topRepoLeader.repo_id) : null}
+                sharePct={
+                  topRepoLeader ? sharePct(topRepoLeader.cost_cents) : null
+                }
+                sparkline={sparkline}
+                href={`/dashboard/repos${deepLinkSuffix}`}
+              />
+            </div>
+          )}
+
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between gap-3">
+                <CardTitle>{`Daily Activity (${unit === "tokens" ? "Tokens" : "Cost"})`}</CardTitle>
+                {unit === "dollars" && showCostLensToggle && (
+                  <Suspense>
+                    <CostLensToggle />
+                  </Suspense>
+                )}
+              </div>
+            </CardHeader>
+            <CardContent>
+              <ActivityChart data={activity} unit={unit} costLens={costLens} />
+            </CardContent>
+          </Card>
+
+          {hasSynced && (
+            <Card>
+              <CardHeader>
+                <CardTitle>{`Spend by Surface (${unit === "tokens" ? "Tokens" : "Cost"})`}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <CostBarChart
+                  data={
+                    isAllUnknownSurface(surfaceShare)
+                      ? []
+                      : surfaceShare.map((s) => ({
+                          label: formatSurface(s.surface),
+                          cost_cents: s.cost_cents,
+                          tokens: s.input_tokens + s.output_tokens,
+                        }))
+                  }
+                  emptyLabel={
+                    isAllUnknownSurface(surfaceShare)
+                      ? "Per-surface breakdown not available — every row in this window is tagged Unknown. Update local Budi to v8.4.2+ to start emitting surface tags."
+                      : knownSurfaces.length <= 1
+                        ? "Single-surface workspace — break out per-surface spend after a second IDE / CLI starts syncing."
+                        : "No surface activity for this period"
+                  }
+                  unit={unit}
+                />
+              </CardContent>
+            </Card>
+          )}
+
+          {hasSynced && (
+            <Card>
+              <CardHeader>
+                <CardTitle>{heatmapTitle(heatmapMode, unit)}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {heatmapMode === "hourly" ? (
+                  <ActivityHeatmap mode="hourly" data={heatmap} unit={unit} />
+                ) : (
+                  <ActivityHeatmap
+                    mode="calendar"
+                    data={activity}
+                    range={{ from: range.from, to: range.to }}
+                    unit={unit}
+                  />
+                )}
+              </CardContent>
+            </Card>
+          )}
+        </>
       )}
     </div>
   );
