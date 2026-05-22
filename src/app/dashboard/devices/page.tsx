@@ -70,20 +70,40 @@ export default async function DevicesPage({
       ? `${deviceLabel(d.id, d.label)} — ${d.owner_name}`
       : deviceLabel(d.id, d.label);
 
-  // Headline stats for the time-series cards. Devices that registered but
-  // never pushed a rollup land in `getCostByDevice` with zero cost/tokens; we
-  // exclude them from the period-level "active" reading and the per-device
-  // average so the numbers match the bar chart's `cost > 0 || tokens > 0`
-  // filter (mirrors the Team-page `UNASSIGNED` exclusion at #131).
-  const activeDevices = devices.filter(
-    (d) => d.cost_cents > 0 || d.input_tokens + d.output_tokens > 0
-  );
-  const distinctActiveDevices = activeDevices.length;
-  const totalCostCents = activeDevices.reduce((s, d) => s + d.cost_cents, 0);
-  const totalTokens = activeDevices.reduce(
-    (s, d) => s + d.input_tokens + d.output_tokens,
-    0
-  );
+  // Multiple device_id records can resolve to the same display label (e.g.
+  // same hostname after re-running `cloud init`). Merge by label so chart and
+  // table show one row per visual bucket — mirrors the Repos page pattern.
+  const deviceBuckets = new Map<
+    string,
+    { cost_cents: number; input_tokens: number; output_tokens: number }
+  >();
+  for (const d of devices) {
+    const label = labelFor(d);
+    const existing = deviceBuckets.get(label);
+    if (existing) {
+      existing.cost_cents += d.cost_cents;
+      existing.input_tokens += d.input_tokens;
+      existing.output_tokens += d.output_tokens;
+    } else {
+      deviceBuckets.set(label, {
+        cost_cents: d.cost_cents,
+        input_tokens: d.input_tokens,
+        output_tokens: d.output_tokens,
+      });
+    }
+  }
+
+  const deviceRows = Array.from(deviceBuckets, ([label, totals]) => ({
+    label,
+    cost_cents: totals.cost_cents,
+    tokens: totals.input_tokens + totals.output_tokens,
+  }));
+
+  const chartRows = deviceRows.filter((d) => d.cost_cents > 0 || d.tokens > 0);
+
+  const distinctActiveDevices = chartRows.length;
+  const totalCostCents = chartRows.reduce((s, d) => s + d.cost_cents, 0);
+  const totalTokens = chartRows.reduce((s, d) => s + d.tokens, 0);
   const perDeviceNumerator = isTokens ? totalTokens : totalCostCents;
   const avgPerDevice =
     distinctActiveDevices > 0
@@ -98,14 +118,6 @@ export default async function DevicesPage({
       : isTokens
         ? fmtNum(Math.round(avgPerDevice))
         : fmtCost(avgPerDevice);
-
-  const chartRows = devices
-    .map((d) => ({
-      label: labelFor(d),
-      cost_cents: d.cost_cents,
-      tokens: d.input_tokens + d.output_tokens,
-    }))
-    .filter((d) => d.cost_cents > 0 || d.tokens > 0);
 
   return (
     <div className="space-y-6">
@@ -149,31 +161,25 @@ export default async function DevicesPage({
                     </tr>
                   </thead>
                   <tbody>
-                    {devices.map((d) => (
-                      <tr key={d.id} className="border-b border-white/5">
-                        <td className="py-2 text-zinc-200">{labelFor(d)}</td>
+                    {chartRows.map((d) => (
+                      <tr key={d.label} className="border-b border-white/5">
+                        <td className="py-2 text-zinc-200">{d.label}</td>
                         <td className="py-2 text-right tabular-nums text-zinc-300">
-                          {fmtValue(
-                            d.cost_cents,
-                            d.input_tokens + d.output_tokens
-                          )}
+                          {fmtValue(d.cost_cents, d.tokens)}
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
                 <ul className="divide-y divide-white/5 text-sm sm:hidden">
-                  {devices.map((d) => (
+                  {chartRows.map((d) => (
                     <li
-                      key={d.id}
+                      key={d.label}
                       className="flex items-center justify-between py-2"
                     >
-                      <span className="text-zinc-200">{labelFor(d)}</span>
+                      <span className="text-zinc-200">{d.label}</span>
                       <span className="tabular-nums text-zinc-300">
-                        {fmtValue(
-                          d.cost_cents,
-                          d.input_tokens + d.output_tokens
-                        )}
+                        {fmtValue(d.cost_cents, d.tokens)}
                       </span>
                     </li>
                   ))}
