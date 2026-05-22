@@ -93,6 +93,7 @@ const SESSION = {
   vital_overall_state: null,
   end_reason: null,
   composer_mode: null,
+  agent_version: null,
 };
 
 beforeEach(() => {
@@ -168,6 +169,7 @@ describe("dashboard/sessions/[id] /page", () => {
       "Branch",
       "Composer",
       "End Reason",
+      "Agent Version",
       "Started",
       "Duration",
       "Messages",
@@ -380,6 +382,23 @@ describe("dashboard/sessions/[id] /page", () => {
     const text = extractText(node);
     expect(text).toContain("End Reason");
     expect(text).toContain("Composer");
+  });
+
+  it("renders agent_version when populated (#356)", async () => {
+    dal.getSessionDetail.mockResolvedValue({
+      ...SESSION,
+      agent_version: "1.0.31",
+    });
+    const node = await render();
+    const text = extractText(node);
+    expect(text).toContain("Agent Version");
+    expect(text).toContain("1.0.31");
+  });
+
+  it("renders a dash for agent_version when null (#356)", async () => {
+    const node = await render();
+    const text = extractText(node);
+    expect(text).toContain("Agent Version");
   });
 
   it("renders the Session Health card when at least one vital state is populated (#369)", async () => {

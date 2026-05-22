@@ -223,6 +223,7 @@ export interface SessionRow {
   vital_overall_state: VitalState | null;
   end_reason: string | null;
   composer_mode: string | null;
+  agent_version: string | null;
 }
 
 export type VitalState = "green" | "yellow" | "red";

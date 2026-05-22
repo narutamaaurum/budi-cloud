@@ -275,6 +275,7 @@ export const STRING_CAPS = {
   title: 256,
   end_reason: 64,
   composer_mode: 32,
+  agent_version: 32,
 } as const;
 
 /**
@@ -388,6 +389,9 @@ export interface IngestSessionSummary {
   // Normal chat vs agent mode (#361). Optional — same backward-compat
   // rationale as end_reason.
   composer_mode?: string | null;
+  // Agent version (#356). Optional — older daemons (pre budi#854) don't
+  // emit it.
+  agent_version?: string | null;
 }
 
 export function buildRollupRows(
@@ -537,6 +541,10 @@ export function buildSessionRows(
     composer_mode: capString(
       s.composer_mode ?? null,
       STRING_CAPS.composer_mode
+    ),
+    agent_version: capString(
+      s.agent_version ?? null,
+      STRING_CAPS.agent_version
     ),
     synced_at: syncedAt,
   }));

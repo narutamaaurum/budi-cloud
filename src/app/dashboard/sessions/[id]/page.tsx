@@ -169,6 +169,10 @@ export default async function SessionDetailPage({
                 label="End Reason"
                 value={formatEndReason(session.end_reason)}
               />
+              <Field
+                label="Agent Version"
+                value={session.agent_version ?? "-"}
+              />
             </dl>
           </CardContent>
         </Card>

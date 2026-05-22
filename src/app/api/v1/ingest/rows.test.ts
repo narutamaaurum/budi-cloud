@@ -246,6 +246,29 @@ describe("buildSessionRows — end_reason and composer_mode", () => {
   });
 });
 
+describe("buildSessionRows — agent_version", () => {
+  it("passes through agent_version when present", () => {
+    const rows = buildSessionRows("dev_1", "2026-05-15T00:00:00Z", [
+      { ...baseSession, agent_version: "1.0.31" },
+    ]);
+    expect(rows[0].agent_version).toBe("1.0.31");
+  });
+
+  it("defaults to null when agent_version is missing", () => {
+    const rows = buildSessionRows("dev_1", "2026-05-15T00:00:00Z", [
+      baseSession,
+    ]);
+    expect(rows[0].agent_version).toBeNull();
+  });
+
+  it("caps agent_version at 32 chars", () => {
+    const rows = buildSessionRows("dev_1", "2026-05-15T00:00:00Z", [
+      { ...baseSession, agent_version: "v".repeat(50) },
+    ]);
+    expect(rows[0].agent_version).toHaveLength(32);
+  });
+});
+
 describe("buildTagRollupRows", () => {
   it("maps all fields to the database row shape", () => {
     const rows = buildTagRollupRows("dev_1", "2026-05-15T00:00:00Z", [
