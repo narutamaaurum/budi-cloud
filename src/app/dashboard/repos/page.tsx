@@ -19,6 +19,7 @@ import { UnitsSelector } from "@/components/filters/units-selector";
 import { UserFilter } from "@/components/filters/user-filter";
 import { SurfaceFilter } from "@/components/filters/surface-filter";
 import { parseSurfaceParam } from "@/lib/surface";
+import { MemberVisibilityNotice } from "@/app/dashboard/_components/member-visibility-notice";
 import { CostBarChart } from "@/components/charts/cost-bar-chart";
 import { COST_BAR_CHART_MAX_ITEMS } from "@/components/charts/cost-bar-chart-config";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -140,6 +141,8 @@ export default async function ReposPage({
           </div>
         </Suspense>
       </PageHeader>
+
+      {user.role === "member" && <MemberVisibilityNotice />}
 
       <Card>
         <CardHeader>

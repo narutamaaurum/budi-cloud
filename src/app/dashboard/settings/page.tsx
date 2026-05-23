@@ -146,6 +146,12 @@ export default async function SettingsPage() {
               )}
             />
           )}
+          <p className="mt-3 text-xs text-muted">
+            <span className="font-medium text-label">Manager</span> &mdash; sees
+            all workspace data, manages billing, settings, and invites.{" "}
+            <span className="font-medium text-label">Member</span> &mdash; sees
+            only their own devices and sessions.
+          </p>
         </CardContent>
       </Card>
 

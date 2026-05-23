@@ -18,6 +18,7 @@ import { UnitsSelector } from "@/components/filters/units-selector";
 import { UserFilter } from "@/components/filters/user-filter";
 import { SurfaceFilter } from "@/components/filters/surface-filter";
 import { parseSurfaceParam } from "@/lib/surface";
+import { MemberVisibilityNotice } from "@/app/dashboard/_components/member-visibility-notice";
 import { CostBarChart } from "@/components/charts/cost-bar-chart";
 import { DeviceCountChart } from "@/app/dashboard/devices/_components/device-count-chart";
 import { CostPerDeviceChart } from "@/app/dashboard/devices/_components/cost-per-device-chart";
@@ -131,6 +132,8 @@ export default async function DevicesPage({
           </div>
         </Suspense>
       </PageHeader>
+
+      {user.role === "member" && <MemberVisibilityNotice />}
 
       <Card>
         <CardHeader>

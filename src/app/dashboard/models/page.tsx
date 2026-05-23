@@ -32,6 +32,7 @@ import {
   isAllUnknownSurface,
   parseSurfaceParam,
 } from "@/lib/surface";
+import { MemberVisibilityNotice } from "@/app/dashboard/_components/member-visibility-notice";
 import { CostBarChart } from "@/components/charts/cost-bar-chart";
 import { ModelCountChart } from "@/app/dashboard/models/_components/model-count-chart";
 import { CostPerModelChart } from "@/app/dashboard/models/_components/cost-per-model-chart";
@@ -164,6 +165,8 @@ export default async function ModelsPage({
           </div>
         </Suspense>
       </PageHeader>
+
+      {user.role === "member" && <MemberVisibilityNotice />}
 
       <Card>
         <CardHeader>

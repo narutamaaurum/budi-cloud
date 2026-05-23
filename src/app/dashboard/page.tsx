@@ -49,6 +49,7 @@ import {
   LinkDaemonBanner,
   FirstSyncInProgressBanner,
 } from "@/app/dashboard/_components/link-daemon-banner";
+import { MemberVisibilityNotice } from "@/app/dashboard/_components/member-visibility-notice";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 
 export default async function OverviewPage({
@@ -223,6 +224,8 @@ export default async function OverviewPage({
           </Suspense>
         )}
       </PageHeader>
+
+      {user.role === "member" && <MemberVisibilityNotice />}
 
       {showLinkBanner && <LinkDaemonBanner apiKey={user.api_key} />}
 

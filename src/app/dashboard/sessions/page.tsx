@@ -33,6 +33,7 @@ import { UnitsSelector } from "@/components/filters/units-selector";
 import { UserFilter } from "@/components/filters/user-filter";
 import { SurfaceFilter } from "@/components/filters/surface-filter";
 import { parseSurfaceParam } from "@/lib/surface";
+import { MemberVisibilityNotice } from "@/app/dashboard/_components/member-visibility-notice";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import {
   ResponsiveTable,
@@ -340,6 +341,8 @@ export default async function SessionsPage({
           </div>
         </Suspense>
       </PageHeader>
+
+      {user.role === "member" && <MemberVisibilityNotice />}
 
       <Card>
         <CardHeader>
