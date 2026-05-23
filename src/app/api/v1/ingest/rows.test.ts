@@ -234,6 +234,46 @@ const baseTagRollup: IngestTagRollup = {
   cost_cents_effective: 5.5,
 };
 
+describe("buildSessionRows — duration_ms capping", () => {
+  it("passes through duration_ms within the 7-day cap", () => {
+    const rows = buildSessionRows("dev_1", "2026-05-15T00:00:00Z", [
+      { ...baseSession, duration_ms: 18_000_000 },
+    ]);
+    expect(rows[0].duration_ms).toBe(18_000_000);
+  });
+
+  it("nulls out duration_ms that exceeds the 7-day cap", () => {
+    const eightDaysMs = 8 * 24 * 60 * 60_000;
+    const rows = buildSessionRows("dev_1", "2026-05-15T00:00:00Z", [
+      { ...baseSession, duration_ms: eightDaysMs },
+    ]);
+    expect(rows[0].duration_ms).toBeNull();
+  });
+
+  it("nulls out non-finite duration_ms", () => {
+    const rows = buildSessionRows("dev_1", "2026-05-15T00:00:00Z", [
+      { ...baseSession, duration_ms: Infinity },
+    ]);
+    expect(rows[0].duration_ms).toBeNull();
+  });
+
+  it("nulls out negative duration_ms", () => {
+    const rows = buildSessionRows("dev_1", "2026-05-15T00:00:00Z", [
+      { ...baseSession, duration_ms: -100 },
+    ]);
+    expect(rows[0].duration_ms).toBeNull();
+  });
+
+  it("nulls out missing duration_ms", () => {
+    const { duration_ms, ...rest } = baseSession;
+    void duration_ms;
+    const rows = buildSessionRows("dev_1", "2026-05-15T00:00:00Z", [
+      rest as IngestSessionSummary,
+    ]);
+    expect(rows[0].duration_ms).toBeNull();
+  });
+});
+
 describe("buildSessionRows — end_reason and composer_mode", () => {
   it("passes through end_reason and composer_mode when present", () => {
     const rows = buildSessionRows("dev_1", "2026-05-15T00:00:00Z", [

@@ -38,6 +38,8 @@ export function fmtNum(n: number): string {
   return n.toLocaleString("en-US");
 }
 
+const MAX_SESSION_DURATION_MS = 7 * 24 * 60 * 60_000; // 7 days
+
 /**
  * Format a session duration. Falls back to `ended_at - started_at` when
  * `duration_ms` is null because the daemon doesn't populate that column for
@@ -59,7 +61,7 @@ export function formatDuration(
       ms = end - start;
     }
   }
-  if (ms === null) return "-";
+  if (ms === null || ms > MAX_SESSION_DURATION_MS) return "-";
   if (ms < 60_000) return "<1m";
   const minutes = Math.floor(ms / 60_000);
   if (minutes < 60) return `${minutes}m`;

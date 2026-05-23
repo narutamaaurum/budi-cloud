@@ -89,6 +89,7 @@ export const METRIC_CAPS = {
   total_output_tokens: 1e10,
   total_cost_cents: 1e8,
   duration_minutes: 600,
+  duration_ms: 7 * 24 * 60 * 60_000, // 7 days — no single session should exceed this
   burn_rate_cents_per_minute: 1e6,
 } as const;
 
@@ -111,6 +112,12 @@ function isValidNonNegativeNumber(raw: unknown): raw is number {
 function safeNonNegativeNumber(raw: unknown, max: number): number {
   if (!isValidNonNegativeNumber(raw)) return 0;
   return Math.min(raw, max);
+}
+
+function capDurationMs(raw: unknown): number | null {
+  if (typeof raw !== "number" || !Number.isFinite(raw) || raw <= 0) return null;
+  if (raw > METRIC_CAPS.duration_ms) return null;
+  return raw;
 }
 
 const ROLLUP_METRIC_FIELDS = [
@@ -475,7 +482,7 @@ export function buildSessionRows(
     provider: capString(s.provider, STRING_CAPS.provider),
     started_at: s.started_at ?? s.ended_at ?? syncedAt,
     ended_at: s.ended_at ?? null,
-    duration_ms: s.duration_ms ?? null,
+    duration_ms: capDurationMs(s.duration_ms),
     repo_id: capString(s.repo_id ?? null, STRING_CAPS.repo_id),
     git_branch: capString(s.git_branch ?? null, STRING_CAPS.git_branch),
     ticket: capString(s.ticket ?? null, STRING_CAPS.ticket),

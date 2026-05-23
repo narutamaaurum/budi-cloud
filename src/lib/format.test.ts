@@ -58,6 +58,22 @@ describe("formatDuration", () => {
       formatDuration(60_000, "2026-04-29T10:00:00Z", "2026-04-29T11:00:00Z")
     ).toBe("1m");
   });
+
+  it("returns '-' for absurd duration_ms values (>7 days)", () => {
+    const eightDaysMs = 8 * 24 * 60 * 60_000;
+    expect(formatDuration(eightDaysMs)).toBe("-");
+  });
+
+  it("returns '-' when timestamp fallback produces an absurd duration", () => {
+    expect(
+      formatDuration(null, "2025-01-01T00:00:00Z", "2026-04-29T10:00:00Z")
+    ).toBe("-");
+  });
+
+  it("accepts durations just under the 7-day cap", () => {
+    const sixDaysMs = 6 * 24 * 60 * 60_000;
+    expect(formatDuration(sixDaysMs)).toBe("144h 0m");
+  });
 });
 
 describe("fmtDelta", () => {
