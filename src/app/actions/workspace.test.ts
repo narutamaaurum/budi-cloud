@@ -992,7 +992,9 @@ describe("switchWorkspace", () => {
     // The token itself is untouched and still redeemable for other teammates.
     expect(fake.rows("invite_tokens")).toHaveLength(1);
 
-    expect(redirectMock).toHaveBeenCalledWith("/dashboard");
+    expect(redirectMock).toHaveBeenCalledWith(
+      "/dashboard?joined=Acme+Co&role=member"
+    );
   });
 
   it("refuses a manager (would orphan the current org)", async () => {

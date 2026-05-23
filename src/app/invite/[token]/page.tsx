@@ -42,7 +42,7 @@ export default async function InvitePage({
   // Validate the invite token
   const { data: invite } = await admin
     .from("invite_tokens")
-    .select("id, workspace_id, role, expires_at")
+    .select("id, workspace_id, role, created_by, expires_at")
     .eq("id", token)
     .single();
 
@@ -98,7 +98,15 @@ export default async function InvitePage({
           { token_id: token, user_id: authUser.id },
           { onConflict: "token_id,user_id", ignoreDuplicates: true }
         );
-      redirect("/dashboard");
+      const { data: ws } = await admin
+        .from("workspaces")
+        .select("name")
+        .eq("id", invite.workspace_id)
+        .single();
+      const wsName = ws?.name ?? "this workspace";
+      redirect(
+        `/dashboard?joined=${encodeURIComponent(wsName)}&role=${encodeURIComponent(existingUser.role)}`
+      );
     }
 
     // Cross-workspace click: surface an explicit switch path. A manager
@@ -186,12 +194,31 @@ export default async function InvitePage({
   // for "who joined via this token" — the token itself stays valid for other
   // teammates until it expires. Idempotent on (token, user) so a re-click by
   // the same user is a no-op.
-  await admin
-    .from("invite_redemptions")
-    .upsert(
-      { token_id: token, user_id: authUser.id },
-      { onConflict: "token_id,user_id", ignoreDuplicates: true }
-    );
+  const [, { data: ws }, { data: inviter }] = await Promise.all([
+    admin
+      .from("invite_redemptions")
+      .upsert(
+        { token_id: token, user_id: authUser.id },
+        { onConflict: "token_id,user_id", ignoreDuplicates: true }
+      ),
+    admin
+      .from("workspaces")
+      .select("name")
+      .eq("id", invite.workspace_id)
+      .single(),
+    admin
+      .from("users")
+      .select("display_name")
+      .eq("id", invite.created_by)
+      .single(),
+  ]);
 
-  redirect("/dashboard");
+  const qs = new URLSearchParams({
+    joined: ws?.name ?? "this workspace",
+    role: invite.role,
+  });
+  if (inviter?.display_name) {
+    qs.set("inviter", inviter.display_name);
+  }
+  redirect(`/dashboard?${qs.toString()}`);
 }

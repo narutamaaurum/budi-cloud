@@ -315,7 +315,11 @@ export async function switchWorkspace(
       { onConflict: "token_id,user_id", ignoreDuplicates: true }
     );
 
-  redirect("/dashboard");
+  const params = new URLSearchParams({
+    joined: targetWorkspace.name as string,
+    role: invite.role as string,
+  });
+  redirect(`/dashboard?${params.toString()}`);
 }
 
 /**

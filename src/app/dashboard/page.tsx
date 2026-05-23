@@ -49,6 +49,7 @@ import {
   LinkDaemonBanner,
   FirstSyncInProgressBanner,
 } from "@/app/dashboard/_components/link-daemon-banner";
+import { InviteSuccessBanner } from "@/app/dashboard/_components/invite-success-banner";
 import { MemberVisibilityNotice } from "@/app/dashboard/_components/member-visibility-notice";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 
@@ -61,11 +62,16 @@ export default async function OverviewPage({
     units?: string;
     surface?: string;
     lens?: string;
+    joined?: string;
+    role?: string;
+    inviter?: string;
   }>;
 }) {
   const params = await searchParams;
   const user = await getCurrentUser();
   if (!user?.workspace_id) return null;
+
+  const joinedWorkspace = params.joined ?? null;
 
   const unit = parseUnit(params.units);
   const costLens = parseCostLens(params.lens);
@@ -225,9 +231,20 @@ export default async function OverviewPage({
         )}
       </PageHeader>
 
+      {joinedWorkspace && (
+        <Suspense>
+          <InviteSuccessBanner />
+        </Suspense>
+      )}
+
       {user.role === "member" && <MemberVisibilityNotice />}
 
-      {showLinkBanner && <LinkDaemonBanner apiKey={user.api_key} />}
+      {showLinkBanner && (
+        <LinkDaemonBanner
+          apiKey={user.api_key}
+          workspaceName={joinedWorkspace ?? undefined}
+        />
+      )}
 
       {!showLinkBanner && (
         <>

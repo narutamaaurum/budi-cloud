@@ -55,7 +55,13 @@ const PASSIVE_POLL_MS = 10_000;
 const ACTIVE_POLL_MS = 5_000;
 const ACTIVE_POLL_MAX_MS = 120_000;
 
-export function LinkDaemonBanner({ apiKey }: { apiKey: string }) {
+export function LinkDaemonBanner({
+  apiKey,
+  workspaceName,
+}: {
+  apiKey: string;
+  workspaceName?: string;
+}) {
   const router = useRouter();
   const platform = usePlatform();
   const [copiedInstall, setCopiedInstall] = useState(false);
@@ -153,11 +159,14 @@ export function LinkDaemonBanner({ apiKey }: { apiKey: string }) {
             </div>
             <div>
               <h2 className="text-lg font-semibold text-heading">
-                Get started with Budi Cloud
+                {workspaceName
+                  ? `Welcome to ${workspaceName}`
+                  : "Get started with Budi Cloud"}
               </h2>
               <p className="mt-1 text-sm text-label">
-                Install the budi daemon on your machine, then link this account
-                to see your AI coding costs here.
+                {workspaceName
+                  ? "Install Budi locally to start contributing your AI coding spend to this workspace."
+                  : "Install the budi daemon on your machine, then link this account to see your AI coding costs here."}
               </p>
             </div>
           </div>
