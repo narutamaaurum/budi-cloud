@@ -261,6 +261,7 @@ export async function POST(request: NextRequest) {
   const now = new Date().toISOString();
 
   let deviceMigratedFrom: string | null = null;
+  let deviceJustRegistered = false;
 
   if (deviceError || !device) {
     // Cap auto-registration per workspace so a single compromised key
@@ -347,6 +348,8 @@ export async function POST(request: NextRequest) {
           .from("devices")
           .update({ migrated_to: body.device_id })
           .eq("id", oldDeviceId);
+
+        deviceJustRegistered = true;
       }
     }
 
@@ -367,6 +370,7 @@ export async function POST(request: NextRequest) {
           { status: 500 }
         );
       }
+      deviceJustRegistered = true;
     }
   } else {
     // Verify device belongs to a user in the same workspace
@@ -510,6 +514,15 @@ export async function POST(request: NextRequest) {
       );
     }
     tagRollupsUpserted = count ?? tagRollupRows.length;
+  }
+
+  // For auto-registered devices, first_seen === last_seen from the same
+  // request.  Bump last_seen so computeStatus sees them as "active".
+  if (deviceJustRegistered) {
+    await supabase
+      .from("devices")
+      .update({ last_seen: new Date().toISOString() })
+      .eq("id", body.device_id);
   }
 
   // --- Compute watermark: latest fully-synced bucket_day ---
