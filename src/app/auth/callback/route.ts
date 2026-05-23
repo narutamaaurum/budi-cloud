@@ -5,13 +5,11 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { isInvitePath, isSafeNextPath } from "@/lib/auth-redirect";
 import { randomBytes } from "crypto";
 
-const DEFAULT_WORKSPACE_NAME = "Your workspace";
-
 /**
- * Create a default workspace ("Your workspace") and link the user to it as
- * manager. The workspace has no special flags — it's identical to one the
- * user would create themselves through settings, so rename/delete/invite all
- * work the same.
+ * Create a default workspace and link the user to it as manager. The name is
+ * derived from the caller's identity so the workspace feels personal from the
+ * start (e.g. "siropkin's workspace"). Falls back to "Your workspace" when no
+ * identity signal is available.
  *
  * Callers must ensure the user is not arriving via an invite link; in that
  * case the invite page assigns the workspace instead and short-circuiting here
@@ -19,17 +17,31 @@ const DEFAULT_WORKSPACE_NAME = "Your workspace";
  */
 async function createDefaultWorkspace(
   admin: SupabaseClient,
-  userId: string
+  userId: string,
+  workspaceName: string
 ): Promise<{ error: string | null }> {
   const workspaceId = `ws_${randomBytes(12).toString("base64url")}`;
   const { error: rpcError } = await admin.rpc("create_workspace_atomic", {
     p_workspace_id: workspaceId,
-    p_name: DEFAULT_WORKSPACE_NAME,
+    p_name: workspaceName,
     p_user_id: userId,
   });
   if (rpcError) return { error: rpcError.message };
 
   return { error: null };
+}
+
+function deriveWorkspaceName(user: {
+  user_metadata?: Record<string, string>;
+  email?: string;
+}): string {
+  const name =
+    user.user_metadata?.user_name ||
+    user.user_metadata?.preferred_username ||
+    user.user_metadata?.full_name ||
+    user.user_metadata?.name ||
+    user.email?.split("@")[0];
+  return name ? `${name}'s workspace` : "Your workspace";
 }
 
 /**
@@ -111,7 +123,8 @@ export async function GET(request: Request) {
     // workspace-creation step entirely.
     const { error: workspaceError } = await createDefaultWorkspace(
       admin,
-      user.id
+      user.id,
+      deriveWorkspaceName(user)
     );
     if (workspaceError) {
       console.error("Failed to create default workspace:", workspaceError);
@@ -147,7 +160,8 @@ export async function GET(request: Request) {
     }
     const { error: workspaceError } = await createDefaultWorkspace(
       admin,
-      user.id
+      user.id,
+      deriveWorkspaceName(user)
     );
     if (workspaceError) {
       console.error("Failed to create default workspace:", workspaceError);

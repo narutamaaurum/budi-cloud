@@ -156,6 +156,11 @@ class FakeQuery {
     return this.maybeFlushMutating();
   }
 
+  insert(row: Row) {
+    this.tables.set(this.table, [...this.rows, row]);
+    return Promise.resolve({ data: null, error: null });
+  }
+
   upsert(
     row: Row,
     opts: { ignoreDuplicates?: boolean; onConflict?: string } = {}
@@ -315,6 +320,102 @@ function seedSoloManagerWithData() {
 async function loadActions() {
   return await import("@/app/actions/workspace");
 }
+
+describe("renameWorkspace", () => {
+  it("renames the workspace and revalidates the settings page", async () => {
+    seedSoloManagerWithData();
+    const { renameWorkspace } = await loadActions();
+    const result = await renameWorkspace("New Name");
+
+    expect(result).toEqual({ ok: true });
+    const ws = fake.rows("workspaces").find((w) => w.id === "org_acme");
+    expect(ws?.name).toBe("New Name");
+    expect(revalidatePathMock).toHaveBeenCalledWith("/dashboard/settings");
+  });
+
+  it("trims whitespace from the name", async () => {
+    seedSoloManagerWithData();
+    const { renameWorkspace } = await loadActions();
+    await renameWorkspace("  Trimmed  ");
+
+    const ws = fake.rows("workspaces").find((w) => w.id === "org_acme");
+    expect(ws?.name).toBe("Trimmed");
+  });
+
+  it("rejects an empty name", async () => {
+    seedSoloManagerWithData();
+    const { renameWorkspace } = await loadActions();
+    const result = await renameWorkspace("   ");
+
+    expect(result).toEqual({ error: "Workspace name is required" });
+    const ws = fake.rows("workspaces").find((w) => w.id === "org_acme");
+    expect(ws?.name).toBe("Acme Co");
+  });
+
+  it("rejects a name longer than 50 characters", async () => {
+    seedSoloManagerWithData();
+    const { renameWorkspace } = await loadActions();
+    const result = await renameWorkspace("a".repeat(51));
+
+    expect(result).toEqual({ error: "Name must be 50 characters or fewer" });
+  });
+
+  it("refuses a non-manager caller", async () => {
+    seedSoloManagerWithData();
+    authUserId = "usr_pat";
+    const { renameWorkspace } = await loadActions();
+    const result = await renameWorkspace("Hacked");
+
+    expect(result).toEqual({ error: "Only managers can rename the workspace" });
+    const ws = fake.rows("workspaces").find((w) => w.id === "org_acme");
+    expect(ws?.name).toBe("Acme Co");
+  });
+
+  it("rejects an unauthenticated caller", async () => {
+    seedSoloManagerWithData();
+    authUserId = null;
+    const { renameWorkspace } = await loadActions();
+    const result = await renameWorkspace("Nope");
+
+    expect(result).toEqual({ error: "Not authenticated" });
+  });
+});
+
+describe("generateInviteToken", () => {
+  it("creates an invite token for a manager", async () => {
+    seedSoloManagerWithData();
+    const { generateInviteToken } = await loadActions();
+    const result = await generateInviteToken();
+
+    expect(result).toHaveProperty("token");
+    expect(typeof result.token).toBe("string");
+    const tokens = fake.rows("invite_tokens");
+    expect(tokens.length).toBeGreaterThanOrEqual(2);
+    const newToken = tokens.find((t) => t.id === result.token);
+    expect(newToken?.workspace_id).toBe("org_acme");
+    expect(newToken?.role).toBe("member");
+  });
+
+  it("refuses a non-manager caller", async () => {
+    seedSoloManagerWithData();
+    authUserId = "usr_pat";
+    const { generateInviteToken } = await loadActions();
+    const result = await generateInviteToken();
+
+    expect(result).toEqual({
+      error: "Only managers can create invite tokens",
+    });
+  });
+
+  it("rejects an unauthenticated caller", async () => {
+    seedSoloManagerWithData();
+    authUserId = null;
+    const { generateInviteToken } = await loadActions();
+    const result = await generateInviteToken();
+
+    expect(result).toEqual({ error: "Not authenticated" });
+  });
+});
 
 describe("deleteWorkspace", () => {
   it("cascades through session summaries, rollups, devices, pricing, invites, users, then the workspace itself", async () => {

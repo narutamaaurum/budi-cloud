@@ -17,6 +17,7 @@ import { DangerZone } from "./danger-zone";
 import { RoleCell } from "./role-cell";
 import { RemoveMemberCell } from "./remove-member-cell";
 import { DeviceManagement } from "./device-management";
+import { WorkspaceName } from "./workspace-name";
 
 export default async function SettingsPage() {
   const user = await getCurrentUser();
@@ -84,10 +85,10 @@ export default async function SettingsPage() {
         </CardHeader>
         <CardContent>
           <dl className="space-y-3 text-sm">
-            <div className="flex justify-between">
-              <dt className="text-label">Name</dt>
-              <dd className="text-label">{workspace?.name ?? "-"}</dd>
-            </div>
+            <WorkspaceName
+              name={workspace?.name ?? "-"}
+              canEdit={user.role === "manager"}
+            />
             <div className="flex items-center justify-between">
               <dt className="text-label">Workspace ID</dt>
               <dd className="flex items-center gap-1 font-mono text-xs text-label">

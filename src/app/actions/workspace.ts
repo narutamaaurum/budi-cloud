@@ -6,6 +6,41 @@ import { randomBytes } from "crypto";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+export async function renameWorkspace(
+  name: string
+): Promise<{ ok?: true; error?: string }> {
+  const trimmed = name.trim();
+  if (!trimmed) return { error: "Workspace name is required" };
+  if (trimmed.length > 50)
+    return { error: "Name must be 50 characters or fewer" };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Not authenticated" };
+
+  const admin = createAdminClient();
+  const { data: me } = await admin
+    .from("users")
+    .select("id, workspace_id, role")
+    .eq("id", user.id)
+    .single();
+
+  if (!me?.workspace_id || me.role !== "manager") {
+    return { error: "Only managers can rename the workspace" };
+  }
+
+  const { error: updateError } = await admin
+    .from("workspaces")
+    .update({ name: trimmed })
+    .eq("id", me.workspace_id);
+  if (updateError) return { error: "Failed to rename workspace" };
+
+  revalidatePath("/dashboard/settings");
+  return { ok: true };
+}
+
 export async function createWorkspace(
   _prevState: { error: string } | undefined,
   formData: FormData

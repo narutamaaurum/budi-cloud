@@ -187,7 +187,7 @@ describe("/auth/callback — invite-link round-trip", () => {
     expect(admin.rows[0].workspace_id).toMatch(/^ws_/);
     const orgs = admin.tables.workspaces ?? [];
     expect(orgs).toHaveLength(1);
-    expect(orgs[0].name).toBe("Your workspace");
+    expect(orgs[0].name).toBe("bon's workspace");
     expect(orgs[0].id).toBe(admin.rows[0].workspace_id);
   });
 
@@ -199,7 +199,7 @@ describe("/auth/callback — invite-link round-trip", () => {
     expect(admin.rows[0].workspace_id).toMatch(/^ws_/);
     const orgs = admin.tables.workspaces ?? [];
     expect(orgs).toHaveLength(1);
-    expect(orgs[0].name).toBe("Your workspace");
+    expect(orgs[0].name).toBe("bon's workspace");
   });
 
   it("sends an existing user with a workspace to ?next when it's safe", async () => {
@@ -222,6 +222,35 @@ describe("/auth/callback — invite-link round-trip", () => {
       "?code=abc&next=https%3A%2F%2Fevil.example"
     );
     expect(location).toBe(`${ORIGIN}/dashboard`);
+  });
+
+  it("derives workspace name from GitHub user_name", async () => {
+    mockUser!.user_metadata = { user_name: "siropkin" };
+    await runCallback("?code=abc");
+    const orgs = admin.tables.workspaces ?? [];
+    expect(orgs[0].name).toBe("siropkin's workspace");
+  });
+
+  it("derives workspace name from preferred_username when user_name is absent", async () => {
+    mockUser!.user_metadata = { preferred_username: "ghuser" };
+    await runCallback("?code=abc");
+    const orgs = admin.tables.workspaces ?? [];
+    expect(orgs[0].name).toBe("ghuser's workspace");
+  });
+
+  it("derives workspace name from full_name when no username fields", async () => {
+    mockUser!.user_metadata = { full_name: "Jane Doe" };
+    await runCallback("?code=abc");
+    const orgs = admin.tables.workspaces ?? [];
+    expect(orgs[0].name).toBe("Jane Doe's workspace");
+  });
+
+  it("falls back to email prefix for workspace name", async () => {
+    mockUser!.user_metadata = {};
+    mockUser!.email = "alice@example.com";
+    await runCallback("?code=abc");
+    const orgs = admin.tables.workspaces ?? [];
+    expect(orgs[0].name).toBe("alice's workspace");
   });
 
   it("redirects to /login on missing code", async () => {
