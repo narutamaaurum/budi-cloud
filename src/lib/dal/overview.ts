@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { buildUserDisplayNames } from "@/lib/format-user-name";
 import {
   type BudiUser,
   type DateRange,
@@ -302,10 +303,13 @@ export async function getCostByUser(
       : [user.id]
   );
 
-  const userMeta = new Map<string, string>();
-  for (const u of ownerUsers ?? []) {
-    userMeta.set(u.id, u.display_name || u.email || u.id.slice(0, 8));
-  }
+  const userMeta = buildUserDisplayNames(
+    (ownerUsers ?? []).map((u) => ({
+      id: u.id,
+      display_name: u.display_name,
+      email: u.email,
+    }))
+  );
 
   type Bucket = {
     id: string;

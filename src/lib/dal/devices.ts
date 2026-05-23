@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { buildUserDisplayNames } from "@/lib/format-user-name";
 import {
   type BudiUser,
   type DateRange,
@@ -135,13 +136,12 @@ export async function getCostByDevice(
         .from("users")
         .select("id, display_name, email")
         .in("id", ownerIds);
-      ownerLookup = new Map(
-        (owners ?? []).map((u) => [
-          u.id as string,
-          (u.display_name as string | null) ||
-            (u.email as string | null) ||
-            (u.id as string).slice(0, 8),
-        ])
+      ownerLookup = buildUserDisplayNames(
+        (owners ?? []).map((u) => ({
+          id: u.id as string,
+          display_name: u.display_name as string | null,
+          email: u.email as string | null,
+        }))
       );
     }
   }
@@ -249,13 +249,12 @@ export async function getWorkspaceDevices(
       .from("users")
       .select("id, display_name, email")
       .in("id", ownerIds);
-    ownerLookup = new Map(
-      (owners ?? []).map((u) => [
-        u.id as string,
-        (u.display_name as string | null) ||
-          (u.email as string | null) ||
-          (u.id as string).slice(0, 8),
-      ])
+    ownerLookup = buildUserDisplayNames(
+      (owners ?? []).map((u) => ({
+        id: u.id as string,
+        display_name: u.display_name as string | null,
+        email: u.email as string | null,
+      }))
     );
   }
 

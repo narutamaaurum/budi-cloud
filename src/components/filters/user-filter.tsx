@@ -1,6 +1,8 @@
 "use client";
 
+import { useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { buildUserDisplayNames } from "@/lib/format-user-name";
 
 const ALL_TEAM_VALUE = "";
 const ALL_TEAM_LABEL = "All team";
@@ -20,6 +22,7 @@ export function UserFilter({
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const labels = useMemo(() => buildUserDisplayNames(members), [members]);
 
   if (role !== "manager") return null;
 
@@ -50,14 +53,10 @@ export function UserFilter({
         <option value={ALL_TEAM_VALUE}>{ALL_TEAM_LABEL}</option>
         {members.map((m) => (
           <option key={m.id} value={m.id}>
-            {memberLabel(m)}
+            {labels.get(m.id)}
           </option>
         ))}
       </select>
     </label>
   );
-}
-
-function memberLabel(m: UserFilterMember): string {
-  return m.display_name?.trim() || m.email?.trim() || m.id.slice(0, 8);
 }

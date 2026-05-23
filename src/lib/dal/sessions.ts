@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { buildUserDisplayNames } from "@/lib/format-user-name";
 import {
   type AdminClient,
   type BudiUser,
@@ -151,13 +152,12 @@ async function attachOwners(
     .from("users")
     .select("id, display_name, email")
     .in("id", ownerIds);
-  const ownerLookup = new Map<string, string>(
-    (owners ?? []).map((u) => [
-      u.id as string,
-      (u.display_name as string | null) ||
-        (u.email as string | null) ||
-        (u.id as string).slice(0, 8),
-    ])
+  const ownerLookup = buildUserDisplayNames(
+    (owners ?? []).map((u) => ({
+      id: u.id as string,
+      display_name: u.display_name as string | null,
+      email: u.email as string | null,
+    }))
   );
 
   return rows.map((r) => {
