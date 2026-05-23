@@ -1,8 +1,12 @@
 import { describe, it, expect } from "vitest";
 import {
   buildCostCellTooltip,
+  deviceLabel,
   fmtDelta,
+  formatComposerMode,
   formatDuration,
+  formatEffort,
+  formatEndReason,
   formatModelName,
   formatProvider,
   repoName,
@@ -159,6 +163,61 @@ describe("formatModelName", () => {
       "mystery-model"
     );
     expect(formatModelName("gpt-4o", map)).toBe("gpt-4o");
+  });
+});
+
+describe("formatEndReason", () => {
+  it("maps known end reasons to title-cased labels", () => {
+    expect(formatEndReason("user_stop")).toBe("User Stop");
+    expect(formatEndReason("context_exhausted")).toBe("Context Exhausted");
+    expect(formatEndReason("error")).toBe("Error");
+  });
+
+  it("title-cases unknown end reasons", () => {
+    expect(formatEndReason("custom_reason")).toBe("Custom Reason");
+  });
+
+  it("returns dash for null/undefined", () => {
+    expect(formatEndReason(null)).toBe("-");
+    expect(formatEndReason(undefined)).toBe("-");
+  });
+});
+
+describe("formatComposerMode", () => {
+  it("maps known modes to display labels", () => {
+    expect(formatComposerMode("normal")).toBe("Chat");
+    expect(formatComposerMode("agent")).toBe("Agent");
+  });
+
+  it("title-cases unknown modes", () => {
+    expect(formatComposerMode("custom")).toBe("Custom");
+  });
+
+  it("returns dash for null/undefined", () => {
+    expect(formatComposerMode(null)).toBe("-");
+    expect(formatComposerMode(undefined)).toBe("-");
+  });
+});
+
+describe("formatEffort", () => {
+  it("maps known effort levels", () => {
+    expect(formatEffort("low")).toBe("Low");
+    expect(formatEffort("high")).toBe("High");
+  });
+
+  it("returns dash for null/undefined", () => {
+    expect(formatEffort(null)).toBe("-");
+  });
+});
+
+describe("deviceLabel", () => {
+  it("returns the label when present", () => {
+    expect(deviceLabel("dev_abc123", "My Laptop")).toBe("My Laptop");
+  });
+
+  it("falls back to a short id suffix when label is missing", () => {
+    expect(deviceLabel("dev_abc12345", null)).toBe("device abc12345");
+    expect(deviceLabel("dev_abc12345", "")).toBe("device abc12345");
   });
 });
 

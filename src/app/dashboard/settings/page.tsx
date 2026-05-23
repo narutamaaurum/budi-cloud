@@ -15,6 +15,7 @@ import { CopyButton } from "./copy-button";
 import { InviteSection } from "./invite-section";
 import { DangerZone } from "./danger-zone";
 import { RoleCell } from "./role-cell";
+import { RemoveMemberCell } from "./remove-member-cell";
 import { DeviceManagement } from "./device-management";
 
 export default async function SettingsPage() {
@@ -54,6 +55,23 @@ export default async function SettingsPage() {
         <RoleCell userId={m.id} initialRole={m.role} canEdit={canEditRoles} />
       ),
     },
+    ...(canEditRoles
+      ? [
+          {
+            key: "actions" as const,
+            header: "",
+            cellClassName: "text-right",
+            render: (m: Member) => (
+              <RemoveMemberCell
+                userId={m.id}
+                displayName={m.display_name}
+                email={m.email}
+                isSelf={m.id === user.id}
+              />
+            ),
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -105,11 +123,21 @@ export default async function SettingsPage() {
                     <span className="truncate text-label">
                       {m.display_name || "-"}
                     </span>
-                    <RoleCell
-                      userId={m.id}
-                      initialRole={m.role}
-                      canEdit={canEditRoles}
-                    />
+                    <div className="flex items-center gap-2">
+                      <RoleCell
+                        userId={m.id}
+                        initialRole={m.role}
+                        canEdit={canEditRoles}
+                      />
+                      {canEditRoles && (
+                        <RemoveMemberCell
+                          userId={m.id}
+                          displayName={m.display_name}
+                          email={m.email}
+                          isSelf={m.id === user.id}
+                        />
+                      )}
+                    </div>
                   </div>
                   {m.email && (
                     <p className="truncate text-xs text-muted">{m.email}</p>

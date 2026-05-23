@@ -332,6 +332,108 @@ export async function switchWorkspace(
  * check a sole manager could demote themselves and orphan the workspace
  * with no one able to invite, promote, or delete it.
  */
+/**
+ * Manager-only: remove another member from the workspace. Deletes their
+ * devices and synced data (same cascade as `leaveWorkspace`), then detaches
+ * them by nulling `workspace_id`. The removed user can still sign in and
+ * create or join a different workspace afterwards.
+ *
+ * Guards:
+ * - Caller must be a manager.
+ * - Target must be in the same workspace.
+ * - Cannot remove yourself (use `leaveWorkspace` / `deleteWorkspace`).
+ * - Cannot remove the last manager (would orphan the workspace).
+ */
+export async function removeMember(
+  targetUserId: string
+): Promise<{ ok?: true; error?: string }> {
+  const supabase = await createClient();
+  const {
+    data: { user: authUser },
+  } = await supabase.auth.getUser();
+  if (!authUser) return { error: "Not authenticated" };
+
+  const admin = createAdminClient();
+  const { data: me } = await admin
+    .from("users")
+    .select("id, workspace_id, role")
+    .eq("id", authUser.id)
+    .single();
+
+  if (!me?.workspace_id || me.role !== "manager") {
+    return { error: "Only managers can remove members" };
+  }
+
+  if (targetUserId === me.id) {
+    return { error: "Can't remove yourself — use Leave or Delete instead." };
+  }
+
+  const { data: target } = await admin
+    .from("users")
+    .select("id, workspace_id, role")
+    .eq("id", targetUserId)
+    .single();
+
+  if (!target || target.workspace_id !== me.workspace_id) {
+    return { error: "User is not a member of your workspace" };
+  }
+
+  if (target.role === "manager") {
+    const { data: managers } = await admin
+      .from("users")
+      .select("id")
+      .eq("workspace_id", me.workspace_id)
+      .eq("role", "manager");
+    if ((managers?.length ?? 0) <= 1) {
+      return {
+        error:
+          "Can't remove the last manager — demote them first or delete the workspace.",
+      };
+    }
+  }
+
+  const { data: targetDevices } = await admin
+    .from("devices")
+    .select("id")
+    .eq("user_id", targetUserId);
+  const deviceIds = (targetDevices ?? []).map((d) => d.id as string);
+
+  if (deviceIds.length > 0) {
+    const { error: sessionsError } = await admin
+      .from("session_summaries")
+      .delete()
+      .in("device_id", deviceIds);
+    if (sessionsError) {
+      return { error: `Failed to remove member: ${sessionsError.message}` };
+    }
+    const { error: rollupsError } = await admin
+      .from("daily_rollups")
+      .delete()
+      .in("device_id", deviceIds);
+    if (rollupsError) {
+      return { error: `Failed to remove member: ${rollupsError.message}` };
+    }
+    const { error: devicesError } = await admin
+      .from("devices")
+      .delete()
+      .eq("user_id", targetUserId);
+    if (devicesError) {
+      return { error: `Failed to remove member: ${devicesError.message}` };
+    }
+  }
+
+  const { error: updateError } = await admin
+    .from("users")
+    .update({ workspace_id: null, role: "member" })
+    .eq("id", targetUserId);
+  if (updateError) {
+    return { error: `Failed to remove member: ${updateError.message}` };
+  }
+
+  revalidatePath("/dashboard/settings");
+  return { ok: true };
+}
+
 export async function updateMemberRole(
   targetUserId: string,
   newRole: string

@@ -731,6 +731,180 @@ describe("updateMemberRole", () => {
   });
 });
 
+describe("removeMember", () => {
+  function seedTwoMembers() {
+    fake.seed("workspaces", [{ id: "org_acme", name: "Acme Co" }]);
+    fake.seed("users", [
+      {
+        id: "usr_ivan",
+        workspace_id: "org_acme",
+        role: "manager",
+        api_key: "k1",
+      },
+      {
+        id: "usr_pat",
+        workspace_id: "org_acme",
+        role: "member",
+        api_key: "k2",
+      },
+    ]);
+    fake.seed("devices", [
+      { id: "dev_ivan", user_id: "usr_ivan" },
+      { id: "dev_pat", user_id: "usr_pat" },
+    ]);
+    fake.seed("daily_rollups", [
+      { device_id: "dev_ivan", bucket_day: "2026-04-20", cost_cents: 100 },
+      { device_id: "dev_pat", bucket_day: "2026-04-20", cost_cents: 50 },
+    ]);
+    fake.seed("session_summaries", [
+      { device_id: "dev_ivan", session_id: "s1" },
+      { device_id: "dev_pat", session_id: "s2" },
+    ]);
+  }
+
+  it("removes a member's devices and data, nulls their workspace_id, and revalidates", async () => {
+    seedTwoMembers();
+    authUserId = "usr_ivan";
+
+    const { removeMember } = await loadActions();
+    const result = await removeMember("usr_pat");
+
+    expect(result).toEqual({ ok: true });
+
+    const pat = fake.rows("users").find((u) => u.id === "usr_pat");
+    expect(pat?.workspace_id).toBeNull();
+    expect(pat?.role).toBe("member");
+
+    const ivan = fake.rows("users").find((u) => u.id === "usr_ivan");
+    expect(ivan?.workspace_id).toBe("org_acme");
+
+    expect(fake.rows("devices").map((d) => d.id)).toEqual(["dev_ivan"]);
+    expect(fake.rows("daily_rollups").map((r) => r.device_id)).toEqual([
+      "dev_ivan",
+    ]);
+    expect(fake.rows("session_summaries").map((s) => s.device_id)).toEqual([
+      "dev_ivan",
+    ]);
+
+    expect(revalidatePathMock).toHaveBeenCalledWith("/dashboard/settings");
+  });
+
+  it("refuses a non-manager caller", async () => {
+    seedTwoMembers();
+    authUserId = "usr_pat";
+
+    const { removeMember } = await loadActions();
+    const result = await removeMember("usr_ivan");
+
+    expect(result).toEqual({ error: "Only managers can remove members" });
+    expect(fake.rows("users")).toHaveLength(2);
+    expect(fake.rows("devices")).toHaveLength(2);
+  });
+
+  it("refuses self-removal", async () => {
+    seedTwoMembers();
+    authUserId = "usr_ivan";
+
+    const { removeMember } = await loadActions();
+    const result = await removeMember("usr_ivan");
+
+    expect(result).toEqual({
+      error: "Can't remove yourself — use Leave or Delete instead.",
+    });
+  });
+
+  it("allows removing one of two managers", async () => {
+    fake.seed("workspaces", [{ id: "org_acme", name: "Acme Co" }]);
+    fake.seed("users", [
+      {
+        id: "usr_ivan",
+        workspace_id: "org_acme",
+        role: "manager",
+        api_key: "k1",
+      },
+      {
+        id: "usr_jess",
+        workspace_id: "org_acme",
+        role: "manager",
+        api_key: "k2",
+      },
+    ]);
+    fake.seed("devices", []);
+    authUserId = "usr_ivan";
+
+    const { removeMember } = await loadActions();
+    const result = await removeMember("usr_jess");
+    expect(result).toEqual({ ok: true });
+  });
+
+  it("refuses to remove a user from another workspace", async () => {
+    fake.seed("workspaces", [
+      { id: "org_acme", name: "Acme Co" },
+      { id: "org_other", name: "Other" },
+    ]);
+    fake.seed("users", [
+      {
+        id: "usr_ivan",
+        workspace_id: "org_acme",
+        role: "manager",
+        api_key: "k1",
+      },
+      {
+        id: "usr_outsider",
+        workspace_id: "org_other",
+        role: "member",
+        api_key: "k2",
+      },
+    ]);
+    fake.seed("devices", []);
+    authUserId = "usr_ivan";
+
+    const { removeMember } = await loadActions();
+    const result = await removeMember("usr_outsider");
+
+    expect(result).toEqual({
+      error: "User is not a member of your workspace",
+    });
+  });
+
+  it("rejects an unauthenticated caller", async () => {
+    seedTwoMembers();
+    authUserId = null;
+
+    const { removeMember } = await loadActions();
+    const result = await removeMember("usr_pat");
+
+    expect(result).toEqual({ error: "Not authenticated" });
+  });
+
+  it("handles a member with no devices gracefully", async () => {
+    fake.seed("workspaces", [{ id: "org_acme", name: "Acme Co" }]);
+    fake.seed("users", [
+      {
+        id: "usr_ivan",
+        workspace_id: "org_acme",
+        role: "manager",
+        api_key: "k1",
+      },
+      {
+        id: "usr_new",
+        workspace_id: "org_acme",
+        role: "member",
+        api_key: "k2",
+      },
+    ]);
+    fake.seed("devices", []);
+    authUserId = "usr_ivan";
+
+    const { removeMember } = await loadActions();
+    const result = await removeMember("usr_new");
+
+    expect(result).toEqual({ ok: true });
+    const usr = fake.rows("users").find((u) => u.id === "usr_new");
+    expect(usr?.workspace_id).toBeNull();
+  });
+});
+
 describe("switchWorkspace", () => {
   const FUTURE = new Date(Date.now() + 60 * 60 * 1000).toISOString();
   const PAST = new Date(Date.now() - 60 * 1000).toISOString();
