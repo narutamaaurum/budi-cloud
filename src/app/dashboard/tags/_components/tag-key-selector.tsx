@@ -23,7 +23,7 @@ export function TagKeySelector({
     <select
       value={selected ?? ""}
       onChange={(e) => onSelect(e.target.value)}
-      className="rounded-lg border border-border bg-overlay px-3 py-1.5 text-sm text-label outline-none focus:border-blue-500"
+      className="rounded-lg border border-border bg-surface px-3 py-2.5 text-sm font-medium text-label transition-colors hover:bg-surface-hover focus:outline-none focus:ring-1 focus:ring-border"
     >
       {tagKeys.map((tk) => (
         <option key={tk.tag_key} value={tk.tag_key}>
