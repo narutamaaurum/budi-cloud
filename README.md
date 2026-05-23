@@ -18,8 +18,6 @@ The budi daemon pushes **pre-aggregated daily rollups and session summaries** â€
 
 What syncs: token counts, costs, model names, hashed repo IDs, branch names, ticket IDs, session durations, and message counts.
 
-See the [privacy contract](https://github.com/siropkin/budi/blob/main/docs/adr/0083-cloud-ingest-identity-and-privacy-contract.md) for full details.
-
 ## Transport and trust model
 
 - **HTTPS only** â€” the daemon refuses to sync over plain HTTP

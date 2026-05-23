@@ -113,9 +113,7 @@ npm test
 
 ## What NOT to upload
 
-The cloud is bound by a strict privacy contract — see the [Privacy contract](https://github.com/siropkin/budi/blob/main/docs/adr/0083-cloud-ingest-identity-and-privacy-contract.md) in the main repo for the full text.
-
-The cloud receives **pre-aggregated daily rollups and session summaries** — numeric metrics only. The following must **never** be added to ingest tables, API payloads, or stored anywhere in this service:
+The cloud is bound by a strict privacy contract: it receives **pre-aggregated daily rollups and session summaries** — numeric metrics only. The following must **never** be added to ingest tables, API payloads, or stored anywhere in this service:
 
 - Prompts, AI responses, or any conversational content
 - Source code or diffs
@@ -136,7 +134,5 @@ If a new feature requires uploading anything in that list, **stop and re-read th
 - [`README.md`](README.md) — product overview, ecosystem links.
 - [`SOUL.md`](SOUL.md) — architecture, directory layout, server-actions-vs-route-handlers rule, where new components go.
 - [`supabase/migrations/`](supabase/migrations/) — schema history.
-- [Privacy contract](https://github.com/siropkin/budi/blob/main/docs/adr/0083-cloud-ingest-identity-and-privacy-contract.md) — in the main `budi` repo.
-- [Extraction boundaries](https://github.com/siropkin/budi/blob/main/docs/adr/0086-extraction-boundaries.md) — between the four repos.
 
 Thanks for contributing!

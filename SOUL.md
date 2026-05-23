@@ -19,10 +19,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 | **homebrew-budi**  | [`siropkin/homebrew-budi`](https://github.com/siropkin/homebrew-budi)   | Homebrew tap for `brew install siropkin/budi/budi`.                                      |
 | **getbudi.dev**    | [`siropkin/getbudi.dev`](https://github.com/siropkin/getbudi.dev)       | Public marketing landing page. Different subdomain (`getbudi.dev` vs `app.getbudi.dev`). |
 
-Extraction boundaries and the privacy contract are defined in the main budi repo — read both before touching the ingest path:
-
-- [Extraction boundaries](https://github.com/siropkin/budi/blob/main/docs/adr/0086-extraction-boundaries.md)
-- [Privacy contract](https://github.com/siropkin/budi/blob/main/docs/adr/0083-cloud-ingest-identity-and-privacy-contract.md)
+Before touching the ingest path, hold the line on two boundaries the cloud already enforces elsewhere in this file: the daemon owns extraction (raw inputs never leave the local machine), and the cloud only stores pre-aggregated numeric metrics (see "What data the cloud receives" and "Transport & trust model" below).
 
 ## Issue tracking
 
@@ -54,7 +51,7 @@ The daemon pushes **pre-aggregated daily rollups and session summaries** — num
 - Ticket IDs (extracted from branch/commit patterns)
 - Session durations and message counts
 
-**Never uploaded**: prompts, responses, code, file paths, email addresses, raw payloads, tag values. There is no "full upload" mode, no remote debug channel, no pull endpoint. If you find yourself adding one, stop and re-read the privacy contract (in the main budi repo).
+**Never uploaded**: prompts, responses, code, file paths, email addresses, raw payloads, tag values. There is no "full upload" mode, no remote debug channel, no pull endpoint. If you find yourself adding one, stop — the privacy contract above is the bar, and it does not bend.
 
 ## Transport & trust model
 
