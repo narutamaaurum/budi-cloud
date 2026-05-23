@@ -31,7 +31,10 @@ const INSTALL_COMMANDS: Record<
     label: "Linux",
     command: "curl -fsSL https://getbudi.dev/install.sh | sh",
   },
-  windows: null,
+  windows: {
+    label: "Windows",
+    command: 'powershell -c "irm https://getbudi.dev/install.ps1 | iex"',
+  },
   unknown: null,
 };
 
@@ -209,15 +212,21 @@ export function LinkDaemonBanner({
                 </p>
               </>
             ) : (
-              <a
-                href={INSTALL_DOCS_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg bg-overlay-hover px-4 py-2 text-sm font-medium text-heading transition-colors hover:text-label"
-              >
-                View install instructions
-                <ExternalLink className="h-3.5 w-3.5 text-label" />
-              </a>
+              <div className="space-y-1.5">
+                <p className="text-sm text-label">
+                  Your platform wasn&apos;t auto-detected — pick a build from
+                  the install page:
+                </p>
+                <a
+                  href={INSTALL_DOCS_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg bg-overlay-hover px-4 py-2 text-sm font-medium text-heading transition-colors hover:text-label"
+                >
+                  View install instructions
+                  <ExternalLink className="h-3.5 w-3.5 text-label" />
+                </a>
+              </div>
             )}
           </div>
 
