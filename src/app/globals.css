@@ -1,23 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f7f9fb;
-  --foreground: #0a0a0a;
-  --accent: #2563eb;
+  --background: #f5f8fb;
+  --foreground: #030e16;
+  --accent: #007faf;
   --surface: #ffffff;
-  --surface-alt: #f0f2f5;
-  --surface-hover: rgba(0, 0, 0, 0.04);
-  --heading: #0a0a0a;
+  --surface-alt: #edf2f7;
+  --surface-hover: rgba(0, 20, 40, 0.04);
+  --heading: #030e16;
   --label: #52525b;
   --muted: #71717a;
   --dimmed: #a1a1aa;
-  --border: rgba(0, 0, 0, 0.12);
-  --border-dim: rgba(0, 0, 0, 0.06);
-  --overlay: rgba(0, 0, 0, 0.04);
-  --overlay-hover: rgba(0, 0, 0, 0.08);
+  --border: rgba(0, 20, 40, 0.12);
+  --border-dim: rgba(0, 20, 40, 0.06);
+  --overlay: rgba(0, 20, 40, 0.04);
+  --overlay-hover: rgba(0, 20, 40, 0.08);
   --input-bg: #ffffff;
   --backdrop: rgba(0, 0, 0, 0.4);
-  --code-bg: rgba(0, 0, 0, 0.06);
+  --code-bg: rgba(0, 20, 40, 0.06);
   --success: #059669;
   --success-muted: #10b981;
   --danger: #dc2626;
@@ -29,27 +29,27 @@
   --danger-disabled: rgba(220, 38, 38, 0.15);
   --danger-disabled-text: rgba(220, 38, 38, 0.4);
   --danger-focus: rgba(220, 38, 38, 0.4);
-  --accent-text: #1d4ed8;
-  --chart-1: #2563eb;
+  --accent-text: #006690;
+  --chart-1: #007faf;
   --chart-2: #7c3aed;
 }
 
 .dark {
-  --background: #0a0a0a;
-  --foreground: #ededed;
-  --accent: #2563eb;
-  --surface: rgba(255, 255, 255, 0.02);
-  --surface-alt: #0e0e0e;
-  --surface-hover: rgba(255, 255, 255, 0.04);
+  --background: #030e16;
+  --foreground: #ffffff;
+  --accent: #007faf;
+  --surface: #061520;
+  --surface-alt: #0c2030;
+  --surface-hover: rgba(255, 255, 255, 0.06);
   --heading: #ffffff;
   --label: #a1a1aa;
-  --muted: #71717a;
+  --muted: #87878b;
   --dimmed: #52525b;
   --border: rgba(255, 255, 255, 0.1);
-  --border-dim: rgba(255, 255, 255, 0.05);
+  --border-dim: rgba(255, 255, 255, 0.06);
   --overlay: rgba(255, 255, 255, 0.05);
   --overlay-hover: rgba(255, 255, 255, 0.1);
-  --input-bg: rgba(0, 0, 0, 0.4);
+  --input-bg: #061520;
   --backdrop: rgba(0, 0, 0, 0.6);
   --code-bg: rgba(0, 0, 0, 0.4);
   --success: #6ee7b7;
@@ -63,8 +63,8 @@
   --danger-disabled: rgba(220, 38, 38, 0.4);
   --danger-disabled-text: rgba(252, 165, 165, 0.6);
   --danger-focus: rgba(239, 68, 68, 0.6);
-  --accent-text: #93c5fd;
-  --chart-1: #3b82f6;
+  --accent-text: #38bdf8;
+  --chart-1: #007faf;
   --chart-2: #8b5cf6;
 }
 
