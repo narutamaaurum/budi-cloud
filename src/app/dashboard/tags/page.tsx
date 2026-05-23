@@ -106,6 +106,7 @@ export default async function TagsPage({
       <PageHeader title="Tags">
         <Suspense>
           <div className="flex flex-wrap items-center gap-3">
+            <TagKeySelector tagKeys={tagKeys} selected={selectedKey} />
             <UserFilter members={members} role={user.role} />
             <SurfaceFilter surfaces={knownSurfaces} />
             <UnitsSelector />
@@ -113,13 +114,6 @@ export default async function TagsPage({
           </div>
         </Suspense>
       </PageHeader>
-
-      <div className="flex items-center gap-3">
-        <span className="text-sm text-label">Tag key:</span>
-        <Suspense>
-          <TagKeySelector tagKeys={tagKeys} selected={selectedKey} />
-        </Suspense>
-      </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard title="Distinct values" value={fmtNum(distinctValues)} />
