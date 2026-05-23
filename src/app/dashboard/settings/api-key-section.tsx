@@ -8,10 +8,10 @@ export function ApiKeySection({ apiKey }: { apiKey: string }) {
   const [copied, setCopied] = useState(false);
   const [revealed, setRevealed] = useState(false);
 
-  const command = `budi cloud init --api-key ${apiKey}`;
+  const command = `budi cloud init --api-key ${apiKey} --force --yes`;
   const displayCommand = revealed
     ? command
-    : `budi cloud init --api-key ${maskApiKey(apiKey)}`;
+    : `budi cloud init --api-key ${maskApiKey(apiKey)} --force --yes`;
 
   function handleCopy() {
     navigator.clipboard.writeText(command);

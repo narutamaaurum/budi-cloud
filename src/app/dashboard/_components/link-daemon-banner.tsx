@@ -73,7 +73,7 @@ export function LinkDaemonBanner({
   const [checkFailed, setCheckFailed] = useState(false);
   const activeTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const initCommand = `budi cloud init --api-key ${apiKey}`;
+  const initCommand = `budi cloud init --api-key ${apiKey} --force --yes`;
   const installInfo = INSTALL_COMMANDS[platform];
 
   // Passive background poll: auto-transition the moment a device registers.
